@@ -51,7 +51,7 @@ The following results were achieved using **Walk-Forward Validation** (70% Train
 
 Below is a visualization of the strategy in action on BTCUSD.
 
-![BTCUSD Strategy](screenshots/BTCUSD.png)
+![BTCUSD Strategy](TradingView_Screenshots/BTCUSD.png)
 
 ## 5. Installation & Usage
 

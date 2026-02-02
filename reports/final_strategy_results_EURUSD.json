@@ -1,0 +1,31 @@
+{
+    "strategy_name": "Expanded Ensemble (WinRate Optimized)",
+    "pair": "EURUSD",
+    "timeframe": "15min",
+    "best_score": 939.2875845371277,
+    "best_profit": 1737.0386837330443,
+    "best_win_rate": 54.074074074074076,
+    "total_trades": 135,
+    "best_params": {
+        "rsi_period": 15,
+        "rsi_upper": 84,
+        "rsi_lower": 27,
+        "stoch_lower": 29,
+        "stoch_upper": 82,
+        "macd_fast": 10,
+        "macd_slow": 26,
+        "macd_sig": 9,
+        "bb_period": 19,
+        "bb_std": 2.3381826534832686,
+        "adx_threshold": 23,
+        "w_trend": 0.018636522421581786,
+        "w_rsi": 0.9037670403215099,
+        "w_stoch": 0.3427445124770273,
+        "w_macd": 0.15443066449530513,
+        "w_bb": 0.8843966975870955,
+        "use_multitf_filter": false,
+        "sl_atr": 2.6688784170422064,
+        "tp_atr": 5.064870964892309
+    },
+    "trials": 30
+}

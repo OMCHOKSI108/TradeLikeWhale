@@ -1,0 +1,31 @@
+{
+    "strategy_name": "Expanded Ensemble (WinRate Optimized)",
+    "pair": "USDJPY",
+    "timeframe": "15min",
+    "best_score": 5734.100236786105,
+    "best_profit": 9329.05427124786,
+    "best_win_rate": 61.46496815286624,
+    "total_trades": 628,
+    "best_params": {
+        "rsi_period": 13,
+        "rsi_upper": 68,
+        "rsi_lower": 35,
+        "stoch_lower": 33,
+        "stoch_upper": 66,
+        "macd_fast": 10,
+        "macd_slow": 25,
+        "macd_sig": 10,
+        "bb_period": 22,
+        "bb_std": 1.5243242633426126,
+        "adx_threshold": 27,
+        "w_trend": 1.1420941400674276,
+        "w_rsi": 0.3332323782033695,
+        "w_stoch": 1.390968932088797,
+        "w_macd": 0.3366639298146096,
+        "w_bb": 0.3209880966705734,
+        "use_multitf_filter": false,
+        "sl_atr": 1.5033380973057913,
+        "tp_atr": 2.9538307305411156
+    },
+    "trials": 30
+}

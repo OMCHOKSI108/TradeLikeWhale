@@ -1,0 +1,31 @@
+{
+    "strategy_name": "Expanded Ensemble (WinRate Optimized)",
+    "pair": "GBPUSD",
+    "timeframe": "15min",
+    "best_score": 156.4135608639521,
+    "best_profit": 393.2683816007939,
+    "best_win_rate": 39.77272727272727,
+    "total_trades": 88,
+    "best_params": {
+        "rsi_period": 12,
+        "rsi_upper": 77,
+        "rsi_lower": 34,
+        "stoch_lower": 28,
+        "stoch_upper": 83,
+        "macd_fast": 8,
+        "macd_slow": 27,
+        "macd_sig": 8,
+        "bb_period": 20,
+        "bb_std": 1.66224925913097,
+        "adx_threshold": 40,
+        "w_trend": 1.0088809131042145,
+        "w_rsi": 1.712497749640094,
+        "w_stoch": 0.9595062774738328,
+        "w_macd": 0.4891466289164883,
+        "w_bb": 1.081840029114939,
+        "use_multitf_filter": true,
+        "sl_atr": 2.7721153383739154,
+        "tp_atr": 5.182725817456419
+    },
+    "trials": 30
+}

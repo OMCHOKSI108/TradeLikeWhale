@@ -1,0 +1,9 @@
+# Full Ensemble Strategy Config
+rsi_period=21
+rsi_upper=81
+rsi_lower=16
+w_trend=0.6094242895338569
+w_mean=1.1897501509345574
+w_ml=1.670135755057713
+w_rl=0.01664581714054858
+use_multitf_filter=False

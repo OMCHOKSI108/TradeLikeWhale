@@ -1,0 +1,14 @@
+MetaTrader5
+pandas
+numpy
+scipy
+python-dotenv
+tensorflow
+scikit-learn
+joblib
+matplotlib
+gymnasium
+stable-baselines3
+shimmy
+streamlit
+plotly

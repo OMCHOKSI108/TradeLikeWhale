@@ -1,0 +1,157 @@
+{
+    "EURUSD": {
+        "pair": "EURUSD",
+        "best_timeframe": "4hr",
+        "params": {
+            "ema_fast": 66,
+            "ema_slow": 249,
+            "rsi_period": 16,
+            "rsi_upper": 76,
+            "rsi_lower": 34,
+            "stoch_lower": 30,
+            "stoch_upper": 82,
+            "macd_fast": 8,
+            "macd_slow": 23,
+            "macd_sig": 10,
+            "bb_period": 15,
+            "bb_std": 2.153387202412767,
+            "adx_threshold": 34,
+            "w_trend": 0.01790950423024973,
+            "w_rsi": 0.7383375157894059,
+            "w_stoch": 1.4862638445407435,
+            "w_macd": 1.6746869213423732,
+            "w_bb": 0.0993914523858559,
+            "use_multitf_filter": false,
+            "sl_atr": 1.2555431160105164,
+            "tp_atr": 4.739283837556071
+        },
+        "metrics": {
+            "profit": 509.02154223172874,
+            "win_rate": 47.27272727272727
+        }
+    },
+    "GBPUSD": {
+        "pair": "GBPUSD",
+        "best_timeframe": "1hr",
+        "params": {
+            "ema_fast": 48,
+            "ema_slow": 107,
+            "rsi_period": 12,
+            "rsi_upper": 66,
+            "rsi_lower": 34,
+            "stoch_lower": 34,
+            "stoch_upper": 73,
+            "macd_fast": 15,
+            "macd_slow": 21,
+            "macd_sig": 8,
+            "bb_period": 16,
+            "bb_std": 2.165532003265534,
+            "adx_threshold": 24,
+            "w_trend": 0.42079381781102954,
+            "w_rsi": 0.850956433999662,
+            "w_stoch": 1.712872204245965,
+            "w_macd": 1.931660822193079,
+            "w_bb": 0.5555650605119518,
+            "use_multitf_filter": true,
+            "sl_atr": 3.81602769154146,
+            "tp_atr": 4.330500691334548
+        },
+        "metrics": {
+            "profit": -145.10703416900287,
+            "win_rate": 31.57894736842105
+        }
+    },
+    "USDJPY": {
+        "pair": "USDJPY",
+        "best_timeframe": "1hr",
+        "params": {
+            "ema_fast": 80,
+            "ema_slow": 130,
+            "rsi_period": 18,
+            "rsi_upper": 78,
+            "rsi_lower": 23,
+            "stoch_lower": 33,
+            "stoch_upper": 72,
+            "macd_fast": 8,
+            "macd_slow": 27,
+            "macd_sig": 8,
+            "bb_period": 15,
+            "bb_std": 1.6602797060324332,
+            "adx_threshold": 29,
+            "w_trend": 0.8888712168205024,
+            "w_rsi": 1.3137469331633678,
+            "w_stoch": 0.05742799411324784,
+            "w_macd": 1.6337503467090138,
+            "w_bb": 0.7142350006829825,
+            "use_multitf_filter": false,
+            "sl_atr": 1.4270813699791303,
+            "tp_atr": 1.7432458787751155
+        },
+        "metrics": {
+            "profit": 1507.8863492270993,
+            "win_rate": 40.74074074074074
+        }
+    },
+    "BTCUSD#": {
+        "pair": "BTCUSD#",
+        "best_timeframe": "4hr",
+        "params": {
+            "ema_fast": 61,
+            "ema_slow": 175,
+            "rsi_period": 16,
+            "rsi_upper": 67,
+            "rsi_lower": 18,
+            "stoch_lower": 33,
+            "stoch_upper": 78,
+            "macd_fast": 14,
+            "macd_slow": 29,
+            "macd_sig": 10,
+            "bb_period": 20,
+            "bb_std": 2.4776589173506705,
+            "adx_threshold": 24,
+            "w_trend": 0.49885062891859605,
+            "w_rsi": 0.929893686812588,
+            "w_stoch": 1.7602676787345866,
+            "w_macd": 0.012868893639936041,
+            "w_bb": 0.9236763755779849,
+            "use_multitf_filter": true,
+            "sl_atr": 1.3002866021717592,
+            "tp_atr": 2.283680184194142
+        },
+        "metrics": {
+            "profit": 828.8983831213372,
+            "win_rate": 47.05882352941176
+        }
+    },
+    "ETHUSD#": {
+        "pair": "ETHUSD#",
+        "best_timeframe": "15min",
+        "params": {
+            "ema_fast": 44,
+            "ema_slow": 187,
+            "rsi_period": 9,
+            "rsi_upper": 69,
+            "rsi_lower": 24,
+            "stoch_lower": 29,
+            "stoch_upper": 82,
+            "macd_fast": 9,
+            "macd_slow": 25,
+            "macd_sig": 7,
+            "bb_period": 25,
+            "bb_std": 2.358406847720819,
+            "adx_threshold": 22,
+            "w_trend": 0.1891899419639578,
+            "w_rsi": 0.6730300834092,
+            "w_stoch": 1.109666408800402,
+            "w_macd": 1.7963615031856983,
+            "w_bb": 1.152257013976968,
+            "use_multitf_filter": false,
+            "sl_atr": 2.100315542547544,
+            "tp_atr": 2.3928171392897326
+        },
+        "metrics": {
+            "profit": 793.3316275800807,
+            "win_rate": 40.36458333333333
+        }
+    }
+}

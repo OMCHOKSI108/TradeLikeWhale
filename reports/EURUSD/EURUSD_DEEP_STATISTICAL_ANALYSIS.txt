@@ -1,0 +1,741 @@
+====================================================================================================
+DEEP STATISTICAL ANALYSIS - EURUSD
+Generated: 2026-01-14 00:20:15
+Timeframes Analyzed: 1min, 5min, 15min, 30min, 1hr, 4hr, 1day
+====================================================================================================
+
+
+====================================================================================================
+1MIN TIMEFRAME ANALYSIS
+====================================================================================================
+
+DATA SUMMARY
+----------------------------------------------------------------------------------------------------
+Total Candles: 99,550
+Date Range: 2025-10-03 06:35:00 to 2026-01-13 11:59:00
+Days Covered: 102
+
+PRICE STATISTICS
+----------------------------------------------------------------------------------------------------
+Current Price: 1.16710
+Mean Price: 1.16380
+Std Dev: 0.00759
+Min Price: 1.14685
+Max Price: 1.18068
+Price Range: 0.03383 (2.91%)
+
+RETURNS ANALYSIS
+----------------------------------------------------------------------------------------------------
+Mean Daily Return: -0.0000%
+Return Volatility: 0.0089%
+Skewness: -0.0565
+Kurtosis: 22.7058
+Min Return: -0.2190%
+Max Return: 0.2446%
+Annual Volatility: 0.14%
+
+VOLUME STATISTICS
+----------------------------------------------------------------------------------------------------
+Mean Volume: 35
+Volume Std Dev: 31
+Min Volume: 1
+Max Volume: 487
+
+CANDLE PATTERN ANALYSIS
+----------------------------------------------------------------------------------------------------
+Close Above Open: 45.68%
+Close Below Open: 54.32%
+Avg High-Low Range: 0.0102% of price
+
+RSI (14) ANALYSIS
+----------------------------------------------------------------------------------------------------
+Current RSI: 68.12
+Mean RSI: 50.24
+RSI Range: 0.00 - 100.00
+RSI Std Dev: 16.91
+Oversold Periods (<30): 12289 (12.34%)
+Overbought Periods (>70): 12603 (12.66%)
+
+MACD ANALYSIS
+----------------------------------------------------------------------------------------------------
+Current MACD: 0.000063
+Current Signal Line: 0.000054
+Current Histogram: 0.000009
+MACD Above Signal: 50.28%
+Mean MACD: -0.000000
+MACD Std Dev: 0.000111
+
+BOLLINGER BANDS (20, 2) ANALYSIS
+----------------------------------------------------------------------------------------------------
+Upper Band: 1.16709
+Lower Band: 1.16674
+Avg Band Width: 0.00062
+Price Above Upper Band: 5.10%
+Price Below Lower Band: 5.11%
+
+ATR (14) ANALYSIS
+----------------------------------------------------------------------------------------------------
+Current ATR: 0.00009
+ATR % of Price: 0.0076%
+Mean ATR: 0.00012
+ATR Std Dev: 0.00007
+
+SUPPORT/RESISTANCE LEVELS (Last 50 Candles)
+----------------------------------------------------------------------------------------------------
+Recent Support: 1.16626
+Recent Resistance: 1.16718
+Distance to Support: -0.2110%
+Distance to Resistance: 0.2901%
+
+TREND STRENGTH INDICATORS
+----------------------------------------------------------------------------------------------------
+Higher Highs: 43.73%
+Higher Lows: 46.64%
+Lower Highs: 46.49%
+Lower Lows: 43.16%
+Uptrend Strength Score: 45.18
+Downtrend Strength Score: 44.82
+
+MOVING AVERAGES STATUS
+----------------------------------------------------------------------------------------------------
+MA5: 1.16701 | Price Above: 49.05%
+MA10: 1.16698 | Price Above: 49.36%
+MA20: 1.16691 | Price Above: 49.17%
+MA50: 1.16677 | Price Above: 49.09%
+MA100: 1.16655 | Price Above: 49.12%
+MA200: 1.16625 | Price Above: 49.58%
+
+====================================================================================================
+5MIN TIMEFRAME ANALYSIS
+====================================================================================================
+
+DATA SUMMARY
+----------------------------------------------------------------------------------------------------
+Total Candles: 74,304
+Date Range: 2025-01-13 12:00:00 to 2026-01-13 11:55:00
+Days Covered: 364
+
+PRICE STATISTICS
+----------------------------------------------------------------------------------------------------
+Current Price: 1.16710
+Mean Price: 1.13411
+Std Dev: 0.04614
+Min Price: 1.01876
+Max Price: 1.19100
+Price Range: 0.17224 (15.19%)
+
+RETURNS ANALYSIS
+----------------------------------------------------------------------------------------------------
+Mean Daily Return: 0.0002%
+Return Volatility: 0.0307%
+Skewness: -0.1674
+Kurtosis: 70.7756
+Min Return: -1.1068%
+Max Return: 1.0032%
+Annual Volatility: 0.49%
+
+VOLUME STATISTICS
+----------------------------------------------------------------------------------------------------
+Mean Volume: 269
+Volume Std Dev: 223
+Min Volume: 3
+Max Volume: 2406
+
+CANDLE PATTERN ANALYSIS
+----------------------------------------------------------------------------------------------------
+Close Above Open: 49.17%
+Close Below Open: 50.83%
+Avg High-Low Range: 0.0365% of price
+
+RSI (14) ANALYSIS
+----------------------------------------------------------------------------------------------------
+Current RSI: 70.87
+Mean RSI: 50.43
+RSI Range: 0.00 - 100.00
+RSI Std Dev: 16.17
+Oversold Periods (<30): 8103 (10.91%)
+Overbought Periods (>70): 8920 (12.00%)
+
+MACD ANALYSIS
+----------------------------------------------------------------------------------------------------
+Current MACD: 0.000226
+Current Signal Line: 0.000188
+Current Histogram: 0.000038
+MACD Above Signal: 50.23%
+Mean MACD: 0.000014
+MACD Std Dev: 0.000369
+
+BOLLINGER BANDS (20, 2) ANALYSIS
+----------------------------------------------------------------------------------------------------
+Upper Band: 1.16727
+Lower Band: 1.16583
+Avg Band Width: 0.00191
+Price Above Upper Band: 5.38%
+Price Below Lower Band: 5.13%
+
+ATR (14) ANALYSIS
+----------------------------------------------------------------------------------------------------
+Current ATR: 0.00029
+ATR % of Price: 0.0253%
+Mean ATR: 0.00042
+ATR Std Dev: 0.00025
+
+SUPPORT/RESISTANCE LEVELS (Last 50 Candles)
+----------------------------------------------------------------------------------------------------
+Recent Support: 1.16528
+Recent Resistance: 1.16718
+Distance to Support: -2.7486%
+Distance to Resistance: 2.9161%
+
+TREND STRENGTH INDICATORS
+----------------------------------------------------------------------------------------------------
+Higher Highs: 47.87%
+Higher Lows: 50.00%
+Lower Highs: 48.84%
+Lower Lows: 46.60%
+Uptrend Strength Score: 48.93
+Downtrend Strength Score: 47.72
+
+MOVING AVERAGES STATUS
+----------------------------------------------------------------------------------------------------
+MA5: 1.16694 | Price Above: 49.26%
+MA10: 1.16678 | Price Above: 49.15%
+MA20: 1.16655 | Price Above: 48.90%
+MA50: 1.16616 | Price Above: 49.02%
+MA100: 1.16609 | Price Above: 49.11%
+MA200: 1.16636 | Price Above: 48.86%
+
+====================================================================================================
+15MIN TIMEFRAME ANALYSIS
+====================================================================================================
+
+DATA SUMMARY
+----------------------------------------------------------------------------------------------------
+Total Candles: 24,768
+Date Range: 2025-01-13 12:00:00 to 2026-01-13 11:45:00
+Days Covered: 364
+
+PRICE STATISTICS
+----------------------------------------------------------------------------------------------------
+Current Price: 1.16710
+Mean Price: 1.13411
+Std Dev: 0.04614
+Min Price: 1.01878
+Max Price: 1.18923
+Price Range: 0.17045 (15.03%)
+
+RETURNS ANALYSIS
+----------------------------------------------------------------------------------------------------
+Mean Daily Return: 0.0006%
+Return Volatility: 0.0522%
+Skewness: 0.2679
+Kurtosis: 30.6715
+Min Return: -0.9832%
+Max Return: 1.1813%
+Annual Volatility: 0.83%
+
+VOLUME STATISTICS
+----------------------------------------------------------------------------------------------------
+Mean Volume: 808
+Volume Std Dev: 642
+Min Volume: 15
+Max Volume: 6501
+
+CANDLE PATTERN ANALYSIS
+----------------------------------------------------------------------------------------------------
+Close Above Open: 50.00%
+Close Below Open: 50.00%
+Avg High-Low Range: 0.0658% of price
+
+RSI (14) ANALYSIS
+----------------------------------------------------------------------------------------------------
+Current RSI: 70.42
+Mean RSI: 50.57
+RSI Range: 0.00 - 99.41
+RSI Std Dev: 16.20
+Oversold Periods (<30): 2639 (10.65%)
+Overbought Periods (>70): 3078 (12.43%)
+
+MACD ANALYSIS
+----------------------------------------------------------------------------------------------------
+Current MACD: 0.000180
+Current Signal Line: 0.000056
+Current Histogram: 0.000124
+MACD Above Signal: 49.93%
+Mean MACD: 0.000041
+MACD Std Dev: 0.000627
+
+BOLLINGER BANDS (20, 2) ANALYSIS
+----------------------------------------------------------------------------------------------------
+Upper Band: 1.16716
+Lower Band: 1.16525
+Avg Band Width: 0.00336
+Price Above Upper Band: 6.01%
+Price Below Lower Band: 5.23%
+
+ATR (14) ANALYSIS
+----------------------------------------------------------------------------------------------------
+Current ATR: 0.00053
+ATR % of Price: 0.0463%
+Mean ATR: 0.00075
+ATR Std Dev: 0.00041
+
+SUPPORT/RESISTANCE LEVELS (Last 50 Candles)
+----------------------------------------------------------------------------------------------------
+Recent Support: 1.16528
+Recent Resistance: 1.16718
+Distance to Support: -2.7487%
+Distance to Resistance: 2.9163%
+
+TREND STRENGTH INDICATORS
+----------------------------------------------------------------------------------------------------
+Higher Highs: 48.73%
+Higher Lows: 51.28%
+Lower Highs: 49.55%
+Lower Lows: 47.06%
+Uptrend Strength Score: 50.00
+Downtrend Strength Score: 48.30
+
+MOVING AVERAGES STATUS
+----------------------------------------------------------------------------------------------------
+MA5: 1.16677 | Price Above: 49.19%
+MA10: 1.16649 | Price Above: 48.94%
+MA20: 1.16621 | Price Above: 49.07%
+MA50: 1.16620 | Price Above: 48.70%
+MA100: 1.16696 | Price Above: 49.19%
+MA200: 1.16579 | Price Above: 46.91%
+
+====================================================================================================
+30MIN TIMEFRAME ANALYSIS
+====================================================================================================
+
+DATA SUMMARY
+----------------------------------------------------------------------------------------------------
+Total Candles: 12,384
+Date Range: 2025-01-13 12:00:00 to 2026-01-13 11:30:00
+Days Covered: 364
+
+PRICE STATISTICS
+----------------------------------------------------------------------------------------------------
+Current Price: 1.16710
+Mean Price: 1.13410
+Std Dev: 0.04614
+Min Price: 1.01878
+Max Price: 1.18877
+Price Range: 0.16999 (14.99%)
+
+RETURNS ANALYSIS
+----------------------------------------------------------------------------------------------------
+Mean Daily Return: 0.0011%
+Return Volatility: 0.0736%
+Skewness: 0.3288
+Kurtosis: 23.7392
+Min Return: -1.0180%
+Max Return: 1.3209%
+Annual Volatility: 1.17%
+
+VOLUME STATISTICS
+----------------------------------------------------------------------------------------------------
+Mean Volume: 1616
+Volume Std Dev: 1249
+Min Volume: 37
+Max Volume: 11917
+
+CANDLE PATTERN ANALYSIS
+----------------------------------------------------------------------------------------------------
+Close Above Open: 50.35%
+Close Below Open: 49.65%
+Avg High-Low Range: 0.0942% of price
+
+RSI (14) ANALYSIS
+----------------------------------------------------------------------------------------------------
+Current RSI: 63.21
+Mean RSI: 50.78
+RSI Range: 0.89 - 96.68
+RSI Std Dev: 16.53
+Oversold Periods (<30): 1383 (11.17%)
+Overbought Periods (>70): 1652 (13.34%)
+
+MACD ANALYSIS
+----------------------------------------------------------------------------------------------------
+Current MACD: -0.000003
+Current Signal Line: -0.000146
+Current Histogram: 0.000143
+MACD Above Signal: 49.98%
+Mean MACD: 0.000082
+MACD Std Dev: 0.000889
+
+BOLLINGER BANDS (20, 2) ANALYSIS
+----------------------------------------------------------------------------------------------------
+Upper Band: 1.16701
+Lower Band: 1.16532
+Avg Band Width: 0.00480
+Price Above Upper Band: 5.84%
+Price Below Lower Band: 5.18%
+
+ATR (14) ANALYSIS
+----------------------------------------------------------------------------------------------------
+Current ATR: 0.00064
+ATR % of Price: 0.0560%
+Mean ATR: 0.00107
+ATR Std Dev: 0.00054
+
+SUPPORT/RESISTANCE LEVELS (Last 50 Candles)
+----------------------------------------------------------------------------------------------------
+Recent Support: 1.16528
+Recent Resistance: 1.16976
+Distance to Support: -2.7491%
+Distance to Resistance: 3.1442%
+
+TREND STRENGTH INDICATORS
+----------------------------------------------------------------------------------------------------
+Higher Highs: 48.96%
+Higher Lows: 51.53%
+Lower Highs: 49.81%
+Lower Lows: 47.29%
+Uptrend Strength Score: 50.24
+Downtrend Strength Score: 48.55
+
+MOVING AVERAGES STATUS
+----------------------------------------------------------------------------------------------------
+MA5: 1.16659 | Price Above: 48.98%
+MA10: 1.16630 | Price Above: 49.26%
+MA20: 1.16616 | Price Above: 49.10%
+MA50: 1.16695 | Price Above: 49.03%
+MA100: 1.16579 | Price Above: 46.88%
+MA200: 1.16643 | Price Above: 43.94%
+
+====================================================================================================
+1HR TIMEFRAME ANALYSIS
+====================================================================================================
+
+DATA SUMMARY
+----------------------------------------------------------------------------------------------------
+Total Candles: 6,192
+Date Range: 2025-01-13 12:00:00 to 2026-01-13 11:00:00
+Days Covered: 364
+
+PRICE STATISTICS
+----------------------------------------------------------------------------------------------------
+Current Price: 1.16710
+Mean Price: 1.13410
+Std Dev: 0.04614
+Min Price: 1.01950
+Max Price: 1.18698
+Price Range: 0.16748 (14.77%)
+
+RETURNS ANALYSIS
+----------------------------------------------------------------------------------------------------
+Mean Daily Return: 0.0022%
+Return Volatility: 0.1005%
+Skewness: 0.3649
+Kurtosis: 14.3679
+Min Return: -1.0209%
+Max Return: 1.2320%
+Annual Volatility: 1.59%
+
+VOLUME STATISTICS
+----------------------------------------------------------------------------------------------------
+Mean Volume: 3232
+Volume Std Dev: 2413
+Min Volume: 82
+Max Volume: 22022
+
+CANDLE PATTERN ANALYSIS
+----------------------------------------------------------------------------------------------------
+Close Above Open: 50.58%
+Close Below Open: 49.42%
+Avg High-Low Range: 0.1343% of price
+
+RSI (14) ANALYSIS
+----------------------------------------------------------------------------------------------------
+Current RSI: 49.89
+Mean RSI: 51.20
+RSI Range: 5.37 - 97.77
+RSI Std Dev: 17.18
+Oversold Periods (<30): 707 (11.42%)
+Overbought Periods (>70): 939 (15.16%)
+
+MACD ANALYSIS
+----------------------------------------------------------------------------------------------------
+Current MACD: 0.000028
+Current Signal Line: 0.000036
+Current Histogram: -0.000008
+MACD Above Signal: 48.76%
+Mean MACD: 0.000162
+MACD Std Dev: 0.001263
+
+BOLLINGER BANDS (20, 2) ANALYSIS
+----------------------------------------------------------------------------------------------------
+Upper Band: 1.16780
+Lower Band: 1.16538
+Avg Band Width: 0.00689
+Price Above Upper Band: 6.04%
+Price Below Lower Band: 5.51%
+
+ATR (14) ANALYSIS
+----------------------------------------------------------------------------------------------------
+Current ATR: 0.00073
+ATR % of Price: 0.0641%
+Mean ATR: 0.00153
+ATR Std Dev: 0.00068
+
+SUPPORT/RESISTANCE LEVELS (Last 50 Candles)
+----------------------------------------------------------------------------------------------------
+Recent Support: 1.16171
+Recent Resistance: 1.16976
+Distance to Support: -2.4346%
+Distance to Resistance: 3.1444%
+
+TREND STRENGTH INDICATORS
+----------------------------------------------------------------------------------------------------
+Higher Highs: 48.77%
+Higher Lows: 52.03%
+Lower Highs: 50.34%
+Lower Lows: 47.22%
+Uptrend Strength Score: 50.40
+Downtrend Strength Score: 48.78
+
+MOVING AVERAGES STATUS
+----------------------------------------------------------------------------------------------------
+MA5: 1.16644 | Price Above: 49.69%
+MA10: 1.16623 | Price Above: 49.18%
+MA20: 1.16659 | Price Above: 48.58%
+MA50: 1.16582 | Price Above: 46.79%
+MA100: 1.16645 | Price Above: 43.83%
+MA200: 1.16910 | Price Above: 40.33%
+
+====================================================================================================
+4HR TIMEFRAME ANALYSIS
+====================================================================================================
+
+DATA SUMMARY
+----------------------------------------------------------------------------------------------------
+Total Candles: 1,552
+Date Range: 2025-01-13 12:00:00 to 2026-01-13 08:00:00
+Days Covered: 364
+
+PRICE STATISTICS
+----------------------------------------------------------------------------------------------------
+Current Price: 1.16710
+Mean Price: 1.13406
+Std Dev: 0.04612
+Min Price: 1.02073
+Max Price: 1.18659
+Price Range: 0.16586 (14.63%)
+
+RETURNS ANALYSIS
+----------------------------------------------------------------------------------------------------
+Mean Daily Return: 0.0088%
+Return Volatility: 0.1987%
+Skewness: 0.4451
+Kurtosis: 4.7721
+Min Return: -1.1329%
+Max Return: 1.2178%
+Annual Volatility: 3.15%
+
+VOLUME STATISTICS
+----------------------------------------------------------------------------------------------------
+Mean Volume: 12897
+Volume Std Dev: 8290
+Min Volume: 277
+Max Volume: 64630
+
+CANDLE PATTERN ANALYSIS
+----------------------------------------------------------------------------------------------------
+Close Above Open: 52.19%
+Close Below Open: 47.81%
+Avg High-Low Range: 0.2808% of price
+
+RSI (14) ANALYSIS
+----------------------------------------------------------------------------------------------------
+Current RSI: 58.39
+Mean RSI: 51.66
+RSI Range: 12.01 - 94.51
+RSI Std Dev: 16.56
+Oversold Periods (<30): 184 (11.86%)
+Overbought Periods (>70): 223 (14.37%)
+
+MACD ANALYSIS
+----------------------------------------------------------------------------------------------------
+Current MACD: -0.000624
+Current Signal Line: -0.001005
+Current Histogram: 0.000381
+MACD Above Signal: 46.71%
+Mean MACD: 0.000630
+MACD Std Dev: 0.002393
+
+BOLLINGER BANDS (20, 2) ANALYSIS
+----------------------------------------------------------------------------------------------------
+Upper Band: 1.16923
+Lower Band: 1.16271
+Avg Band Width: 0.01430
+Price Above Upper Band: 6.51%
+Price Below Lower Band: 4.51%
+
+ATR (14) ANALYSIS
+----------------------------------------------------------------------------------------------------
+Current ATR: 0.00222
+ATR % of Price: 0.1958%
+Mean ATR: 0.00320
+ATR Std Dev: 0.00124
+
+SUPPORT/RESISTANCE LEVELS (Last 50 Candles)
+----------------------------------------------------------------------------------------------------
+Recent Support: 1.16171
+Recent Resistance: 1.17788
+Distance to Support: -2.4379%
+Distance to Resistance: 3.8637%
+
+TREND STRENGTH INDICATORS
+----------------------------------------------------------------------------------------------------
+Higher Highs: 50.19%
+Higher Lows: 52.26%
+Lower Highs: 49.61%
+Lower Lows: 47.42%
+Uptrend Strength Score: 51.22
+Downtrend Strength Score: 48.52
+
+MOVING AVERAGES STATUS
+----------------------------------------------------------------------------------------------------
+MA5: 1.16647 | Price Above: 48.78%
+MA10: 1.16652 | Price Above: 48.84%
+MA20: 1.16597 | Price Above: 44.91%
+MA50: 1.16900 | Price Above: 39.95%
+MA100: 1.17219 | Price Above: 34.54%
+MA200: 1.16817 | Price Above: 24.87%
+
+====================================================================================================
+1DAY TIMEFRAME ANALYSIS
+====================================================================================================
+
+DATA SUMMARY
+----------------------------------------------------------------------------------------------------
+Total Candles: 263
+Date Range: 2025-01-14 00:00:00 to 2026-01-13 00:00:00
+Days Covered: 364
+
+PRICE STATISTICS
+----------------------------------------------------------------------------------------------------
+Current Price: 1.16427
+Mean Price: 1.13416
+Std Dev: 0.04569
+Min Price: 1.02684
+Max Price: 1.18659
+Price Range: 0.15975 (14.09%)
+
+RETURNS ANALYSIS
+----------------------------------------------------------------------------------------------------
+Mean Daily Return: 0.0477%
+Return Volatility: 0.4857%
+Skewness: 0.7907
+Kurtosis: 2.7926
+Min Return: -1.4531%
+Max Return: 2.2830%
+Annual Volatility: 7.71%
+
+VOLUME STATISTICS
+----------------------------------------------------------------------------------------------------
+Mean Volume: 76007
+Volume Std Dev: 35475
+Min Volume: 277
+Max Volume: 247749
+
+CANDLE PATTERN ANALYSIS
+----------------------------------------------------------------------------------------------------
+Close Above Open: 52.85%
+Close Below Open: 47.15%
+Avg High-Low Range: 0.7038% of price
+
+RSI (14) ANALYSIS
+----------------------------------------------------------------------------------------------------
+Current RSI: 27.25
+Mean RSI: 55.33
+RSI Range: 16.76 - 90.24
+RSI Std Dev: 14.26
+Oversold Periods (<30): 8 (3.04%)
+Overbought Periods (>70): 49 (18.63%)
+
+MACD ANALYSIS
+----------------------------------------------------------------------------------------------------
+Current MACD: -0.000293
+Current Signal Line: 0.001367
+Current Histogram: -0.001660
+MACD Above Signal: 55.13%
+Mean MACD: 0.003414
+MACD Std Dev: 0.004685
+
+BOLLINGER BANDS (20, 2) ANALYSIS
+----------------------------------------------------------------------------------------------------
+Upper Band: 1.18145
+Lower Band: 1.16266
+Avg Band Width: 0.03478
+Price Above Upper Band: 6.46%
+Price Below Lower Band: 4.18%
+
+ATR (14) ANALYSIS
+----------------------------------------------------------------------------------------------------
+Current ATR: 0.00460
+ATR % of Price: 0.4056%
+Mean ATR: 0.00807
+ATR Std Dev: 0.00245
+
+SUPPORT/RESISTANCE LEVELS (Last 50 Candles)
+----------------------------------------------------------------------------------------------------
+Recent Support: 1.14677
+Recent Resistance: 1.18070
+Distance to Support: -1.1119%
+Distance to Resistance: 4.1035%
+
+TREND STRENGTH INDICATORS
+----------------------------------------------------------------------------------------------------
+Higher Highs: 48.67%
+Higher Lows: 56.65%
+Lower Highs: 50.95%
+Lower Lows: 42.59%
+Uptrend Strength Score: 52.66
+Downtrend Strength Score: 46.77
+
+MOVING AVERAGES STATUS
+----------------------------------------------------------------------------------------------------
+MA5: 1.16543 | Price Above: 44.49%
+MA10: 1.16879 | Price Above: 39.54%
+MA20: 1.17206 | Price Above: 32.32%
+MA50: 1.16445 | Price Above: 21.29%
+MA100: 1.16624 | Price Above: 17.11%
+MA200: 1.15747 | Price Above: 0.00%
+
+
+====================================================================================================
+CROSS-TIMEFRAME SUMMARY
+====================================================================================================
+
+VOLATILITY COMPARISON
+----------------------------------------------------------------------------------------------------
+1MIN: 0.0089%
+5MIN: 0.0307%
+15MIN: 0.0522%
+30MIN: 0.0736%
+1HR: 0.1005%
+4HR: 0.1987%
+1DAY: 0.4857%
+
+RSI MEAN COMPARISON
+----------------------------------------------------------------------------------------------------
+1MIN: 50.24
+5MIN: 50.43
+15MIN: 50.57
+30MIN: 50.78
+1HR: 51.20
+4HR: 51.66
+1DAY: 55.33
+
+MACD STATUS COMPARISON
+----------------------------------------------------------------------------------------------------
+1MIN: 50.28% above signal
+5MIN: 50.23% above signal
+15MIN: 49.93% above signal
+30MIN: 49.98% above signal
+1HR: 48.76% above signal
+4HR: 46.71% above signal
+1DAY: 55.13% above signal

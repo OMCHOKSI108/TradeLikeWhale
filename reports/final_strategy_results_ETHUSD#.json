@@ -1,0 +1,31 @@
+{
+    "strategy_name": "Expanded Ensemble (WinRate Optimized)",
+    "pair": "ETHUSD#",
+    "timeframe": "15min",
+    "best_score": 998.5438196504674,
+    "best_profit": 2106.5170989886574,
+    "best_win_rate": 47.4025974025974,
+    "total_trades": 616,
+    "best_params": {
+        "rsi_period": 8,
+        "rsi_upper": 84,
+        "rsi_lower": 29,
+        "stoch_lower": 24,
+        "stoch_upper": 73,
+        "macd_fast": 11,
+        "macd_slow": 20,
+        "macd_sig": 10,
+        "bb_period": 25,
+        "bb_std": 1.6590309108605434,
+        "adx_threshold": 40,
+        "w_trend": 0.182447299584789,
+        "w_rsi": 1.386213862200722,
+        "w_stoch": 0.5669692477802972,
+        "w_macd": 1.6974117926172485,
+        "w_bb": 1.261142833811554,
+        "use_multitf_filter": false,
+        "sl_atr": 2.6500434365826626,
+        "tp_atr": 4.628015198337402
+    },
+    "trials": 30
+}

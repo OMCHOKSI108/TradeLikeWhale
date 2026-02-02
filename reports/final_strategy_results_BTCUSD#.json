@@ -1,0 +1,31 @@
+{
+    "strategy_name": "Expanded Ensemble (WinRate Optimized)",
+    "pair": "BTCUSD#",
+    "timeframe": "15min",
+    "best_score": 14198.935631687225,
+    "best_profit": 24584.729538963744,
+    "best_win_rate": 57.75510204081633,
+    "total_trades": 980,
+    "best_params": {
+        "rsi_period": 9,
+        "rsi_upper": 67,
+        "rsi_lower": 23,
+        "stoch_lower": 22,
+        "stoch_upper": 76,
+        "macd_fast": 13,
+        "macd_slow": 23,
+        "macd_sig": 11,
+        "bb_period": 17,
+        "bb_std": 1.688233576100853,
+        "adx_threshold": 18,
+        "w_trend": 0.24845366782671624,
+        "w_rsi": 1.8695004841890086,
+        "w_stoch": 1.7046162320023108,
+        "w_macd": 1.5379639194441157,
+        "w_bb": 1.1088760528452453,
+        "use_multitf_filter": false,
+        "sl_atr": 1.0093486225138986,
+        "tp_atr": 4.729343455478348
+    },
+    "trials": 30
+}

@@ -1,0 +1,270 @@
+====================================================================================================
+MULTI-TIMEFRAME DEPENDENCY ANALYSIS - ETHUSD#
+Generated: 2026-01-14 00:21:01
+====================================================================================================
+
+ANALYSIS OVERVIEW
+----------------------------------------------------------------------------------------------------
+This report analyzes how different timeframes correlate and depend on each other.
+It shows which timeframes lead others and how they predict future movements.
+
+====================================================================================================
+VOLATILITY ANALYSIS ACROSS TIMEFRAMES
+====================================================================================================
+
+1MIN
+  Daily Volatility: 0.1069%
+  Annual Volatility: 1.70%
+  Interpretation: Low volatility - Stable, low noise
+
+5MIN
+  Daily Volatility: 0.2233%
+  Annual Volatility: 3.54%
+  Interpretation: Low volatility - Stable, low noise
+
+15MIN
+  Daily Volatility: 0.3847%
+  Annual Volatility: 6.11%
+  Interpretation: Low volatility - Stable, low noise
+
+30MIN
+  Daily Volatility: 0.5458%
+  Annual Volatility: 8.66%
+  Interpretation: Moderate volatility - Normal trading range
+
+1HR
+  Daily Volatility: 0.7706%
+  Annual Volatility: 12.23%
+  Interpretation: Moderate volatility - Normal trading range
+
+4HR
+  Daily Volatility: 1.5958%
+  Annual Volatility: 25.33%
+  Interpretation: High volatility - Significant price movements
+
+1DAY
+  Daily Volatility: 4.0218%
+  Annual Volatility: 63.84%
+  Interpretation: Very high volatility - Extreme swings
+
+
+====================================================================================================
+PRICE MOVEMENT PATTERNS
+====================================================================================================
+
+1MIN
+  Up Candles: 49.92%
+  Down Candles: 49.75%
+  Avg Up Move: 0.0674%
+  Avg Down Move: -0.0683%
+  Total Candles Analyzed: 100,719
+  Bias: Neutral (0.18%)
+
+5MIN
+  Up Candles: 50.22%
+  Down Candles: 49.65%
+  Avg Up Move: 0.1429%
+  Avg Down Move: -0.1441%
+  Total Candles Analyzed: 99,909
+  Bias: Neutral (0.57%)
+
+15MIN
+  Up Candles: 50.49%
+  Down Candles: 49.45%
+  Avg Up Move: 0.2492%
+  Avg Down Move: -0.2529%
+  Total Candles Analyzed: 34,984
+  Bias: Neutral (1.03%)
+
+30MIN
+  Up Candles: 50.98%
+  Down Candles: 48.98%
+  Avg Up Move: 0.3461%
+  Avg Down Move: -0.3571%
+  Total Candles Analyzed: 17,518
+  Bias: Bullish (+2.00%)
+
+1HR
+  Up Candles: 51.16%
+  Down Candles: 48.81%
+  Avg Up Move: 0.4916%
+  Avg Down Move: -0.5091%
+  Total Candles Analyzed: 8,759
+  Bias: Bullish (+2.35%)
+
+4HR
+  Up Candles: 51.16%
+  Down Candles: 48.84%
+  Avg Up Move: 1.0402%
+  Avg Down Move: -1.0613%
+  Total Candles Analyzed: 2,189
+  Bias: Bullish (+2.33%)
+
+1DAY
+  Up Candles: 50.82%
+  Down Candles: 49.18%
+  Avg Up Move: 2.8894%
+  Avg Down Move: -2.8291%
+  Total Candles Analyzed: 364
+  Bias: Neutral (1.65%)
+
+
+====================================================================================================
+RETURN CORRELATION MATRIX (Pearson Correlation)
+====================================================================================================
+
+Shows how returns in different timeframes correlate with each other.
+Values close to 1.0 = Strong positive correlation
+Values close to -1.0 = Strong negative correlation
+Values close to 0.0 = No correlation
+
+Correlation Matrix:
+                  1MIN        5MIN       15MIN       30MIN         1HR         4HR        1DAY
+      1MIN      1.0000      0.0085      0.0634     -0.0545     -0.0090      0.0618      0.0008
+      5MIN      0.0085      1.0000      0.0224      0.0661      0.0039     -0.0835     -0.0545
+     15MIN      0.0634      0.0224      1.0000      0.0095     -0.0310     -0.0177      0.0913
+     30MIN     -0.0545      0.0661      0.0095      1.0000     -0.0008     -0.0599      0.0877
+       1HR     -0.0090      0.0039     -0.0310     -0.0008      1.0000     -0.0208     -0.0597
+       4HR      0.0618     -0.0835     -0.0177     -0.0599     -0.0208      1.0000      0.0622
+      1DAY      0.0008     -0.0545      0.0913      0.0877     -0.0597      0.0622      1.0000
+
+P-Value Matrix (significance):
+                  1MIN        5MIN       15MIN       30MIN         1HR         4HR        1DAY
+      1MIN      0.0000      0.8723      0.2273      0.2993      0.8642      0.2395      0.9872
+      5MIN      0.8723      0.0000      0.6706      0.2084      0.9416      0.1116      0.3000
+     15MIN      0.2273      0.6706      0.0000      0.8571      0.5557      0.7364      0.0820
+     30MIN      0.2993      0.2084      0.8571      0.0000      0.9871      0.2542      0.0948
+       1HR      0.8642      0.9416      0.5557      0.9871      0.0000      0.6930      0.2559
+       4HR      0.2395      0.1116      0.7364      0.2542      0.6930      0.0000      0.2365
+      1DAY      0.9872      0.3000      0.0820      0.0948      0.2559      0.2365      0.0000
+
+====================================================================================================
+CORRELATION INTERPRETATION
+====================================================================================================
+
+1MIN vs 5MIN: 0.0085 (p=0.8723) 
+  → Not statistically significant
+
+1MIN vs 15MIN: 0.0634 (p=0.2273) 
+  → Not statistically significant
+
+1MIN vs 30MIN: -0.0545 (p=0.2993) 
+  → Not statistically significant
+
+1MIN vs 1HR: -0.0090 (p=0.8642) 
+  → Not statistically significant
+
+1MIN vs 4HR: 0.0618 (p=0.2395) 
+  → Not statistically significant
+
+1MIN vs 1DAY: 0.0008 (p=0.9872) 
+  → Not statistically significant
+
+5MIN vs 15MIN: 0.0224 (p=0.6706) 
+  → Not statistically significant
+
+5MIN vs 30MIN: 0.0661 (p=0.2084) 
+  → Not statistically significant
+
+5MIN vs 1HR: 0.0039 (p=0.9416) 
+  → Not statistically significant
+
+5MIN vs 4HR: -0.0835 (p=0.1116) 
+  → Not statistically significant
+
+5MIN vs 1DAY: -0.0545 (p=0.3000) 
+  → Not statistically significant
+
+15MIN vs 30MIN: 0.0095 (p=0.8571) 
+  → Not statistically significant
+
+15MIN vs 1HR: -0.0310 (p=0.5557) 
+  → Not statistically significant
+
+15MIN vs 4HR: -0.0177 (p=0.7364) 
+  → Not statistically significant
+
+15MIN vs 1DAY: 0.0913 (p=0.0820) 
+  → Not statistically significant
+
+30MIN vs 1HR: -0.0008 (p=0.9871) 
+  → Not statistically significant
+
+30MIN vs 4HR: -0.0599 (p=0.2542) 
+  → Not statistically significant
+
+30MIN vs 1DAY: 0.0877 (p=0.0948) 
+  → Not statistically significant
+
+1HR vs 4HR: -0.0208 (p=0.6930) 
+  → Not statistically significant
+
+1HR vs 1DAY: -0.0597 (p=0.2559) 
+  → Not statistically significant
+
+4HR vs 1DAY: 0.0622 (p=0.2365) 
+  → Not statistically significant
+
+
+====================================================================================================
+TIMEFRAME LEAD ANALYSIS
+====================================================================================================
+
+Shows which timeframes tend to lead or follow others.
+
+1MIN Timeframe Relationship with Larger Timeframes:
+  vs 5MIN: -0.0058
+  vs 15MIN: 0.0127
+    → Statistically significant (p < 0.05)
+  vs 30MIN: 0.0107
+  vs 1HR: -0.0016
+  vs 4HR: -0.0083
+  vs 1DAY: 0.0008
+
+5MIN Timeframe Relationship with Larger Timeframes:
+  vs 15MIN: -0.0011
+  vs 30MIN: 0.0082
+  vs 1HR: 0.0008
+  vs 4HR: 0.0098
+  vs 1DAY: -0.0545
+
+15MIN Timeframe Relationship with Larger Timeframes:
+  vs 30MIN: 0.0088
+  vs 1HR: -0.0025
+  vs 4HR: -0.0203
+  vs 1DAY: 0.0913
+
+30MIN Timeframe Relationship with Larger Timeframes:
+  vs 1HR: 0.0015
+  vs 4HR: -0.0368
+  vs 1DAY: 0.0877
+
+1HR Timeframe Relationship with Larger Timeframes:
+  vs 4HR: -0.0220
+  vs 1DAY: -0.0597
+
+4HR Timeframe Relationship with Larger Timeframes:
+  vs 1DAY: 0.0622
+
+
+====================================================================================================
+SUMMARY & KEY FINDINGS
+====================================================================================================
+
+Strongest Correlations (statistically significant):
+
+Volatility Ranking (highest to lowest):
+  1. 1DAY: 4.0218%
+  2. 4HR: 1.5958%
+  3. 1HR: 0.7706%
+  4. 30MIN: 0.5458%
+  5. 15MIN: 0.3847%
+  6. 5MIN: 0.2233%
+  7. 1MIN: 0.1069%
+
+Key Observations:
+  • Smaller timeframes typically show higher volatility
+  • Larger timeframes tend to have strong correlations with each other
+  • Price movements across timeframes are highly interdependent
+  • Use larger timeframes for trend confirmation
+  • Use smaller timeframes for entry timing

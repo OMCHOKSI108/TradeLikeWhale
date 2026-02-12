@@ -1,0 +1,127 @@
+
+---
+
+# 🔌 Connection & Session
+
+* **`mt5.initialize()`** → Connects Python to the running MT5 terminal.
+* **`mt5.shutdown()`** → Disconnects Python from MT5 safely.
+* **`mt5.version()`** → Returns MT5 terminal version info.
+
+---
+
+# 👤 Account Information
+
+* **`mt5.account_info()`** → Returns current trading account details (balance, equity, margin, permissions).
+* **`mt5.terminal_info()`** → Returns terminal state and settings info.
+
+---
+
+# 📊 Symbol / Instrument Functions
+
+* **`mt5.symbols_get()`** → Returns list of all available symbols in the account.
+* **`mt5.symbol_info(symbol)`** → Returns trading properties of a symbol (point, digits, lot size, trade mode).
+* **`mt5.symbol_info_tick(symbol)`** → Returns live tick data (bid, ask, spread).
+* **`mt5.symbol_select(symbol, True/False)`** → Adds or removes symbol from Market Watch.
+
+---
+
+# 🛒 Order Execution
+
+* **`mt5.order_send(request_dict)`** → Sends a trade order (market, pending, SL/TP modify).
+* **`mt5.order_check(request_dict)`** → Checks if order parameters are valid before execution.
+* **`mt5.orders_get()`** → Returns active pending orders.
+
+---
+
+# 📈 Positions
+
+* **`mt5.positions_get()`** → Returns list of currently open positions.
+* **`mt5.positions_total()`** → Returns number of open positions.
+* **`mt5.history_orders_get()`** → Returns historical order records.
+* **`mt5.history_deals_get()`** → Returns executed trade history.
+
+---
+
+# ⚙️ Order Constants (Used Inside `order_send`)
+
+### Action Types
+
+* **`mt5.TRADE_ACTION_DEAL`** → Instant market execution.
+* **`mt5.TRADE_ACTION_PENDING`** → Place pending order.
+* **`mt5.TRADE_ACTION_SLTP`** → Modify SL/TP.
+
+---
+
+### Order Types
+
+* **`mt5.ORDER_TYPE_BUY`** → Market buy.
+* **`mt5.ORDER_TYPE_SELL`** → Market sell.
+* **`mt5.ORDER_TYPE_BUY_LIMIT`** → Buy limit.
+* **`mt5.ORDER_TYPE_SELL_LIMIT`** → Sell limit.
+* **`mt5.ORDER_TYPE_BUY_STOP`** → Buy stop.
+* **`mt5.ORDER_TYPE_SELL_STOP`** → Sell stop.
+
+---
+
+### Filling Types
+
+* **`mt5.ORDER_FILLING_FOK`** → Fill entire order or cancel.
+* **`mt5.ORDER_FILLING_IOC`** → Fill available volume immediately.
+* **`mt5.ORDER_FILLING_RETURN`** → Partial fills allowed.
+
+---
+
+### Time Types
+
+* **`mt5.ORDER_TIME_GTC`** → Good till cancelled.
+* **`mt5.ORDER_TIME_DAY`** → Valid for the trading day.
+
+---
+
+# 📉 Price & Risk Related Fields (From `symbol_info`)
+
+* **`info.point`** → Minimum price increment.
+* **`info.digits`** → Number of decimal places.
+* **`info.volume_min`** → Minimum lot size.
+* **`info.volume_max`** → Maximum lot size.
+* **`info.trade_mode`** → Whether trading is allowed.
+* **`info.trade_stops_level`** → Minimum stop distance.
+* **`info.filling_mode`** → Supported order filling type.
+
+---
+
+# 📌 Retcode Handling
+
+* **`result.retcode`** → Status code of order execution.
+* **`result.comment`** → Broker message for order result.
+
+Common retcodes:
+
+* **10009** → Trade executed.
+* **10016** → Invalid stops.
+* **10030** → Unsupported filling mode.
+
+---
+
+# 🧠 Trading Logic Helpers (Not MT5 but used with it)
+
+* **Spread calculation** → `tick.ask - tick.bid`
+* **Rounding price** → `round(price, digits)`
+* **SL/TP validation** → Ensure distance > spread
+
+---
+
+# 🏗 Professional Execution Flow
+
+1. `initialize()`
+2. `account_info()`
+3. `symbol_select()`
+4. `symbol_info()`
+5. `symbol_info_tick()`
+6. Calculate SL/TP
+7. `order_send()`
+8. Check `retcode`
+9. Monitor with `positions_get()`
+10. `shutdown()`
+
+---

@@ -1,0 +1,90 @@
+
+'use client';
+
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import api from '@/lib/api';
+import { Lock, User, ShieldCheck, ArrowRight, Loader2 } from 'lucide-react';
+
+export default function Login() {
+  const [email, setEmail] = useState('omchoksi99@gmail.com');
+  const [password, setPassword] = useState('sanskari');
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+  const router = useRouter();
+
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    setError('');
+
+    try {
+      const body = new URLSearchParams();
+      body.set('username', email);
+      body.set('password', password);
+
+      const res = await api.post('/token', body, {
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
+      });
+      if (res.data.access_token) {
+        localStorage.setItem('accessToken', res.data.access_token);
+        // Also set cookie if auth.ts expects it, though auth.ts sets it inside setToken. 
+        // Better: use setToken from auth.ts if accessible, or just set raw for now to match key.
+        document.cookie = `token=${res.data.access_token}; path=/; max-age=86400; samesite=strict`;
+        router.push('/dashboard');
+      }
+    } catch (err: any) {
+      setError('Invalid credentials');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-[#f2f3f3]">
+      <div className="w-full max-w-[360px] bg-white border border-[#d5dbdb] rounded shadow-sm p-8">
+        <div className="flex flex-col items-center mb-6">
+          <ShieldCheck className="text-[#ec7211] w-10 h-10 mb-2" />
+          <h1 className="text-xl font-bold text-[#16191f]">Sign In</h1>
+          <p className="text-xs text-[#545b64]">XM AutoTrader Console</p>
+        </div>
+
+        {error && (
+          <div className="mb-4 p-3 bg-red-50 border border-red-100 text-red-700 text-xs rounded">
+            {error}
+          </div>
+        )}
+
+        <form onSubmit={handleLogin} className="space-y-4">
+          <div>
+            <label className="block text-xs font-bold text-[#545b64] mb-1">User ID</label>
+            <input
+              type="text"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="w-full h-8 px-2 border border-[#aab7b8] rounded text-sm focus:border-[#ec7211] focus:ring-1 focus:ring-[#ec7211] outline-none transition-colors"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold text-[#545b64] mb-1">Password</label>
+            <input
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className="w-full h-8 px-2 border border-[#aab7b8] rounded text-sm focus:border-[#ec7211] focus:ring-1 focus:ring-[#ec7211] outline-none transition-colors"
+            />
+          </div>
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full h-8 bg-[#ec7211] hover:bg-[#eb5f07] text-white text-sm font-bold rounded shadow-sm flex items-center justify-center gap-2 transition-colors disabled:opacity-50"
+          >
+            {loading ? <Loader2 size={14} className="animate-spin" /> : 'Sign In'}
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+}

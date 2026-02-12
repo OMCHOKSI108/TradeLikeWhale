@@ -61,9 +61,13 @@ An enterprise-grade, fully automated trading platform that combines **weighted e
 
 **Best performers**: USDJPY and BTCUSD on 15-minute timeframe with consistent out-of-sample performance.
 
-### Performance Visualization
+### Strategy Performance Visualization
 
-![Performance Metrics](docs/performance_chart.png)
+![BTCUSD Strategy Performance](docs/BTCUSD.png)
+
+### Dashboard Interface
+
+![Trading Dashboard](docs/dashboard.png)
 
 ### Strategy Comparison
 
@@ -76,12 +80,6 @@ BTCUSD  ████████████░░░░░░░░ $3,261 (21.
 EURUSD  ███░░░░░░░░░░░░░░░░░ $769   (5.0%)
 GBPUSD  █░░░░░░░░░░░░░░░░░░░ $231   (1.5%)
 ```
-
-### Equity Curve Analysis
-
-![Equity Curve](docs/equity_curve.png)
-
-The equity curve shows consistent growth with controlled drawdowns across the testing period. Maximum drawdown was maintained below 8% across all strategies.
 
 ---
 
@@ -109,6 +107,28 @@ graph TB
     end
     
     subgraph "Frontend"
+        DASH[React Dashboard<br/>Next.js]
+        CHARTS[Analytics<br/>Plotly Charts]
+        CONTROL[Trade Controls]
+    end
+    
+    MT5 --> BOT
+    FILES --> BOT
+    BOT --> IND
+    IND --> ML
+    ML --> STRAT
+    STRAT --> BOT
+    BOT --> DB
+    
+    DB --> API
+    API --> AUTH
+    AUTH --> ROUTERS
+    ROUTERS --> DASH
+    DASH --> CHARTS
+    DASH --> CONTROL
+    CONTROL --> API
+```
+
 ### Data Flow Diagram
 
 ```
@@ -143,29 +163,7 @@ graph TB
 
 ---
 
-##   CONTROL[Trade Controls]
-    end
-    
-    MT5 --> BOT
-    FILES --> BOT
-    BOT --> IND
-    IND --> ML
-    ML --> STRAT
-    STRAT --> BOT
-    BOT --> DB
-    
-    DB --> API
-    API --> AUTH
-    AUTH --> ROUTERS
-    ROUTERS --> DASH
-    DASH --> CHARTS
-    DASH --> CONTROL
-    CONTROL --> API
-```
-
----
-
-## 📁 Project Structure
+## Project Structure
 
 ```
 Autonomous-Forex-Trading-Bot/

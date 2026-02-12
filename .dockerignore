@@ -1,0 +1,102 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual environments
+venv/
+ENV/
+env/
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Git
+.git/
+.gitignore
+
+# Docker
+Dockerfile
+docker-compose.yml
+.dockerignore
+
+# Documentation
+docs/
+*.md
+README.md
+
+# Tests
+tests/
+*.test.py
+pytest.ini
+
+# Node modules (if present)
+node_modules/
+trading-dashboard/node_modules/
+trading-dashboard/.next/
+trading-dashboard/out/
+
+# Logs
+*.log
+logs/
+
+# Environment variables (sensitive)
+.env
+.env.local
+.env.production
+
+# Large data files (should be mounted as volumes)
+data/*/
+!data/.gitkeep
+
+# Model files (should be mounted as volumes)
+models/*.h5
+models/*.joblib
+
+# Reports
+reports/*.csv
+reports/*.json
+
+# Temporary files
+*.tmp
+*.temp
+.cache/
+
+# Jupyter notebooks
+*.ipynb
+.ipynb_checkpoints/
+
+# Coverage reports
+htmlcov/
+.coverage
+.coverage.*
+coverage.xml
+*.cover

@@ -43,6 +43,7 @@ class MT5Trader:
         self._symbol_cache = {}
         self._last_trade_time = {}  # Tracks last candle epoch seconds we traded on per symbol
         self._startup_skip_bar = {}  # Tracks first seen closed bar per symbol after start; prevents instant entries
+        self._last_decision_log_bar = {}  # Tracks last closed bar epoch we logged per symbol (diagnostics)
 
     def start(self):
         if self._thread and self._thread.is_alive():
@@ -349,56 +350,93 @@ class MT5Trader:
                         # If we're still on the same closed bar we first saw after startup, skip.
                         if self._startup_skip_bar.get(symbol) == current_bar_epoch:
                             continue
-                        
-                        # CHECK: Have we already traded on this bar?
+
+                        # Have we already traded on this bar?
                         last_t = self._last_trade_time.get(symbol)
                         if last_t == current_bar_epoch:
-                            # Skip signal check if we already handled this bar
-                            pass
-                        else:
-                             decision, score = strategy_instance.generate_signal(row)
-                             signal = 1 if decision == "BUY" else (-1 if decision == "SELL" else 0)
-                             
-                             # Positions logic moved inside to optimize api calls
-                             # Positions
-                             positions = mt5.positions_get(symbol=symbol)
-                             pos_type = 0
-                             if positions:
-                                 pos_type = 1 if positions[0].type == mt5.ORDER_TYPE_BUY else -1
-                                 trades_this_loop.append({
-                                     "symbol": symbol, "type": "BUY" if pos_type==1 else "SELL", 
-                                     "profit": positions[0].profit
-                                 })
-                             
-                             # Execute
-                             atr = row.get('atr', 0.001)
-                             tick = mt5.symbol_info_tick(symbol)
-                             if tick:
-                                 # Use correct side price for SL/TP calculations
-                                 price = tick.ask if signal == 1 else tick.bid
-                                 sl_dist = atr * p.get('sl_atr', 1.5)
-                                 tp_dist = atr * p.get('tp_atr', 2.0)
-                                 
-                                 executed = False
-                                 if pos_type == 0 and signal != 0:
-                                     type_t = mt5.ORDER_TYPE_BUY if signal == 1 else mt5.ORDER_TYPE_SELL
-                                     sl = price - sl_dist if signal == 1 else price + sl_dist
-                                     tp = price + tp_dist if signal == 1 else price - tp_dist
-                                     if self._send_order(symbol, type_t, sl, tp, self.active_strategy_name, volume=config.lot_size):
-                                         executed = True
-                                         
-                                 elif pos_type == 1 and signal == -1:
-                                     self._close_pos(symbol, positions[0])
-                                     self._send_order(symbol, mt5.ORDER_TYPE_SELL, price+sl_dist, price-tp_dist, self.active_strategy_name, volume=config.lot_size)
-                                     executed = True
-                                     
-                                 elif pos_type == -1 and signal == 1:
-                                     self._close_pos(symbol, positions[0])
-                                     self._send_order(symbol, mt5.ORDER_TYPE_BUY, price-sl_dist, price+tp_dist, self.active_strategy_name, volume=config.lot_size)
-                                     executed = True
-                                 
-                                 if executed:
-                                     self._last_trade_time[symbol] = current_bar_epoch
+                            if self._last_decision_log_bar.get(symbol) != current_bar_epoch:
+                                self._last_decision_log_bar[symbol] = current_bar_epoch
+                                logging.info(
+                                    f"DIAG symbol={symbol} tf={tf_str} bar={current_bar_time} "
+                                    f"skip=already_traded_on_bar last_trade_bar={last_t} lot={getattr(config, 'lot_size', None)}"
+                                )
+                            continue
+
+                        # Positions
+                        positions = mt5.positions_get(symbol=symbol)
+                        pos_type = 0
+                        if positions:
+                            pos_type = 1 if positions[0].type == mt5.ORDER_TYPE_BUY else -1
+                            trades_this_loop.append({
+                                "symbol": symbol,
+                                "type": "BUY" if pos_type == 1 else "SELL",
+                                "profit": positions[0].profit
+                            })
+
+                        # Strategy decision for this closed candle
+                        decision, score = strategy_instance.generate_signal(row)
+                        signal = 1 if decision == "BUY" else (-1 if decision == "SELL" else 0)
+
+                        # Diagnostics: once per closed bar per symbol
+                        if self._last_decision_log_bar.get(symbol) != current_bar_epoch:
+                            self._last_decision_log_bar[symbol] = current_bar_epoch
+                            sig_thr = p.get('signal_threshold', None)
+                            adx_thr = p.get('adx_threshold', None)
+                            adx_val = row.get('adx', None)
+                            atr_val = row.get('atr', None)
+                            try:
+                                score_s = f"{float(score):.4f}" if score is not None else "None"
+                            except Exception:
+                                score_s = str(score)
+                            logging.info(
+                                f"DIAG symbol={symbol} tf={tf_str} bar={current_bar_time} "
+                                f"decision={decision} score={score_s} thr={sig_thr} "
+                                f"adx={adx_val} adx_thr={adx_thr} pos_type={pos_type} "
+                                f"atr={atr_val} sl_atr={p.get('sl_atr', None)} tp_atr={p.get('tp_atr', None)} "
+                                f"lot={getattr(config, 'lot_size', None)}"
+                            )
+
+                        atr = row.get('atr', 0.001)
+                        tick = mt5.symbol_info_tick(symbol)
+                        if tick:
+                            price = tick.ask if signal == 1 else tick.bid
+                            sl_dist = atr * p.get('sl_atr', 1.5)
+                            tp_dist = atr * p.get('tp_atr', 2.0)
+
+                            executed = False
+                            if pos_type == 0 and signal != 0:
+                                type_t = mt5.ORDER_TYPE_BUY if signal == 1 else mt5.ORDER_TYPE_SELL
+                                sl = price - sl_dist if signal == 1 else price + sl_dist
+                                tp = price + tp_dist if signal == 1 else price - tp_dist
+                                if self._send_order(symbol, type_t, sl, tp, self.active_strategy_name, volume=config.lot_size):
+                                    executed = True
+
+                            elif pos_type == 1 and signal == -1:
+                                self._close_pos(symbol, positions[0])
+                                self._send_order(
+                                    symbol,
+                                    mt5.ORDER_TYPE_SELL,
+                                    price + sl_dist,
+                                    price - tp_dist,
+                                    self.active_strategy_name,
+                                    volume=config.lot_size
+                                )
+                                executed = True
+
+                            elif pos_type == -1 and signal == 1:
+                                self._close_pos(symbol, positions[0])
+                                self._send_order(
+                                    symbol,
+                                    mt5.ORDER_TYPE_BUY,
+                                    price - sl_dist,
+                                    price + tp_dist,
+                                    self.active_strategy_name,
+                                    volume=config.lot_size
+                                )
+                                executed = True
+
+                            if executed:
+                                self._last_trade_time[symbol] = current_bar_epoch
                             
                     except Exception as e:
                         logging.error(f"Error processing {symbol}: {e}")

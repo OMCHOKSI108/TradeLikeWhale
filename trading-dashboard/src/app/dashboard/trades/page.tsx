@@ -70,6 +70,12 @@ export default function TradesPage() {
     refetchInterval: 10000, // Refresh every 10 seconds
   });
 
+  // Error handling
+  const handleError = (error: any) => {
+    console.error('Action failed:', error);
+    alert(`Action failed: ${error.response?.data?.detail || error.message}`);
+  };
+
   // Close trade mutation
   const closeTradeMutation = useMutation({
     mutationFn: (ticket: number) =>
@@ -78,6 +84,7 @@ export default function TradesPage() {
       queryClient.invalidateQueries({ queryKey: ['trades'] });
       queryClient.invalidateQueries({ queryKey: ['stats'] });
     },
+    onError: handleError
   });
 
   // Close all trades mutation
@@ -88,6 +95,7 @@ export default function TradesPage() {
       queryClient.invalidateQueries({ queryKey: ['trades'] });
       queryClient.invalidateQueries({ queryKey: ['stats'] });
     },
+    onError: handleError
   });
 
   // Modify trade mutation
@@ -101,6 +109,7 @@ export default function TradesPage() {
       setNewSL('');
       setNewTP('');
     },
+    onError: handleError
   });
 
   // Emergency stop mutation
@@ -111,6 +120,7 @@ export default function TradesPage() {
       queryClient.invalidateQueries({ queryKey: ['trades'] });
       queryClient.invalidateQueries({ queryKey: ['config'] });
     },
+    onError: handleError
   });
 
   const trades: Trade[] = tradesData?.trades || [];
@@ -125,19 +135,19 @@ export default function TradesPage() {
   };
 
   const handleCloseTrade = (ticket: number) => {
-    if (confirm('Are you sure you want to close this trade?')) {
+    if (window.confirm('Are you sure you want to close this trade?')) {
       closeTradeMutation.mutate(ticket);
     }
   };
 
   const handleCloseAllTrades = () => {
-    if (confirm('Are you sure you want to close ALL trades? This action cannot be undone.')) {
+    if (window.confirm('Are you sure you want to close ALL trades? This action cannot be undone.')) {
       closeAllTradesMutation.mutate();
     }
   };
 
   const handleEmergencyStop = () => {
-    if (confirm('EMERGENCY STOP: This will close all trades and stop all automated trading. Are you sure?')) {
+    if (window.confirm('EMERGENCY STOP: This will close all trades and stop all automated trading. Are you sure?')) {
       emergencyStopMutation.mutate();
     }
   };
@@ -191,7 +201,7 @@ export default function TradesPage() {
   }
 
   return (
-    <div className="w-full h-full overflow-x-hidden">
+    <div className="w-full h-full overflow-x-hidden relative">
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
@@ -206,11 +216,13 @@ export default function TradesPage() {
                 Trade Management
               </h1>
               <p className="text-[var(--aws-gray-600)] mt-1">Monitor and control active positions</p>
-              <Shield className="w-5 h-5" />
-              Risk Status
-              <Badge className={`${getRiskColor(riskStatus.risk_level)} bg-transparent`}>
-                {riskStatus.risk_level.toUpperCase()}
-              </Badge>
+              <div className="flex items-center gap-2 mt-2 text-sm text-[var(--aws-gray-600)]">
+                <Shield className="w-4 h-4" />
+                Risk Status:
+                <Badge className={`${getRiskColor(riskStatus.risk_level)} bg-transparent border border-current`}>
+                  {riskStatus.risk_level.toUpperCase()}
+                </Badge>
+              </div>
             </div>
             <div className="flex gap-3">
               <Button
@@ -259,34 +271,31 @@ export default function TradesPage() {
         <div className="px-6 pb-6">
           {/* Risk Status */}
           {riskStatus && (
-            <Card className={`aws-card border ${getRiskBg(riskStatus.risk_level)}`}>
+            <Card className={`aws-card border mt-6 ${getRiskBg(riskStatus.risk_level)}`}>
               <CardHeader>
                 <CardTitle className="text-[var(--aws-gray-900)] flex items-center gap-2">
                   <Shield className="w-5 h-5" />
                   Risk Status
-                  <Badge className={`${getRiskColor(riskStatus.risk_level)} bg-transparent border-current`}>
-                    {riskStatus.risk_level.toUpperCase()}
-                  </Badge>
                 </CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                  <div className="text-center p-3 bg-gray-50 rounded-lg border">
+                  <div className="text-center p-3 bg-white/50 rounded-lg border">
                     <div className="text-xs text-[var(--aws-gray-600)]">Daily Loss</div>
                     <div className={`text-lg font-bold ${(riskStatus.daily_loss || 0) < 0 ? 'text-[var(--aws-red)]' : riskStatus.daily_loss >= riskStatus.daily_loss_limit ? 'text-[var(--aws-red)]' : 'text-[var(--aws-green)]'}`}>
                       ${riskStatus.daily_loss?.toFixed(2)}
                     </div>
                     <div className="text-xs text-[var(--aws-gray-500)]">Limit: ${riskStatus.daily_loss_limit}</div>
                   </div>
-                  <div className="text-center p-3 bg-gray-50 rounded-lg border">
+                  <div className="text-center p-3 bg-white/50 rounded-lg border">
                     <div className="text-xs text-[var(--aws-gray-600)]">Open Positions</div>
                     <div className="text-lg font-bold text-[var(--aws-light-blue)]">{riskStatus.total_open_positions}</div>
                   </div>
-                  <div className="text-center p-3 bg-gray-50 rounded-lg border">
+                  <div className="text-center p-3 bg-white/50 rounded-lg border">
                     <div className="text-xs text-[var(--aws-gray-600)]">Margin Used</div>
                     <div className="text-lg font-bold text-[var(--aws-orange)]">${riskStatus.total_margin_used?.toFixed(2)}</div>
                   </div>
-                  <div className="text-center p-3 bg-gray-50 rounded-lg border">
+                  <div className="text-center p-3 bg-white/50 rounded-lg border">
                     <div className="text-xs text-[var(--aws-gray-600)]">Account Equity</div>
                     <div className="text-lg font-bold text-[var(--aws-gray-900)]">${riskStatus.account_equity?.toFixed(2)}</div>
                   </div>
@@ -379,6 +388,65 @@ export default function TradesPage() {
           </Card>
         </div>
       </motion.div>
+
+      {/* Modify Trade Modal */}
+      {modifyMode && selectedTrade && (
+        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="bg-white rounded-lg shadow-xl w-full max-w-md p-6"
+          >
+            <div className="flex justify-between items-center mb-4">
+              <h3 className="text-lg font-bold text-[var(--aws-gray-900)]">Modify Trade #{selectedTrade.ticket}</h3>
+              <button
+                onClick={() => setModifyMode(false)}
+                className="text-[var(--aws-gray-500)] hover:text-[var(--aws-gray-700)]"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="space-y-4">
+              <div>
+                <Label htmlFor="sl">Stop Loss</Label>
+                <Input
+                  id="sl"
+                  type="number"
+                  step="0.00001"
+                  value={newSL}
+                  onChange={(e) => setNewSL(e.target.value)}
+                  placeholder="0.00000"
+                />
+              </div>
+              <div>
+                <Label htmlFor="tp">Take Profit</Label>
+                <Input
+                  id="tp"
+                  type="number"
+                  step="0.00001"
+                  value={newTP}
+                  onChange={(e) => setNewTP(e.target.value)}
+                  placeholder="0.00000"
+                />
+              </div>
+            </div>
+
+            <div className="flex justify-end gap-3 mt-6">
+              <Button variant="aws-secondary" onClick={() => setModifyMode(false)}>
+                Cancel
+              </Button>
+              <Button
+                variant="aws-primary"
+                onClick={submitModifyTrade}
+                disabled={modifyTradeMutation.isPending}
+              >
+                {modifyTradeMutation.isPending ? 'Saving...' : 'Save Changes'}
+              </Button>
+            </div>
+          </motion.div>
+        </div>
+      )}
     </div>
   );
 }

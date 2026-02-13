@@ -204,8 +204,8 @@ export default function NotificationsPage() {
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-cyan-500"></div>
+      <div className="flex items-center justify-center w-full h-full bg-[var(--aws-gray-50)] overflow-x-hidden">
+        <div className="animate-spin rounded-full h-12 w-12 border-2 border-[var(--aws-orange)] border-t-transparent" />
       </div>
     );
   }
@@ -219,24 +219,23 @@ export default function NotificationsPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-white flex items-center gap-3">
-            <Bell className="w-8 h-8 text-cyan-400" />
+          <h1 className="text-3xl font-bold text-[var(--aws-gray-900)] flex items-center gap-3">
+            <Bell className="w-8 h-8 text-[var(--aws-orange)]" />
             Notifications
             {unreadCount > 0 && (
-              <Badge className="bg-red-500/20 text-red-400">
+              <Badge className="bg-[var(--aws-red)]/10 text-[var(--aws-red)] border border-[var(--aws-red)]/20">
                 {unreadCount} unread
               </Badge>
             )}
           </h1>
-          <p className="text-gray-400">Stay informed about trading activities and system events</p>
+          <p className="text-[var(--aws-gray-600)]">Stay informed about trading activities and system events</p>
         </div>
 
         <div className="flex gap-3">
           <Button
             onClick={() => setShowSettings(!showSettings)}
-            variant="outline"
+            variant="aws-secondary"
             size="sm"
-            className="border-gray-600 text-gray-300 hover:bg-gray-700/50"
           >
             <Settings className="w-4 h-4 mr-2" />
             Settings
@@ -246,12 +245,11 @@ export default function NotificationsPage() {
             <Button
               onClick={handleClearAll}
               disabled={clearAllMutation.isPending}
-              variant="outline"
+              variant="aws-danger"
               size="sm"
-              className="border-red-500/50 text-red-400 hover:bg-red-500/10"
             >
               {clearAllMutation.isPending ? (
-                <div className="w-4 h-4 border-2 border-red-400/30 border-t-red-400 rounded-full animate-spin mr-2" />
+                <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin mr-2" />
               ) : (
                 <Trash2 className="w-4 h-4 mr-2" />
               )}
@@ -261,9 +259,8 @@ export default function NotificationsPage() {
 
           <Button
             onClick={() => refetch()}
-            variant="outline"
+            variant="aws-secondary"
             size="sm"
-            className="border-gray-600 text-gray-300 hover:bg-gray-700/50"
           >
             <RefreshCw className="w-4 h-4 mr-2" />
             Refresh
@@ -279,9 +276,9 @@ export default function NotificationsPage() {
           exit={{ height: 0, opacity: 0 }}
           transition={{ duration: 0.3 }}
         >
-          <Card className="glass-card border-0">
+          <Card className="aws-card">
             <CardHeader>
-              <CardTitle className="text-white flex items-center gap-2">
+              <CardTitle className="text-[var(--aws-gray-900)] flex items-center gap-2">
                 <Settings className="w-5 h-5" />
                 Notification Settings
               </CardTitle>
@@ -290,7 +287,7 @@ export default function NotificationsPage() {
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {/* Notification Types */}
                 <div className="space-y-4">
-                  <Label className="text-gray-300 font-medium">Notification Types</Label>
+                  <Label className="text-[var(--aws-gray-700)] font-medium">Notification Types</Label>
 
                   <div className="space-y-3">
                     {[
@@ -301,13 +298,13 @@ export default function NotificationsPage() {
                       <div key={key} className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
                           <Icon className="w-4 h-4 text-gray-400" />
-                          <span className="text-gray-300">{label}</span>
+                          <span className="text-[var(--aws-gray-700)]">{label}</span>
                         </div>
                         <input
                           type="checkbox"
                           checked={settings[key as keyof NotificationSettings] as boolean}
                           onChange={(e) => updateSettingsMutation.mutate({ [key]: e.target.checked })}
-                          className="rounded border-gray-600 bg-gray-800"
+                          className="rounded border-[var(--aws-gray-300)] bg-white"
                         />
                       </div>
                     ))}
@@ -316,7 +313,7 @@ export default function NotificationsPage() {
 
                 {/* Delivery Methods */}
                 <div className="space-y-4">
-                  <Label className="text-gray-300 font-medium">Delivery Methods</Label>
+                  <Label className="text-[var(--aws-gray-700)] font-medium">Delivery Methods</Label>
 
                   <div className="space-y-3">
                     {[
@@ -325,12 +322,12 @@ export default function NotificationsPage() {
                       { key: 'sound_notifications', label: 'Sound Alerts' },
                     ].map(({ key, label }) => (
                       <div key={key} className="flex items-center justify-between">
-                        <span className="text-gray-300">{label}</span>
+                        <span className="text-[var(--aws-gray-700)]">{label}</span>
                         <input
                           type="checkbox"
                           checked={settings[key as keyof NotificationSettings] as boolean}
                           onChange={(e) => updateSettingsMutation.mutate({ [key]: e.target.checked })}
-                          className="rounded border-gray-600 bg-gray-800"
+                          className="rounded border-[var(--aws-gray-300)] bg-white"
                         />
                       </div>
                     ))}
@@ -339,16 +336,16 @@ export default function NotificationsPage() {
 
                 {/* Frequency */}
                 <div className="space-y-4">
-                  <Label className="text-gray-300 font-medium">Frequency</Label>
+                  <Label className="text-[var(--aws-gray-700)] font-medium">Frequency</Label>
 
                   <Select
                     value={settings.notification_frequency}
                     onValueChange={(value) => updateSettingsMutation.mutate({ notification_frequency: value as 'immediate' | 'hourly' | 'daily' })}
                   >
-                    <SelectTrigger className="bg-gray-800 border-gray-600 text-white">
+                    <SelectTrigger className="bg-white border-[var(--aws-gray-300)] text-[var(--aws-gray-900)]">
                       <SelectValue />
                     </SelectTrigger>
-                    <SelectContent className="bg-gray-800 border-gray-600">
+                    <SelectContent className="bg-white border-[var(--aws-gray-200)]">
                       <SelectItem value="immediate">Immediate</SelectItem>
                       <SelectItem value="hourly">Hourly Summary</SelectItem>
                       <SelectItem value="daily">Daily Summary</SelectItem>

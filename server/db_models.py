@@ -169,15 +169,46 @@ def save_config(new_conf: UserConfig):
     finally:
         db.close()
 
-def sync_trade_db(ticket: int, symbol: str, type_t: str, price: float, profit: float, time_t: datetime, strategy: str = None):
+def sync_trade_db(ticket: int, symbol: str, type_t: str, price: float, profit: float, time_t: datetime, strategy: str = None, volume: float = 0.01, comment: str = None):
     db = SessionLocal()
     try:
+        # 1. Update/Insert 'Trade' (Legacy/Dashboard Widgets)
         exists = db.query(Trade).filter(Trade.ticket == ticket).first()
         if not exists:
-            t = Trade(ticket=ticket, symbol=symbol, type=type_t, price=price, profit=profit, time=time_t, strategy=strategy)
+            t = Trade(
+                ticket=ticket, symbol=symbol, type=type_t, price=price, 
+                profit=profit, time=time_t, strategy=strategy,
+                volume=volume, comment=comment, status="closed"
+            )
             db.add(t)
-            db.commit()
-            print(f"Synced Trade {ticket} to DB (Strategy: {strategy})")
+        else:
+            # Update existing if needed
+            exists.profit = profit
+            exists.status = "closed"
+            exists.close_time = time_t
+            exists.close_price = price
+        
+        # 2. Update/Insert 'TradeHistory' (For History Page)
+        # We assume if sync is called, it's a closed trade/deal
+        h_exists = db.query(TradeHistory).filter(TradeHistory.ticket == ticket).first()
+        if not h_exists:
+            h = TradeHistory(
+                ticket=ticket,
+                symbol=symbol,
+                type=type_t,
+                volume=volume,
+                open_price=0.0, # Unknown from single deal, placeholder
+                close_price=price,
+                sl=0.0, tp=0.0, # Unknown
+                profit=profit,
+                open_time=time_t, # Approx (same as close)
+                close_time=time_t,
+                strategy=strategy,
+                comment=comment
+            )
+            db.add(h)
+        
+        db.commit()
     except Exception as e:
         print(f"DB Sync Error: {e}")
     finally:

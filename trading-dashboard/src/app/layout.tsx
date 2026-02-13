@@ -18,7 +18,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className="font-sans">
+      <body className="font-sans bg-[var(--background)] text-[var(--foreground)]">
 
         <Providers>
           {children}

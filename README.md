@@ -266,12 +266,28 @@ DATSE_URL=postgresql://user:password@localhost/trading_db
 
 # Security
 SECRET_KEY=your-secret-key-here
+JWT_ALGORITHM=HS256
 ACCESS_TOKEN_EXPIRE_MINUTES=30
+
+# Environment
+# Use "production" in deployed environments to enforce secrets are set.
+ENVIRONMENT=development
+
+# CORS
+# Comma-separated origins. Use explicit domains in production.
+CORS_ORIGINS=http://localhost:3000,http://127.0.0.1:3000
+CORS_ALLOW_CREDENTIALS=false
 
 # Paths
 DATA_DIR=./data
 REPORTS_DIR=./reports
 ```
+
+### Dependency Installation Notes
+
+Python dependencies are managed via `requirements.txt`.
+
+Note: it includes API + trading + ML/optimization dependencies. For production deployments, you may want to split this into separate requirement sets (API-only vs trader vs ML) to reduce image size and avoid platform-specific packages.
 
 ### 3. Initialize Database
 
@@ -411,6 +427,15 @@ Configure in dashboard or via API:
 ### Production-Ready Docker Setup
 
 The project includes a complete Docker Compose configuration with multi-service architecture.
+
+#### Important MT5 / Docker Constraint
+
+`MetaTrader5` typically requires a local MT5 terminal installation (commonly Windows). For that reason:
+
+- The **Docker image is designed to run the API layer without requiring MT5**.
+- **Live trading should run on a Windows host/VM** with MT5 Terminal installed (or in a dedicated Windows container/VM setup).
+
+If you run the `trading_bot` service profile on Linux, MT5 connectivity may not be available depending on your environment.
 
 #### Quick Start with Docker
 

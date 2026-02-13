@@ -16,8 +16,8 @@ export default function Home() {
   }, [router]);
 
   return (
-    <div className="min-h-screen bg-gray-950 flex items-center justify-center">
-      <div className="text-white text-xl">Loading XM AutoTrader...</div>
+    <div className="min-h-screen bg-[var(--background)] flex items-center justify-center">
+      <div className="text-[var(--foreground)] text-xl">Loading XM AutoTrader...</div>
     </div>
   );
 }

@@ -3,7 +3,11 @@ import logging
 import time
 import threading
 from datetime import timedelta, datetime
-import MetaTrader5 as mt5
+import os
+try:
+    import MetaTrader5 as mt5
+except Exception:  # pragma: no cover
+    mt5 = None
 from fastapi import FastAPI, Depends, HTTPException, status, Request, Body
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import OAuth2PasswordRequestForm, OAuth2PasswordBearer
@@ -32,10 +36,14 @@ app = FastAPI(
 )
 
 # CORS - Allow Vercel or Localhost
+_cors_origins_raw = os.getenv("CORS_ORIGINS", "*")
+_cors_origins = [o.strip() for o in _cors_origins_raw.split(",") if o.strip()] if _cors_origins_raw else ["*"]
+_cors_allow_credentials = os.getenv("CORS_ALLOW_CREDENTIALS", "false").lower() in {"1", "true", "yes"}
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=False,
+    allow_origins=_cors_origins,
+    allow_credentials=_cors_allow_credentials,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -70,7 +78,8 @@ async def health_check():
     """Check if API is reachable and MT5 connection status."""
     mt5_status = False
     try:
-        mt5_status = mt5.terminal_info() is not None
+        if mt5 is not None:
+            mt5_status = mt5.terminal_info() is not None
     except:
         pass
     return {
@@ -132,7 +141,7 @@ async def get_stats(email: str = Depends(verify_token)):
     equity = 0.0
     
     # Try to fetch live data if connected
-    if status['running'] or mt5.terminal_info():
+    if mt5 is not None and (status['running'] or mt5.terminal_info()):
         try:
             account = mt5.account_info()
             if account:
@@ -154,7 +163,9 @@ async def get_stats(email: str = Depends(verify_token)):
                             price=d.price,
                             profit=d.profit,
                             time_t=datetime.fromtimestamp(d.time),
-                            strategy=d.comment if d.comment and d.comment != "FastAPI Bot" else None
+                            strategy=d.comment if d.comment and d.comment != "FastAPI Bot" else None,
+                            volume=d.volume,
+                            comment=d.comment
                         )
             
         except Exception as e:
@@ -462,6 +473,37 @@ async def get_config(email: str = Depends(verify_token)):
 
 @app.post("/config")
 async def update_config(config: UserConfigSchema, email: str = Depends(verify_token)):
+    # Basic validation guardrails for strategy_params to avoid silently breaking the trader
+    try:
+        import json as _json
+
+        def _is_safe_value(v, depth: int = 0) -> bool:
+            if depth > 6:
+                return False
+            if v is None:
+                return True
+            if isinstance(v, (str, int, float, bool)):
+                return True
+            if isinstance(v, list):
+                return all(_is_safe_value(i, depth + 1) for i in v)
+            if isinstance(v, dict):
+                return all(
+                    isinstance(k, str) and _is_safe_value(val, depth + 1)
+                    for k, val in v.items()
+                )
+            return False
+
+        if not isinstance(config.strategy_params, dict):
+            raise ValueError("strategy_params must be an object")
+        if len(config.strategy_params) > 500:
+            raise ValueError("strategy_params too large")
+        if not _is_safe_value(config.strategy_params):
+            raise ValueError("strategy_params contains unsupported value types")
+        # Ensure JSON-serializable
+        _json.dumps(config.strategy_params)
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=f"Invalid strategy_params: {e}")
+
     # Convert schema to internal model
     internal_conf = UserConfig(**config.dict())
     save_config(internal_conf)

@@ -3,7 +3,10 @@ import time
 import json
 import threading
 import pandas as pd
-import MetaTrader5 as mt5
+try:
+    import MetaTrader5 as mt5
+except Exception:  # pragma: no cover
+    mt5 = None
 from pathlib import Path
 from datetime import datetime, timedelta
 import os
@@ -16,6 +19,7 @@ project_root = current_file.parents[1]
 sys.path.insert(0, str(project_root / "src"))
 
 from trading_bot.indicators import add_all_indicators, calculate_rsi, calculate_macd, calculate_bollinger_bands
+from trading_bot.strategy import EnsembleStrategy
 from server.db_models import load_config, save_config
 
 PARAMS_FILE = project_root / "reports" / "final_model_params.json"
@@ -41,6 +45,10 @@ class MT5Trader:
 
     def start(self):
         if self._thread and self._thread.is_alive():
+            return
+
+        if mt5 is None:
+            self.last_error = "MetaTrader5 package is not available in this environment"
             return
         
         load_dotenv()
@@ -70,7 +78,8 @@ class MT5Trader:
         self._stop_event.set()
         if self._thread:
             self._thread.join(timeout=5)
-        mt5.shutdown()
+        if mt5 is not None:
+            mt5.shutdown()
 
     def get_status(self):
         return {
@@ -82,6 +91,11 @@ class MT5Trader:
         
     def _run_loop(self):
         logging.info("Bot Loop Started")
+
+        if mt5 is None:
+            self.last_error = "MetaTrader5 package is not available in this environment"
+            logging.error(self.last_error)
+            return
         
         # Initialize last_trade_time from MT5 History (Restart Persistence)
         if mt5.terminal_info():
@@ -96,6 +110,25 @@ class MT5Trader:
                             # Update if newer
                             if d.time > self._last_trade_time[d.symbol]:
                                 self._last_trade_time[d.symbol] = d.time
+
+                        # --- STARTUP SYNC (Backfill missed trades) ---
+                        if d.entry in [mt5.DEAL_ENTRY_OUT, mt5.DEAL_ENTRY_OUT_BY]:
+                            type_str = "BUY" if d.type == mt5.ORDER_TYPE_SELL else "SELL" # Original Direction
+                            from server.db_models import sync_trade_db
+                            # We don't have active strategy for past trades, use 'StartupSync'
+                            sync_trade_db(
+                                ticket=d.ticket, 
+                                symbol=d.symbol, 
+                                type_t=type_str, 
+                                price=d.price, 
+                                profit=d.profit, 
+                                time_t=datetime.fromtimestamp(d.time), 
+                                strategy="StartupSync",
+                                volume=d.volume,
+                                comment=d.comment
+                            )
+                        # ---------------------------------------------
+
                     logging.info(f"Loaded history for {len(self._last_trade_time)} symbols to prevent re-entry.")
             except Exception as e:
                 logging.error(f"Failed to load history: {e}")
@@ -110,6 +143,20 @@ class MT5Trader:
                     self.start() # Re-init
                     time.sleep(5)
                     continue
+                
+                # --- TIME FILTER (Rollover Protection) ---
+                # Avoid trading during high-spread hours (typically 23:00 - 00:00 Server Time)
+                srv_time = mt5.symbol_info_tick("EURUSD").time if mt5.symbol_info_tick("EURUSD") else time.time()
+                srv_dt = datetime.fromtimestamp(srv_time)
+                if srv_dt.hour == 23 and srv_dt.minute >= 55:
+                     logging.info("Skipping Rollover Window (23:55-00:00)")
+                     time.sleep(60)
+                     continue
+                if srv_dt.hour == 0 and srv_dt.minute <= 5:
+                     logging.info("Skipping Rollover Window (00:00-00:05)")
+                     time.sleep(60)
+                     continue
+                # -----------------------------------------
 
                 # Check Daily Loss Limit
                 account = mt5.account_info()
@@ -155,13 +202,15 @@ class MT5Trader:
                 }
 
                 for symbol in config.symbols_enabled:
-                    # 1. Base Params (Optimized or Default)
+                    # 1. Base Params (Default)
+                    p = DEFAULT_PARAMS.copy()
+                    tf_str = '1hr'
+
+                    # 2. Optimized Params (Per Symbol from JSON)
                     if symbol in all_params:
-                         p = all_params[symbol].get('params', DEFAULT_PARAMS).copy()
+                         opt_params = all_params[symbol].get('params', {})
+                         p.update(opt_params)
                          tf_str = all_params[symbol].get('best_timeframe', '1hr')
-                    else:
-                         p = DEFAULT_PARAMS.copy()
-                         tf_str = '1hr'
 
                     # Auto-correct Symbol Suffix
                     final_symbol = symbol
@@ -193,13 +242,20 @@ class MT5Trader:
                     # Use the corrected symbol from here on
                     symbol = final_symbol
 
-                    # 2. Override with Frontend Config
+                    # 3. Global/Symbol Overrides from Dashboard (DB)
                     if config.strategy_params:
-                        # Convert float-like strings if needed, though Pydantic handles types mostly
-                        p.update(config.strategy_params)
+                        # A. Apply Global Overrides (keys that are not symbols and values that are not dicts)
+                        for k, v in config.strategy_params.items():
+                            if k not in config.symbols_enabled and not isinstance(v, dict):
+                                p[k] = v
                         
-                        # Override Timeframe if set
-                        if 'timeframe' in config.strategy_params:
+                        # B. Apply Symbol-Specific Overrides (if key matches symbol)
+                        # Check original symbol or corrected symbol? Check both.
+                        if symbol in config.strategy_params and isinstance(config.strategy_params[symbol], dict):
+                            p.update(config.strategy_params[symbol])
+                        
+                        # Override Timeframe if set globally
+                        if 'timeframe' in config.strategy_params and not isinstance(config.strategy_params['timeframe'], dict):
                             tf_str = config.strategy_params['timeframe']
                     
                     # Log effective params for this symbol
@@ -221,7 +277,8 @@ class MT5Trader:
                         df.rename(columns={'tick_volume': 'volume'}, inplace=True)
                         
                         # Logic reuse
-                        df = self._prepare_data(df, p)
+                        strategy_instance = EnsembleStrategy(config=p)
+                        df = strategy_instance.prepare_data(df)
                         # Ensure we have data
                         if len(df) < 2: continue
                         
@@ -235,7 +292,8 @@ class MT5Trader:
                             # Skip signal check if we already handled this bar
                             pass
                         else:
-                             signal = self._check_signal(row, p)
+                             decision, score = strategy_instance.generate_signal(row)
+                             signal = 1 if decision == "BUY" else (-1 if decision == "SELL" else 0)
                              
                              # Positions logic moved inside to optimize api calls
                              # Positions
@@ -288,6 +346,54 @@ class MT5Trader:
                         json.dump(active_strategy_dump, f, indent=4)
                 except: pass
 
+                # --- SYNC TRADE HISTORY (Robust Catch-All) ---
+                # Check for closed deals (SL/TP/Manual/Bot)
+                try:
+                    # Sync window: last 10 mins (overlaps are handled by DB unique constraint)
+                    from_time = datetime.now() - timedelta(minutes=10)
+                    to_time = datetime.now() + timedelta(seconds=10) # Future buffer
+                    
+                    deals = mt5.history_deals_get(from_time, to_time)
+                    if deals:
+                        for d in deals:
+                            # We want closing deals: DEAL_ENTRY_OUT (1) or DEAL_ENTRY_OUT_BY (2)
+                            if d.entry in [mt5.DEAL_ENTRY_OUT, mt5.DEAL_ENTRY_OUT_BY]:
+                                # Get active strategy logic is harder here since deal is historic.
+                                # But we can check if we have a strategy mapped to this symbol in cache or config.
+                                # Or just use 'active_strategy_name' current value as best guess, 
+                                # OR finding the opening deal... too complex for now.
+                                # Fallback: Use current active strategy or "Manual/SL"
+                                
+                                # Import 'sync_trade_db' is already at top
+                                
+                                # Map Deal Type to Direction
+                                # Exit deal type: 
+                                # If Deal Type is BUY (0), it closed a SELL.
+                                # If Deal Type is SELL (1), it closed a BUY.
+                                type_str = "BUY" if d.type == mt5.ORDER_TYPE_BUY else "SELL"
+                                # Note: This is the direction of the CLOSING deal.
+                                
+                                # For the User UI, we usually show the ORIGINAL direction.
+                                # Closing a BUY position requires a SELL deal.
+                                # So if d.type == SELL, the trade was a BUY.
+                                trade_type = "BUY" if d.type == mt5.ORDER_TYPE_SELL else "SELL"
+
+                                from server.db_models import sync_trade_db
+                                sync_trade_db(
+                                    ticket=d.ticket, 
+                                    symbol=d.symbol, 
+                                    type_t=trade_type, 
+                                    price=d.price, 
+                                    profit=d.profit, 
+                                    time_t=datetime.fromtimestamp(d.time), 
+                                    strategy=self.active_strategy_name or "Unknown",
+                                    volume=d.volume,
+                                    comment=d.comment
+                                )
+                except Exception as e:
+                    logging.error(f"History Sync Error: {e}")
+                # ---------------------------------------------
+
                 # Check for stop signal more frequently
                 if self._stop_event.is_set(): break
                 
@@ -298,94 +404,7 @@ class MT5Trader:
                 logging.error(f"Loop Crash: {e}")
                 time.sleep(5)
 
-    def _prepare_data(self, df, params):
-        df = df.copy()
-        
-        # 1. EMAs
-        ema_f = int(params.get('ema_fast', 50))
-        ema_s = int(params.get('ema_slow', 200))
-        df['ema_fast_opt'] = df['close'].ewm(span=ema_f, adjust=False).mean()
-        df['ema_slow_opt'] = df['close'].ewm(span=ema_s, adjust=False).mean()
-        
-        # 2. RSI
-        rsi_p = int(params.get('rsi_period', 14))
-        df['rsi_opt'] = calculate_rsi(df, rsi_p)
-        
-        # 3. MACD
-        m_f = int(params.get('macd_fast', 12))
-        m_s = int(params.get('macd_slow', 26))
-        m_sign = int(params.get('macd_sig', 9))
-        df['macd_opt'], df['macd_signal_opt'], _ = calculate_macd(df, m_f, m_s, m_sign)
-        
-        # 4. Bollinger Bands
-        bb_p = int(params.get('bb_period', 20))
-        bb_std = float(params.get('bb_std', 2.0))
-        df['bb_upper_opt'], _, df['bb_lower_opt'] = calculate_bollinger_bands(df, bb_p, bb_std)
-        
-        # 5. Full Indicators (ADX, Stoch, Momentum, Volume)
-        df = add_all_indicators(df)
-        
-        return df
 
-    def _check_signal(self, row, params):
-        # Full Ensemble Logic
-        w_trend = params.get('w_trend', 1.0)
-        w_rsi   = params.get('w_rsi', 1.0)
-        w_stoch = params.get('w_stoch', 1.0)
-        w_macd  = params.get('w_macd', 1.0)
-        w_bb    = params.get('w_bb', 1.0)
-        w_mom   = params.get('w_momentum', 0.0)
-        w_vol   = params.get('w_volume', 0.0)
-
-        # ADX Filter
-        adx_val = row.get('adx', 0)
-        if adx_val < params.get('adx_threshold', 25):
-            return 0 # Weak trend, no trade
-
-        # 1. Trend
-        sig_trend = 0
-        if row['ema_fast_opt'] > row['ema_slow_opt'] and row['close'] > row['ema_fast_opt']: sig_trend = 1
-        elif row['ema_fast_opt'] < row['ema_slow_opt'] and row['close'] < row['ema_fast_opt']: sig_trend = -1
-
-        # 2. RSI
-        sig_rsi = 0
-        if row['rsi_opt'] < params.get('rsi_lower', 30): sig_rsi = 1
-        elif row['rsi_opt'] > params.get('rsi_upper', 70): sig_rsi = -1
-
-        # 3. Stoch
-        sig_stoch = 0
-        stoch_k = row.get('stoch_k', 50)
-        if stoch_k < params.get('stoch_lower', 20): sig_stoch = 1
-        elif stoch_k > params.get('stoch_upper', 80): sig_stoch = -1
-
-        # 4. MACD
-        sig_macd = 0
-        if row['macd_opt'] > row['macd_signal_opt']: sig_macd = 1
-        elif row['macd_opt'] < row['macd_signal_opt']: sig_macd = -1
-
-        # 5. BB
-        sig_bb = 0
-        if row['close'] < row['bb_lower_opt']: sig_bb = 1
-        elif row['close'] > row['bb_upper_opt']: sig_bb = -1
-        
-        # 6. Momentum
-        sig_mom = 0
-        mom = row.get('momentum', 0)
-        if mom > params.get('momentum_threshold', 0): sig_mom = 1
-        elif mom < -params.get('momentum_threshold', 0): sig_mom = -1
-        
-        # 7. Volume
-        sig_vol = 0
-        if row.get('volume_ratio', 1.0) > params.get('volume_threshold', 1.2):
-            sig_vol = 1
-
-        score = (sig_trend * w_trend) + (sig_rsi * w_rsi) + (sig_stoch * w_stoch) + \
-                (sig_macd * w_macd) + (sig_bb * w_bb) + (sig_mom * w_mom) + (sig_vol * w_vol)
-
-        thresh = params.get('signal_threshold', 0.5)
-        if score > thresh: return 1
-        if score < -thresh: return -1
-        return 0
 
     def _normalize_price(self, symbol, price):
         """Round price to symbol's tick size/digits"""

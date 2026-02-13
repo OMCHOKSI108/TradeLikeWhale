@@ -32,103 +32,93 @@ def objective(trial, pair, timeframe, market_data):
     rsi_upper = trial.suggest_int('rsi_upper', 65, 85)
     rsi_lower = trial.suggest_int('rsi_lower', 15, 35)
     
-    # Ensemble Weights (must sum to roughly 1 for sanity, but not strictly required for logic)
-    # We allow them to float 0.0-1.0
-    w_trend = trial.suggest_float('w_trend', 0.0, 1.0)
-    w_mean_rev = trial.suggest_float('w_mean_rev', 0.0, 1.0)
-    w_ml = trial.suggest_float('w_ml', 0.0, 1.0) # LSTM
-    w_rl = trial.suggest_float('w_rl', 0.0, 1.0) # RL
+    # Stochastic
+    stoch_lower = trial.suggest_int('stoch_lower', 10, 30)
+    stoch_upper = trial.suggest_int('stoch_upper', 70, 90)
+
+    # ADX
+    adx_threshold = trial.suggest_int('adx_threshold', 15, 40)
     
-    # Strategy Init (We need to modify the Strategy class to accept these overrides or subclass it)
-    # Ideally Strategy should respect config passed in init.
-    # For this script we will use a "ConfigurableStrategy" subclass or mock it if existing class is rigid.
-    # Existing EnsembleStrategy has hardcoded weights in __init__.
-    # Hack: Modify the instance directly
+    # Ensemble Weights
+    w_trend = trial.suggest_float('w_trend', 0.0, 2.0)
+    w_rsi = trial.suggest_float('w_rsi', 0.0, 2.0)
+    w_stoch = trial.suggest_float('w_stoch', 0.0, 2.0)
+    w_macd = trial.suggest_float('w_macd', 0.0, 2.0)
+    w_bb = trial.suggest_float('w_bb', 0.0, 2.0)
+    w_mom = trial.suggest_float('w_momentum', 0.0, 2.0)
+    w_vol = trial.suggest_float('w_volume', 0.0, 2.0)
     
-    strategy = EnsembleStrategy()
-    strategy.weights = {
-        'trend': w_trend,
-        'mean_reversion': w_mean_rev,
-        'lstm_prediction': w_ml,
-        'rl_agent': w_rl
+    # AI Weights (Mocked for now)
+    w_ml = trial.suggest_float('w_lstm', 0.0, 1.0)
+    w_rl = trial.suggest_float('w_rl', 0.0, 1.0)
+    
+    config = {
+        'rsi_period': rsi_period,
+        'rsi_upper': rsi_upper,
+        'rsi_lower': rsi_lower,
+        'stoch_lower': stoch_lower,
+        'stoch_upper': stoch_upper,
+        'adx_threshold': adx_threshold,
+        'w_trend': w_trend,
+        'w_rsi': w_rsi,
+        'w_stoch': w_stoch,
+        'w_macd': w_macd,
+        'w_bb': w_bb,
+        'w_momentum': w_mom,
+        'w_volume': w_vol,
+        'w_lstm': w_ml,
+        'w_rl': w_rl,
+        # Default fixed params for others if not optimized
+        'ema_fast': 50, 'ema_slow': 200,
+        'macd_fast': 12, 'macd_slow': 26, 'macd_sig': 9,
+        'bb_period': 20, 'bb_std': 2.0
     }
     
-    # Run Backtest (Simplified loop for speed)
-    df = market_data
+    strategy = EnsembleStrategy(config=config)
     
-    # We need to re-calculate indicators if parameters like RSI period change!
-    # This is expensive inside the loop.
-    # Optimization: Pre-calculate commonly used ones? Or just accept the cost.
-    # Optuna is smart, but calculating RSI 100 times is slow.
-    # Let's calculate the SPECIFIC indicators for this trial on the fly
-    
-    # Override indicator logic? 'add_all_indicators' is fixed.
-    # We will manually calculate specific RSI for this trial in a temp column
-    from trading_bot.indicators import calculate_rsi
-    df_trial = df.copy()
-    df_trial[f'rsi_opt'] = calculate_rsi(df_trial, rsi_period)
+    # Run Backtest
+    # 1. Prepare Data
+    df = strategy.prepare_data(market_data)
     
     initial_capital = 10000
     capital = initial_capital
     position = 0 # 0, 1, -1
     entry_price = 0
     
-    # Vectorized backtest is harder with complex logic. Iterative for now.
-    # Limit to last 2000 candles for speed
     limit = 2000
-    start_idx = max(50, len(df_trial) - limit)
+    start_idx = max(50, len(df) - limit)
     
-    for i in range(start_idx, len(df_trial)):
-        row = df_trial.iloc[i]
+    for i in range(start_idx, len(df)):
+        row = df.iloc[i]
         
-        # Manually reconstruct signal logic using trial params
-        score = 0
-        
-        # Trend (Fixed logic for now)
-        if row['ema50'] > row['ema200'] and row['close'] > row['ema50']:
-            score += 1 * w_trend
-        elif row['ema50'] < row['ema200'] and row['close'] < row['ema50']:
-            score += -1 * w_trend
-            
-        # Mean Reversion (Using optimized RSI)
-        curr_rsi = row[f'rsi_opt']
-        if curr_rsi < rsi_lower:
-            score += 1 * w_mean_rev
-        elif curr_rsi > rsi_upper:
-            score += -1 * w_mean_rev
-            
-        # ML/RL (Mocked or Pre-calc)
-        # Assuming we don't re-run ML inference here, just use static weights on placeholders if they existed
-        # For this optimization, let's focus on the weights.
-        # But we need the ML signals in the dataframe?
-        # If not present, these weights do nothing, which is fine, Optuna will learn they are useless.
-        
-        # Decision
-        threshold = 0.5
-        decision = 0
-        if score > threshold: decision = 1
-        elif score < -threshold: decision = -1
+        # Generate Signal
+        decision, score = strategy.generate_signal(row)
         
         # Simple Trade Logic
         price = row['close']
+        atr = row.get('atr', price*0.001)
+        if atr == 0: atr = price*0.001
+
+        curr_signal = 1 if decision == "BUY" else (-1 if decision == "SELL" else 0)
+        
         if position == 0:
-            if decision == 1:
+            if curr_signal == 1:
                 position = 1
                 entry_price = price
-            elif decision == -1:
+            elif curr_signal == -1:
                 position = -1
                 entry_price = price
         elif position == 1:
-            if decision == -1: # Reverse
+            if curr_signal == -1: # Reverse
                 pnl = price - entry_price
-                capital += pnl * (capital * 0.01 / row['atr']) # Mock sizing
+                capital += pnl * (capital * 0.01 / atr) # Mock sizing
                 position = -1
                 entry_price = price
             # Exit logic (SL/TP) could be added here
         elif position == -1:
-            if decision == 1:
+            if curr_signal == 1:
                 pnl = entry_price - price
-                capital += pnl * (capital * 0.01 / row['atr'])
+                capital += pnl * (capital * 0.01 / atr)
                 position = 1
                 entry_price = price
                 

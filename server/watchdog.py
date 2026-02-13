@@ -11,7 +11,7 @@ import os
 from datetime import datetime
 from typing import Optional
 
-from bot_engine import MT5Trader
+from server.bot_engine import MT5Trader
 
 logger = logging.getLogger("watchdog")
 
@@ -23,10 +23,14 @@ class BotWatchdog:
         self._last_seen = time.time()
         self._graceful_shutdown = False
 
+    def _bot_thread_alive(self) -> bool:
+        t = getattr(self.trader, "_thread", None)
+        return bool(t and t.is_alive())
+
     def _monitor(self):
         logger.info("Watchdog: started monitoring bot thread")
         while not self._stop_event.is_set():
-            if not self.trader.is_alive():
+            if not self._bot_thread_alive():
                 if not self._graceful_shutdown:
                     logger.error("Watchdog: bot thread died. Restarting in 10 seconds...")
                     time.sleep(10)

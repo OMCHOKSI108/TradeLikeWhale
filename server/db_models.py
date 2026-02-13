@@ -8,12 +8,18 @@ from dotenv import load_dotenv
 import json
 from pydantic import BaseModel
 from typing import List, Dict, Any, Optional
+from pathlib import Path
 
 load_dotenv()
 
 DATABASE_URL = os.getenv("DATABASE_URL")
 if not DATABASE_URL:
-    DATABASE_URL = "sqlite:///./local_trades.db"
+    project_root = Path(__file__).resolve().parents[1]
+    data_dir = project_root / "data"
+    data_dir.mkdir(parents=True, exist_ok=True)
+    db_path = (data_dir / "local_trades.db").resolve()
+    # Use absolute path to avoid cwd-dependent failures (Windows/uvicorn reload)
+    DATABASE_URL = f"sqlite:///{db_path.as_posix()}"
 
 engine = create_engine(DATABASE_URL)
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
@@ -112,6 +118,15 @@ class AppConfig(Base):
     symbols_enabled_str = Column(String, default="EURUSD,GBPUSD,USDJPY,BTCUSD#,ETHUSD#") 
     strategy_params_str = Column(String, default="{}")
 
+
+def init_db():
+    """Ensure DB schema exists (safe to call multiple times)."""
+    try:
+        Base.metadata.create_all(bind=engine)
+    except Exception as e:
+        # Do not crash import; callers will surface DB errors if any
+        print(f"DB Init Error: {e}")
+
 class UserConfig(BaseModel):
     daily_loss_limit: float
     symbols_enabled: List[str]
@@ -132,6 +147,7 @@ def get_db():
         db.close()
 
 def load_config() -> UserConfig:
+    init_db()
     db = SessionLocal()
     try:
         config = db.query(AppConfig).filter(AppConfig.id == 1).first()
@@ -159,6 +175,7 @@ def load_config() -> UserConfig:
         db.close()
 
 def save_config(new_conf: UserConfig):
+    init_db()
     db = SessionLocal()
     try:
         config = db.query(AppConfig).filter(AppConfig.id == 1).first()

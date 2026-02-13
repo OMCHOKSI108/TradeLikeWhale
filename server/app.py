@@ -37,6 +37,9 @@ app = FastAPI(
     }
 )
 
+# Global trader instance (used by startup/shutdown events and endpoints)
+trader = MT5Trader()
+
 # CORS - Allow Vercel or Localhost
 _cors_origins_raw = os.getenv("CORS_ORIGINS", "*")
 _cors_origins = [o.strip() for o in _cors_origins_raw.split(",") if o.strip()] if _cors_origins_raw else ["*"]
@@ -71,8 +74,13 @@ async def startup_event():
         # Default ON. Set AUTO_START_BOT=0/false/no to disable.
         auto_start = os.getenv("AUTO_START_BOT", "1").lower() in {"1", "true", "yes"}
         config = load_config()
-        if auto_start and config.is_running:
-            logger.info("Auto-starting bot from config...")
+        if auto_start:
+            if not getattr(config, "is_running", False):
+                config.is_running = True
+                save_config(config)
+                logger.info("AUTO_START_BOT enabled: set is_running=True")
+
+            logger.info("Auto-starting bot...")
             trader.start()
             start_watchdog(trader)
     except Exception as e:

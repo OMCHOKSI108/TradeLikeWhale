@@ -4,6 +4,7 @@ import time
 import threading
 from datetime import timedelta, datetime
 import os
+from pathlib import Path
 try:
     import MetaTrader5 as mt5
 except Exception:  # pragma: no cover
@@ -14,8 +15,9 @@ from fastapi.security import OAuth2PasswordRequestForm, OAuth2PasswordBearer
 from fastapi.responses import JSONResponse
 
 from server.auth import Token, create_access_token, verify_token, ACCESS_TOKEN_EXPIRE_MINUTES, pwd_context
-from server.bot_engine import trader
-from server.db_models import load_config, save_config, UserConfig, sync_trade_db, get_recent_trades_db, SessionLocal, User
+from server.bot_engine import MT5Trader
+from server.db_models import load_config, save_config
+from server.watchdog import start_watchdog
 from server.symbols_router import router as symbols_router
 from server.strategies_router import router as strategies_router
 from server.history_router import router as history_router
@@ -64,14 +66,25 @@ async def global_exception_handler(request: Request, exc: Exception):
 
 @app.on_event("startup")
 async def startup_event():
-    # Auto-start if configured
+    # Auto-start trading loop on backend startup (default behavior)
     try:
+        # Default ON. Set AUTO_START_BOT=0/false/no to disable.
+        auto_start = os.getenv("AUTO_START_BOT", "1").lower() in {"1", "true", "yes"}
         config = load_config()
-        if config.is_running:
+        if auto_start and config.is_running:
             logger.info("Auto-starting bot from config...")
             trader.start()
+            start_watchdog(trader)
     except Exception as e:
         logger.error(f"Startup Error: {e}")
+
+@app.on_event("shutdown")
+async def shutdown_event():
+    logger.info("FastAPI shutdown: stopping bot and watchdog...")
+    trader.stop()
+    from server.watchdog import _watchdog
+    if _watchdog:
+        _watchdog.stop()
 
 @app.get("/health")
 async def health_check():
@@ -470,6 +483,96 @@ async def get_risk_status_api(email: str = Depends(verify_token)):
 async def get_config(email: str = Depends(verify_token)):
     c = load_config()
     return UserConfigSchema(**c.dict())
+
+
+def _load_reports_strategy_params() -> dict:
+    """Load best strategy params from reports/startegy.json (if present)."""
+    try:
+        project_root = Path(__file__).resolve().parents[1]
+        params_file = project_root / "reports" / "startegy.json"
+        if not params_file.exists():
+            return {}
+        with open(params_file, "r") as f:
+            data = json.load(f)
+        return data if isinstance(data, dict) else {}
+    except Exception as e:
+        logger.error(f"Failed to load reports strategy params: {e}")
+        return {}
+
+
+def _get_reports_entry(all_params: dict, symbol: str):
+    """Find matching entry in startegy.json for a symbol, handling broker suffixes."""
+    if not isinstance(all_params, dict) or not symbol:
+        return None
+
+    # Direct key first
+    if symbol in all_params:
+        return all_params[symbol]
+
+    # Try stripping common suffixes
+    candidates = [symbol, symbol.replace('#', '')]
+    for suffix in ["m", "+", ".pro", "_i", "c"]:
+        if symbol.endswith(suffix):
+            candidates.append(symbol[: -len(suffix)])
+
+    for c in candidates:
+        if c in all_params:
+            return all_params[c]
+    return None
+
+
+@app.get("/api/strategy/active")
+async def get_active_strategy_details(email: str = Depends(verify_token)):
+    """Return active strategy name, enabled symbols, and effective merged params per symbol."""
+    config = load_config()
+    all_params = _load_reports_strategy_params()
+
+    symbols = list(config.symbols_enabled or [])
+    strategy_params = config.strategy_params or {}
+
+    # Global overrides are scalar keys at the root (non-dict values)
+    global_overrides = {
+        k: v for k, v in strategy_params.items() if not isinstance(v, dict)
+    }
+
+    merged = {}
+    for s in symbols:
+        # Base: reports params
+        reports_entry = _get_reports_entry(all_params, s)
+        base_params = {}
+        base_tf = None
+        if isinstance(reports_entry, dict):
+            base_tf = reports_entry.get("best_timeframe")
+            base_params = reports_entry.get("params") if isinstance(reports_entry.get("params"), dict) else {}
+
+        # Apply global overrides
+        eff_params = {**base_params, **global_overrides}
+
+        # Apply per-symbol overrides if present (exact key)
+        per_symbol = strategy_params.get(s)
+        if isinstance(per_symbol, dict):
+            eff_params.update(per_symbol)
+
+        # Timeframe override: allow global 'timeframe'
+        eff_tf = base_tf
+        if isinstance(strategy_params.get("timeframe"), str):
+            eff_tf = strategy_params.get("timeframe")
+
+        merged[s] = {
+            "timeframe": eff_tf,
+            "params": eff_params,
+            "reports_timeframe": base_tf,
+            "reports_params": base_params,
+            "global_overrides": global_overrides,
+            "symbol_overrides": per_symbol if isinstance(per_symbol, dict) else {},
+        }
+
+    return {
+        "active_strategy_name": getattr(config, "active_strategy_name", None),
+        "is_running": bool(getattr(config, "is_running", False)),
+        "symbols_enabled": symbols,
+        "effective": merged,
+    }
 
 @app.post("/config")
 async def update_config(config: UserConfigSchema, email: str = Depends(verify_token)):

@@ -104,17 +104,21 @@ class User(Base):
 class AppConfig(Base):
     __tablename__ = "config"
     id = Column(Integer, primary_key=True)
-    daily_loss_limit = Column(Float, default=100.0)
+    is_running = Column(Boolean, default=False)
+    daily_loss_limit = Column(Float, default=50.0)
+    daily_sl_enabled = Column(Boolean, default=True) # New: Toggle for Daily SL
+    lot_size = Column(Float, default=0.01)           # New: Global Lot Size
+    active_strategy_name = Column(String, default="Technical_Ensemble")
     symbols_enabled_str = Column(String, default="EURUSD,GBPUSD,USDJPY,BTCUSD#,ETHUSD#") 
     strategy_params_str = Column(String, default="{}")
-    is_running = Column(Boolean, default=False)
-    active_strategy_name = Column(String, nullable=True) # Track active strategy
 
 class UserConfig(BaseModel):
     daily_loss_limit: float
     symbols_enabled: List[str]
     strategy_params: Dict[str, Any]
     is_running: bool
+    daily_sl_enabled: bool = True
+    lot_size: float = 0.01
     active_strategy_name: Optional[str] = None
 
 # --- Helpers ---
@@ -147,6 +151,8 @@ def load_config() -> UserConfig:
             symbols_enabled=config.symbols_enabled_str.split(",") if config.symbols_enabled_str else [],
             strategy_params=strat_params,
             is_running=config.is_running,
+            daily_sl_enabled=config.daily_sl_enabled,
+            lot_size=config.lot_size,
             active_strategy_name=config.active_strategy_name
         )
     finally:
@@ -164,6 +170,8 @@ def save_config(new_conf: UserConfig):
         config.symbols_enabled_str = ",".join(new_conf.symbols_enabled)
         config.strategy_params_str = json.dumps(new_conf.strategy_params)
         config.is_running = new_conf.is_running
+        config.daily_sl_enabled = new_conf.daily_sl_enabled
+        config.lot_size = new_conf.lot_size
         config.active_strategy_name = new_conf.active_strategy_name
         db.commit()
     finally:

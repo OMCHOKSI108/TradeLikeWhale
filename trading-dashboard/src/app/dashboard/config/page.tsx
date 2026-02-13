@@ -22,9 +22,12 @@ export default function ConfigPage() {
 
   const [riskConfig, setRiskConfig] = useState({
     dailyLossLimit: 100,
+    dailySlEnabled: true,
+    lotSize: 0.01,
   });
 
   const [strategyParams, setStrategyParams] = useState<Record<string, any>>({});
+  const [paramsScope, setParamsScope] = useState<string>('global');
 
   const updateConfigMutation = useUpdateConfig();
 
@@ -34,10 +37,35 @@ export default function ConfigPage() {
       setSelectedSymbols(currentConfig.symbols_enabled || []);
       setRiskConfig({
         dailyLossLimit: currentConfig.daily_loss_limit,
+        dailySlEnabled: currentConfig.daily_sl_enabled ?? true,
+        lotSize: currentConfig.lot_size ?? 0.01,
       });
       setStrategyParams(currentConfig.strategy_params || {});
+      setParamsScope('global');
     }
   }, [currentConfig]);
+
+  const getScopedParams = () => {
+    if (paramsScope === 'global') return strategyParams;
+    const scoped = strategyParams?.[paramsScope];
+    return scoped && typeof scoped === 'object' ? scoped : {};
+  };
+
+  const setScopedParams = (newParams: Record<string, any>) => {
+    if (paramsScope === 'global') {
+      // Merge so we don't blow away per-symbol dicts
+      setStrategyParams((prev) => ({
+        ...(prev || {}),
+        ...(newParams || {}),
+      }));
+      return;
+    }
+
+    setStrategyParams((prev) => ({
+      ...(prev || {}),
+      [paramsScope]: newParams,
+    }));
+  };
 
   const handleSymbolAdd = (symbol: string) => {
     const newSymbols = [...selectedSymbols, symbol];
@@ -45,8 +73,10 @@ export default function ConfigPage() {
     // Auto-save symbol configuration
     updateConfigMutation.mutate({
       daily_loss_limit: riskConfig.dailyLossLimit,
+      daily_sl_enabled: riskConfig.dailySlEnabled,
+      lot_size: riskConfig.lotSize,
       symbols_enabled: newSymbols,
-      strategy_params: currentConfig?.strategy_params ?? {},
+      strategy_params: strategyParams,
       is_running: currentConfig?.is_running ?? false
     });
   };
@@ -57,8 +87,10 @@ export default function ConfigPage() {
     // Auto-save symbol configuration
     updateConfigMutation.mutate({
       daily_loss_limit: riskConfig.dailyLossLimit,
+      daily_sl_enabled: riskConfig.dailySlEnabled,
+      lot_size: riskConfig.lotSize,
       symbols_enabled: newSymbols,
-      strategy_params: currentConfig?.strategy_params ?? {},
+      strategy_params: strategyParams,
       is_running: currentConfig?.is_running ?? false
     });
   };
@@ -66,6 +98,8 @@ export default function ConfigPage() {
   const handleRiskUpdate = () => {
     updateConfigMutation.mutate({
       daily_loss_limit: riskConfig.dailyLossLimit,
+      daily_sl_enabled: riskConfig.dailySlEnabled,
+      lot_size: riskConfig.lotSize,
       symbols_enabled: selectedSymbols,
       strategy_params: strategyParams,
       is_running: currentConfig?.is_running ?? false
@@ -75,6 +109,8 @@ export default function ConfigPage() {
   const handleStrategyUpdate = () => {
     updateConfigMutation.mutate({
       daily_loss_limit: riskConfig.dailyLossLimit,
+      daily_sl_enabled: riskConfig.dailySlEnabled,
+      lot_size: riskConfig.lotSize,
       symbols_enabled: selectedSymbols,
       strategy_params: strategyParams,
       is_running: currentConfig?.is_running ?? false
@@ -177,6 +213,43 @@ export default function ConfigPage() {
                   step="10"
                 />
               </div>
+              <div className="space-y-2">
+                <Label htmlFor="lotSize" className="text-[var(--aws-gray-700)]">
+                  Lot Size
+                </Label>
+                <Input
+                  id="lotSize"
+                  type="number"
+                  value={riskConfig.lotSize}
+                  onChange={(e) => setRiskConfig(prev => ({
+                    ...prev,
+                    lotSize: parseFloat(e.target.value) || 0.01
+                  }))}
+                  className="bg-white border-[var(--aws-gray-300)] text-[var(--aws-gray-900)]"
+                  min="0.001"
+                  max="10"
+                  step="0.01"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label className="text-[var(--aws-gray-700)]">Daily Stop Loss</Label>
+                <button
+                  type="button"
+                  onClick={() => setRiskConfig(prev => ({ ...prev, dailySlEnabled: !prev.dailySlEnabled }))}
+                  className={`mt-2 relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
+                    riskConfig.dailySlEnabled ? 'bg-[var(--aws-orange)]' : 'bg-[var(--aws-gray-300)]'
+                  }`}
+                >
+                  <span
+                    className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                      riskConfig.dailySlEnabled ? 'translate-x-6' : 'translate-x-1'
+                    }`}
+                  />
+                </button>
+                <p className="text-xs text-[var(--aws-gray-600)] mt-1">
+                  {riskConfig.dailySlEnabled ? 'Enabled' : 'Disabled'}
+                </p>
+              </div>
             </div>
             <div className="mt-6">
               <Button
@@ -195,9 +268,45 @@ export default function ConfigPage() {
             <p className="text-[var(--aws-yellow)] text-sm mb-4">
               ⚠️ Warning: Changes apply immediately while bot is running. Only modify if you understand technical analysis.
             </p>
+
+            <div className="mb-6">
+              <Label className="text-[var(--aws-gray-700)]">Edit Parameters For</Label>
+              <div className="mt-2 flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => setParamsScope('global')}
+                  className={`px-3 py-2 rounded border text-sm transition-colors ${
+                    paramsScope === 'global'
+                      ? 'bg-[var(--aws-orange)]/10 border-[var(--aws-orange)]/20 text-[var(--aws-orange)]'
+                      : 'bg-white border-[var(--aws-gray-200)] text-[var(--aws-gray-700)] hover:bg-[var(--aws-gray-50)]'
+                  }`}
+                >
+                  Global
+                </button>
+
+                {selectedSymbols.map((s) => (
+                  <button
+                    key={s}
+                    type="button"
+                    onClick={() => setParamsScope(s)}
+                    className={`px-3 py-2 rounded border text-sm transition-colors ${
+                      paramsScope === s
+                        ? 'bg-[var(--aws-orange)]/10 border-[var(--aws-orange)]/20 text-[var(--aws-orange)]'
+                        : 'bg-white border-[var(--aws-gray-200)] text-[var(--aws-gray-700)] hover:bg-[var(--aws-gray-50)]'
+                    }`}
+                  >
+                    {s}
+                  </button>
+                ))}
+              </div>
+              <p className="mt-2 text-xs text-[var(--aws-gray-600)]">
+                Global params apply to all symbols. Symbol-specific params override global values for that symbol.
+              </p>
+            </div>
+
             <StrategyParamsEditor
-              params={strategyParams}
-              onChange={setStrategyParams}
+              params={getScopedParams()}
+              onChange={setScopedParams}
               onSave={handleStrategyUpdate}
               isLoading={updateConfigMutation.isPending}
             />

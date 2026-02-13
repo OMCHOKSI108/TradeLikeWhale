@@ -325,7 +325,7 @@ export default function TradesPage() {
                       <tr className="border-b border-[var(--aws-gray-200)]">
                         <th className="text-left py-3 px-4 text-[var(--aws-gray-600)] font-medium">Symbol</th>
                         <th className="text-left py-3 px-4 text-[var(--aws-gray-600)] font-medium">Type</th>
-                        <th className="text-left py-3 px-4 text-[var(--aws-gray-600)] font-medium">Time (UTC)</th>
+                        <th className="text-left py-3 px-4 text-[var(--aws-gray-600)] font-medium">Time (IST)</th>
                         <th className="text-left py-3 px-4 text-[var(--aws-gray-600)] font-medium">Volume</th>
                         <th className="text-left py-3 px-4 text-[var(--aws-gray-600)] font-medium">Price</th>
                         <th className="text-left py-3 px-4 text-[var(--aws-gray-600)] font-medium">SL</th>
@@ -344,7 +344,9 @@ export default function TradesPage() {
                             </Badge>
                           </td>
                           <td className="py-3 px-4 text-[var(--aws-gray-700)] text-sm">
-                            {trade.time ? new Date(trade.time).toLocaleString() : '-'}
+                            {trade.time
+                              ? new Date(trade.time).toLocaleString('en-US', { timeZone: 'Asia/Kolkata' })
+                              : '-'}
                           </td>
                           <td className="py-3 px-4 text-[var(--aws-gray-700)]">{trade.volume}</td>
                           <td className="py-3 px-4 text-[var(--aws-gray-700)]">{trade.price.toFixed(5)}</td>

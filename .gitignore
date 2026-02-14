@@ -5,3 +5,4 @@ models
 *.pyc *.pyo *.pyd *.db *.sqlite3 .DS_Store .idea/ .vscode/
 logs/
 scripts/.ipynb_checkpoints
+ALL_TIME_DATA

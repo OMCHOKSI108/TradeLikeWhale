@@ -158,8 +158,8 @@
             "w_momentum": 0.10469117993961137,
             "w_volume": 1.4680881918371855,
             "use_multitf_filter": false,
-            "sl_atr": 1.0298046770595157,
-            "tp_atr": 6.182898029956683
+            "sl_atr": 0.5,
+            "tp_atr": 2.90
         },
         "metrics": {
             "profit": 23506.65,

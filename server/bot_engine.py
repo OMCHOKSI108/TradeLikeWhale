@@ -155,6 +155,7 @@ class MT5Trader:
 
                 # If user stopped bot from dashboard, don't evaluate signals / place orders.
                 if not getattr(config, "is_running", False):
+                    logging.warning("Bot is stopped via dashboard (is_running=False). Skipping signal evaluation.")
                     time.sleep(1)
                     continue
                 
@@ -167,16 +168,38 @@ class MT5Trader:
                 
                 # --- TIME FILTER (Rollover Protection) ---
                 # Avoid trading during high-spread hours (typically 23:00 - 00:00 Server Time)
-                srv_time = mt5.symbol_info_tick("EURUSD").time if mt5.symbol_info_tick("EURUSD") else time.time()
-                srv_dt = datetime.fromtimestamp(srv_time)
-                if srv_dt.hour == 23 and srv_dt.minute >= 55:
-                     logging.info("Skipping Rollover Window (23:55-00:00)")
-                     time.sleep(60)
-                     continue
-                if srv_dt.hour == 0 and srv_dt.minute <= 5:
-                     logging.info("Skipping Rollover Window (00:00-00:05)")
-                     time.sleep(60)
-                     continue
+                # Configurable via environment variables
+                disable_rollover = os.getenv("DISABLE_ROLLOVER", "false").lower() in {"1", "true", "yes"}
+                
+                if not disable_rollover:
+                    rollover_start_hour = int(os.getenv("ROLLOVER_START_HOUR", "23"))
+                    rollover_start_min = int(os.getenv("ROLLOVER_START_MIN", "55"))
+                    rollover_end_hour = int(os.getenv("ROLLOVER_END_HOUR", "0"))
+                    rollover_end_min = int(os.getenv("ROLLOVER_END_MIN", "5"))
+                    
+                    srv_time = mt5.symbol_info_tick("EURUSD").time if mt5.symbol_info_tick("EURUSD") else time.time()
+                    srv_dt = datetime.fromtimestamp(srv_time)
+                    
+                    # Check if in rollover window
+                    in_rollover = False
+                    if srv_dt.hour == rollover_start_hour and srv_dt.minute >= rollover_start_min:
+                        in_rollover = True
+                    elif srv_dt.hour == rollover_end_hour and srv_dt.minute <= rollover_end_min:
+                        in_rollover = True
+                    elif rollover_start_hour > rollover_end_hour:  # Cross-midnight case
+                        if srv_dt.hour > rollover_start_hour or srv_dt.hour < rollover_end_hour:
+                            in_rollover = True
+                        elif srv_dt.hour == rollover_start_hour and srv_dt.minute >= rollover_start_min:
+                            in_rollover = True
+                        elif srv_dt.hour == rollover_end_hour and srv_dt.minute <= rollover_end_min:
+                            in_rollover = True
+                    
+                    if in_rollover:
+                         logging.debug(f"Skipping Rollover Window ({rollover_start_hour:02d}:{rollover_start_min:02d}-{rollover_end_hour:02d}:{rollover_end_min:02d})")
+                         time.sleep(60)
+                         continue
+                else:
+                    logging.debug("Rollover protection disabled via DISABLE_ROLLOVER=true")
                 # -----------------------------------------
 
                 # Check Daily Loss Limit
@@ -335,19 +358,19 @@ class MT5Trader:
                         # Ensure we have data
                         if len(df) < 2: continue
                         
-                        # Get analyze bar (closed bar)
-                        row = df.iloc[-2]
+                        # Get the MOST RECENT bar (current/in-progress bar)
+                        row = df.iloc[-1]  # Changed from -2 to -1 for live signals
                         current_bar_time = row['time']
                         # Normalize to epoch seconds so we compare the same type across restarts.
                         current_bar_epoch = int(pd.Timestamp(current_bar_time).timestamp())
 
-                        # Restart safeguard: require a fresh bar AFTER process start.
-                        # On first encounter of a symbol, record the current closed bar and skip trading.
+                        # Live signal detection: Only trade on NEW bars after startup
                         if symbol not in self._startup_skip_bar:
                             self._startup_skip_bar[symbol] = current_bar_epoch
+                            logging.info(f"LIVE_MODE symbol={symbol} tf={tf_str} bar={current_bar_time} - Starting live monitoring")
                             continue
 
-                        # If we're still on the same closed bar we first saw after startup, skip.
+                        # Only process if we have a NEW bar (different from startup bar)
                         if self._startup_skip_bar.get(symbol) == current_bar_epoch:
                             continue
 
@@ -377,6 +400,9 @@ class MT5Trader:
                         decision, score = strategy_instance.generate_signal(row)
                         signal = 1 if decision == "BUY" else (-1 if decision == "SELL" else 0)
 
+                        # Debug: Log signal generation
+                        logging.info(f"SIGNAL_GENERATED symbol={symbol} tf={tf_str} bar={current_bar_time} decision={decision} score={score} signal={signal}")
+
                         # Diagnostics: once per closed bar per symbol
                         if self._last_decision_log_bar.get(symbol) != current_bar_epoch:
                             self._last_decision_log_bar[symbol] = current_bar_epoch
@@ -405,13 +431,16 @@ class MT5Trader:
 
                             executed = False
                             if pos_type == 0 and signal != 0:
+                                logging.info(f"TRADE_ATTEMPT symbol={symbol} signal={signal} pos_type={pos_type} - No position, opening new trade")
                                 type_t = mt5.ORDER_TYPE_BUY if signal == 1 else mt5.ORDER_TYPE_SELL
                                 sl = price - sl_dist if signal == 1 else price + sl_dist
                                 tp = price + tp_dist if signal == 1 else price - tp_dist
                                 if self._send_order(symbol, type_t, sl, tp, self.active_strategy_name, volume=config.lot_size):
                                     executed = True
+                                    logging.info(f"TRADE_EXECUTED symbol={symbol} type={type_t} sl={sl} tp={tp} volume={config.lot_size}")
 
                             elif pos_type == 1 and signal == -1:
+                                logging.info(f"TRADE_ATTEMPT symbol={symbol} signal={signal} pos_type={pos_type} - Reversing LONG to SHORT")
                                 self._close_pos(symbol, positions[0])
                                 self._send_order(
                                     symbol,
@@ -424,6 +453,7 @@ class MT5Trader:
                                 executed = True
 
                             elif pos_type == -1 and signal == 1:
+                                logging.info(f"TRADE_ATTEMPT symbol={symbol} signal={signal} pos_type={pos_type} - Reversing SHORT to LONG")
                                 self._close_pos(symbol, positions[0])
                                 self._send_order(
                                     symbol,
@@ -434,6 +464,8 @@ class MT5Trader:
                                     volume=config.lot_size
                                 )
                                 executed = True
+                            else:
+                                logging.info(f"NO_TRADE symbol={symbol} signal={signal} pos_type={pos_type} - No action needed")
 
                             if executed:
                                 self._last_trade_time[symbol] = current_bar_epoch

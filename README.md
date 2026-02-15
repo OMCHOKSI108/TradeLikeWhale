@@ -4,6 +4,23 @@
 
 An enterprise-grade, fully automated trading platform that combines **weighted ensemble strategies**, **machine learning models** (LSTM), and **reinforcement learning** with **MetaTrader 5 integration**. Features a modern React dashboard, FastAPI backend, and PostgreSQL database for complete trade management and analytics.
 
+## 🚀 Quick Start
+
+```bash
+git clone https://github.com/OMCHOKSI108/TradeLikeWhale
+cd TradeLikeWhale
+pip install -r requirements.txt
+cp .env.example .env
+# Configure your MT5 credentials in .env
+python run.py
+```
+
+## 📊 Live Demo
+
+- **Trading Dashboard**: [View Demo](https://your-demo-url.com)
+- **API Documentation**: [API Docs](https://your-api-docs.com)
+- **Performance Metrics**: [Live Stats](https://your-stats-url.com)
+
 [![Python](https://img.shields.io/badge/Python-3.8%2B-blue.svg)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.100%2B-009688.svg)](https://fastapi.tiangolo.com/)
 [![React](https://img.shields.io/badge/React-18-61DAFB.svg)](https://reactjs.org/)

@@ -45,6 +45,11 @@ const nextConfig: NextConfig = {
         source: '/strategies/:path*',
         destination: `${backendUrl}/strategies/:path*`,
       },
+      {
+        // Proxy /health
+        source: '/health',
+        destination: `${backendUrl}/health`,
+      },
     ];
   },
 };

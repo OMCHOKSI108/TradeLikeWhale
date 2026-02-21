@@ -44,6 +44,7 @@ class MT5Trader:
         self._last_trade_time = {}  # Tracks last candle epoch seconds we traded on per symbol
         self._startup_skip_bar = {}  # Tracks first seen closed bar per symbol after start; prevents instant entries
         self._last_decision_log_bar = {}  # Tracks last closed bar epoch we logged per symbol (diagnostics)
+        self._last_processed_bar = {}  # Tracks last fully processed closed bar per symbol
 
     def start(self):
         if self._thread and self._thread.is_alive():
@@ -356,29 +357,53 @@ class MT5Trader:
                         strategy_instance = EnsembleStrategy(config=p)
                         df = strategy_instance.prepare_data(df)
                         # Ensure we have data
-                        if len(df) < 2: continue
-                        
-                        # Get the MOST RECENT bar (current/in-progress bar)
-                        row = df.iloc[-1]  # Changed from -2 to -1 for live signals
-                        current_bar_time = row['time']
-                        # Normalize to epoch seconds so we compare the same type across restarts.
-                        current_bar_epoch = int(pd.Timestamp(current_bar_time).timestamp())
+                        # Need at least 2 bars to get a fully closed bar
+                        if len(df) < 3: continue
+
+                        # Use the last fully closed bar, never the forming one
+                        closed_bar = df.iloc[-2]
+                        current_bar_time = closed_bar['time']
+                        bar_epoch = int(pd.Timestamp(current_bar_time).timestamp())
+
+                        # Stale candle guard
+                        tick = mt5.symbol_info_tick(symbol)
+                        if not tick:
+                            continue
+                        timeframe_seconds = {
+                            "1min": 60,
+                            "5min": 300,
+                            "15min": 900,
+                            "30min": 1800,
+                            "1hr": 3600,
+                            "4hr": 14400,
+                            "1day": 86400,
+                        }.get(tf_str, 3600)
+                        current_server_time = tick.time
+                        if abs(current_server_time - bar_epoch) > timeframe_seconds * 2:
+                            logging.warning(
+                                f"STALE_BAR_SKIP symbol={symbol} tf={tf_str} bar_epoch={bar_epoch} server_time={current_server_time}"
+                            )
+                            continue
+
+                        # New bar gating: skip if already processed
+                        if bar_epoch <= self._last_processed_bar.get(symbol, 0):
+                            continue
 
                         # Live signal detection: Only trade on NEW bars after startup
                         if symbol not in self._startup_skip_bar:
-                            self._startup_skip_bar[symbol] = current_bar_epoch
+                            self._startup_skip_bar[symbol] = bar_epoch
                             logging.info(f"LIVE_MODE symbol={symbol} tf={tf_str} bar={current_bar_time} - Starting live monitoring")
                             continue
 
                         # Only process if we have a NEW bar (different from startup bar)
-                        if self._startup_skip_bar.get(symbol) == current_bar_epoch:
+                        if self._startup_skip_bar.get(symbol) == bar_epoch:
                             continue
 
                         # Have we already traded on this bar?
                         last_t = self._last_trade_time.get(symbol)
-                        if last_t == current_bar_epoch:
-                            if self._last_decision_log_bar.get(symbol) != current_bar_epoch:
-                                self._last_decision_log_bar[symbol] = current_bar_epoch
+                        if last_t == bar_epoch:
+                            if self._last_decision_log_bar.get(symbol) != bar_epoch:
+                                self._last_decision_log_bar[symbol] = bar_epoch
                                 logging.info(
                                     f"DIAG symbol={symbol} tf={tf_str} bar={current_bar_time} "
                                     f"skip=already_traded_on_bar last_trade_bar={last_t} lot={getattr(config, 'lot_size', None)}"
@@ -397,15 +422,15 @@ class MT5Trader:
                             })
 
                         # Strategy decision for this closed candle
-                        decision, score = strategy_instance.generate_signal(row)
+                        decision, score = strategy_instance.generate_signal(closed_bar)
                         signal = 1 if decision == "BUY" else (-1 if decision == "SELL" else 0)
 
                         # Debug: Log signal generation
                         logging.info(f"SIGNAL_GENERATED symbol={symbol} tf={tf_str} bar={current_bar_time} decision={decision} score={score} signal={signal}")
 
                         # Diagnostics: once per closed bar per symbol
-                        if self._last_decision_log_bar.get(symbol) != current_bar_epoch:
-                            self._last_decision_log_bar[symbol] = current_bar_epoch
+                        if self._last_decision_log_bar.get(symbol) != bar_epoch:
+                            self._last_decision_log_bar[symbol] = bar_epoch
                             sig_thr = p.get('signal_threshold', None)
                             adx_thr = p.get('adx_threshold', None)
                             adx_val = row.get('adx', None)
@@ -422,8 +447,7 @@ class MT5Trader:
                                 f"lot={getattr(config, 'lot_size', None)}"
                             )
 
-                        atr = row.get('atr', 0.001)
-                        tick = mt5.symbol_info_tick(symbol)
+                        atr = closed_bar.get('atr', 0.001)
                         if tick:
                             price = tick.ask if signal == 1 else tick.bid
                             sl_dist = atr * p.get('sl_atr', 1.5)
@@ -435,14 +459,15 @@ class MT5Trader:
                                 type_t = mt5.ORDER_TYPE_BUY if signal == 1 else mt5.ORDER_TYPE_SELL
                                 sl = price - sl_dist if signal == 1 else price + sl_dist
                                 tp = price + tp_dist if signal == 1 else price - tp_dist
-                                if self._send_order(symbol, type_t, sl, tp, self.active_strategy_name, volume=config.lot_size):
+                                success = self._send_order(symbol, type_t, sl, tp, self.active_strategy_name, volume=config.lot_size)
+                                if success:
                                     executed = True
                                     logging.info(f"TRADE_EXECUTED symbol={symbol} type={type_t} sl={sl} tp={tp} volume={config.lot_size}")
 
                             elif pos_type == 1 and signal == -1:
                                 logging.info(f"TRADE_ATTEMPT symbol={symbol} signal={signal} pos_type={pos_type} - Reversing LONG to SHORT")
                                 self._close_pos(symbol, positions[0])
-                                self._send_order(
+                                success = self._send_order(
                                     symbol,
                                     mt5.ORDER_TYPE_SELL,
                                     price + sl_dist,
@@ -450,12 +475,13 @@ class MT5Trader:
                                     self.active_strategy_name,
                                     volume=config.lot_size
                                 )
-                                executed = True
+                                if success:
+                                    executed = True
 
                             elif pos_type == -1 and signal == 1:
                                 logging.info(f"TRADE_ATTEMPT symbol={symbol} signal={signal} pos_type={pos_type} - Reversing SHORT to LONG")
                                 self._close_pos(symbol, positions[0])
-                                self._send_order(
+                                success = self._send_order(
                                     symbol,
                                     mt5.ORDER_TYPE_BUY,
                                     price - sl_dist,
@@ -463,12 +489,14 @@ class MT5Trader:
                                     self.active_strategy_name,
                                     volume=config.lot_size
                                 )
-                                executed = True
+                                if success:
+                                    executed = True
                             else:
                                 logging.info(f"NO_TRADE symbol={symbol} signal={signal} pos_type={pos_type} - No action needed")
 
                             if executed:
-                                self._last_trade_time[symbol] = current_bar_epoch
+                                self._last_trade_time[symbol] = bar_epoch
+                                self._last_processed_bar[symbol] = bar_epoch
                             
                     except Exception as e:
                         logging.error(f"Error processing {symbol}: {e}")
@@ -568,105 +596,144 @@ class MT5Trader:
         
         return vol
 
-    def _send_order(self, symbol, type_t, sl, tp, strategy_name=None, volume=0.01):
-        # 0. Check Algo Trading Enabled
-        terminal = mt5.terminal_info()
-        if not terminal.trade_allowed:
-            logging.error(f"❌ Algo Trading is DISABLED in MT5 Terminal! Please enable 'Algo Trading' button.")
+    def _calculate_position_size(self, symbol, order_type, entry_price, sl_price, risk_percent):
+        import math
+
+        CAPS = {
+            "BTCUSD": 0.01,
+            "EURUSD": 0.01,
+            "GBPUSD": 0.01,
+            "AUDUSD": 0.01,
+            "USDJPY": 0.03,
+            "ETHUSD": 0.03,
+        }
+
+        account = mt5.account_info()
+        if not account:
+            logging.error("Failed to fetch account info for sizing")
+            return None
+        equity = account.equity
+
+        risk_amount = equity * (risk_percent / 100)
+
+        calc = mt5.order_calc_profit(
+            order_type,
+            symbol,
+            1.0,
+            entry_price,
+            sl_price
+        )
+        if calc is None:
+            return None
+        loss_per_lot = abs(calc)
+
+        if loss_per_lot <= 0:
             return None
 
-        # 1. Check Symbol Properties
+        raw_lot = risk_amount / loss_per_lot
+
+        info = mt5.symbol_info(symbol)
+        if not info:
+            return None
+        step = info.volume_step
+        min_lot = info.volume_min
+        max_lot = info.volume_max
+
+        lot = math.floor(raw_lot / step) * step
+        cap = CAPS.get(symbol, max_lot)
+        lot = min(lot, cap)
+        lot = min(lot, max_lot)
+
+        if lot < min_lot:
+            return None
+
+        lot = round(lot, 8)
+
+        logging.info(
+            f"SIZE_CALC symbol={symbol} equity={equity} "
+            f"risk_amt={risk_amount} loss_per_lot={loss_per_lot} lot={lot}"
+        )
+
+        return lot
+
+    def _send_order(self, symbol, type_t, sl, tp, strategy_name=None, volume=0.01):
+        terminal = mt5.terminal_info()
+        if not terminal.trade_allowed:
+            logging.error("❌ Algo Trading is DISABLED in MT5 Terminal! Please enable 'Algo Trading' button.")
+            return False
+
         info = mt5.symbol_info(symbol)
         if not info:
             logging.error(f"Symbol {symbol} not found")
-            return None
-            
+            return False
         if info.trade_mode == mt5.SYMBOL_TRADE_MODE_DISABLED:
             logging.error(f"❌ Trading is disabled for {symbol} (Trade Mode: DISABLED)")
-            return None
-            
+            return False
+
         tick = mt5.symbol_info_tick(symbol)
-        if not tick: return None
-        
+        if not tick:
+            return False
+
         price = tick.ask if type_t == mt5.ORDER_TYPE_BUY else tick.bid
-        
-        # --- CRITICAL SAFETY CHECK: Mandatory SL/TP ---
+
         if not sl or not tp or sl <= 0 or tp <= 0:
             logging.error(f"❌ SAFETY VIOLATION: Order REJECTED for {symbol}. Missing SL or TP! SL: {sl}, TP: {tp}")
-            return None
+            return False
 
-        # Verify SL/TP Direction
         if type_t == mt5.ORDER_TYPE_BUY:
             if sl >= price:
                 logging.error(f"❌ SAFETY VIOLATION: Buy Order REJECTED. SL ({sl}) must be below Price ({price})")
-                return None
+                return False
             if tp <= price:
                 logging.error(f"❌ SAFETY VIOLATION: Buy Order REJECTED. TP ({tp}) must be above Price ({price})")
-                return None
+                return False
         elif type_t == mt5.ORDER_TYPE_SELL:
             if sl <= price:
                 logging.error(f"❌ SAFETY VIOLATION: Sell Order REJECTED. SL ({sl}) must be above Price ({price})")
-                return None
+                return False
             if tp >= price:
                 logging.error(f"❌ SAFETY VIOLATION: Sell Order REJECTED. TP ({tp}) must be below Price ({price})")
-                return None
-        # --- End Safety Check ---
-        
-        # 2. Validate/Adjust Stops (Fix 10016)
-        # Minimum distance in points
+                return False
+
         min_dist_points = info.trade_stops_level
         point_value = info.point
         min_dist_price = min_dist_points * point_value
-        
-        # Current distance (also used to preserve intended RR after stop-level adjustment)
+
         sl_dist = abs(price - sl)
         tp_dist = abs(price - tp)
         rr = (tp_dist / sl_dist) if sl_dist not in (0, None) else None
-        
-        # Adjust if too close
+
         adjusted_sl = False
         if sl_dist < min_dist_price:
-            new_sl_dist = min_dist_price + (2 * point_value)  # Add buffer
-            if type_t == mt5.ORDER_TYPE_BUY:
-                sl = price - new_sl_dist
-            else:
-                sl = price + new_sl_dist
+            new_sl_dist = min_dist_price + (2 * point_value)
+            sl = price - new_sl_dist if type_t == mt5.ORDER_TYPE_BUY else price + new_sl_dist
             adjusted_sl = True
 
         adjusted_tp = False
         if tp_dist < min_dist_price:
-            new_tp_dist = min_dist_price + (2 * point_value)  # Add buffer
-            if type_t == mt5.ORDER_TYPE_BUY:
-                tp = price + new_tp_dist
-            else:
-                tp = price - new_tp_dist
+            new_tp_dist = min_dist_price + (2 * point_value)
+            tp = price + new_tp_dist if type_t == mt5.ORDER_TYPE_BUY else price - new_tp_dist
             adjusted_tp = True
 
-        # Preserve intended RR when one side had to be adjusted by stop-level.
-        # This helps avoid the broker forcing a near 1:1 distance when your config expects otherwise.
         if rr and rr > 0:
-            # Recompute distances after adjustment
             sl_dist2 = abs(price - sl)
             tp_dist2 = abs(price - tp)
 
             if adjusted_sl and not adjusted_tp:
                 target_tp_dist = max(min_dist_price + (2 * point_value), sl_dist2 * rr)
-                tp = (price + target_tp_dist) if type_t == mt5.ORDER_TYPE_BUY else (price - target_tp_dist)
+                tp = price + target_tp_dist if type_t == mt5.ORDER_TYPE_BUY else price - target_tp_dist
 
             if adjusted_tp and not adjusted_sl:
                 target_sl_dist = max(min_dist_price + (2 * point_value), tp_dist2 / rr)
-                sl = (price - target_sl_dist) if type_t == mt5.ORDER_TYPE_BUY else (price + target_sl_dist)
+                sl = price - target_sl_dist if type_t == mt5.ORDER_TYPE_BUY else price + target_sl_dist
 
-        # Normalize
         price = self._normalize_price(symbol, price)
         sl = self._normalize_price(symbol, sl)
         tp = self._normalize_price(symbol, tp)
         norm_volume = self._normalize_volume(symbol, volume)
-        
-        comment = "FastAPI Bot"
-        if strategy_name:
-            comment = f"{strategy_name}"
-        
+
+        comment = "FastAPI Bot" if not strategy_name else f"{strategy_name}"
+
         req = {
             "action": mt5.TRADE_ACTION_DEAL,
             "symbol": symbol,
@@ -684,127 +751,10 @@ class MT5Trader:
         res = mt5.order_send(req)
         if res.retcode != mt5.TRADE_RETCODE_DONE:
             logging.error(f"Order ERROR {symbol}: {res.comment} ({res.retcode}) Vol:{norm_volume} SL:{sl} TP:{tp}")
-        else:
-            logging.info(f"Order SUCCESS {symbol}: {res.order} Price:{res.price}")
-        return res
-        # 0. Check Algo Trading Enabled
-        terminal = mt5.terminal_info()
-        if not terminal.trade_allowed:
-            logging.error(f"❌ Algo Trading is DISABLED in MT5 Terminal! Please enable 'Algo Trading' button.")
-            return None
+            return False
 
-        # 1. Check Symbol Properties
-        info = mt5.symbol_info(symbol)
-        if not info:
-            logging.error(f"Symbol {symbol} not found")
-            return None
-            
-        if info.trade_mode == mt5.SYMBOL_TRADE_MODE_DISABLED:
-            logging.error(f"❌ Trading is disabled for {symbol} (Trade Mode: DISABLED)")
-            return None
-            
-        tick = mt5.symbol_info_tick(symbol)
-        if not tick: return None
-        
-        price = tick.ask if type_t == mt5.ORDER_TYPE_BUY else tick.bid
-        
-        # --- CRITICAL SAFETY CHECK: Mandatory SL/TP ---
-        if not sl or not tp or sl <= 0 or tp <= 0:
-            logging.error(f"❌ SAFETY VIOLATION: Order REJECTED for {symbol}. Missing SL or TP! SL: {sl}, TP: {tp}")
-            return None
-
-        # Verify SL/TP Direction
-        if type_t == mt5.ORDER_TYPE_BUY:
-            if sl >= price:
-                logging.error(f"❌ SAFETY VIOLATION: Buy Order REJECTED. SL ({sl}) must be below Price ({price})")
-                return None
-            if tp <= price:
-                logging.error(f"❌ SAFETY VIOLATION: Buy Order REJECTED. TP ({tp}) must be above Price ({price})")
-                return None
-        elif type_t == mt5.ORDER_TYPE_SELL:
-            if sl <= price:
-                logging.error(f"❌ SAFETY VIOLATION: Sell Order REJECTED. SL ({sl}) must be above Price ({price})")
-                return None
-            if tp >= price:
-                logging.error(f"❌ SAFETY VIOLATION: Sell Order REJECTED. TP ({tp}) must be below Price ({price})")
-                return None
-        # --- End Safety Check ---
-        
-        # 2. Validate/Adjust Stops (Fix 10016)
-        # Minimum distance in points
-        min_dist_points = info.trade_stops_level
-        point_value = info.point
-        min_dist_price = min_dist_points * point_value
-        
-        # Current distance (also used to preserve intended RR after stop-level adjustment)
-        sl_dist = abs(price - sl)
-        tp_dist = abs(price - tp)
-        rr = (tp_dist / sl_dist) if sl_dist not in (0, None) else None
-        
-        # Adjust if too close
-        adjusted_sl = False
-        if sl_dist < min_dist_price:
-            new_sl_dist = min_dist_price + (2 * point_value)  # Add buffer
-            if type_t == mt5.ORDER_TYPE_BUY:
-                sl = price - new_sl_dist
-            else:
-                sl = price + new_sl_dist
-            adjusted_sl = True
-
-        adjusted_tp = False
-        if tp_dist < min_dist_price:
-            new_tp_dist = min_dist_price + (2 * point_value)  # Add buffer
-            if type_t == mt5.ORDER_TYPE_BUY:
-                tp = price + new_tp_dist
-            else:
-                tp = price - new_tp_dist
-            adjusted_tp = True
-
-        # Preserve intended RR when one side had to be adjusted by stop-level.
-        # This helps avoid the broker forcing a near 1:1 distance when your config expects otherwise.
-        if rr and rr > 0:
-            # Recompute distances after adjustment
-            sl_dist2 = abs(price - sl)
-            tp_dist2 = abs(price - tp)
-
-            if adjusted_sl and not adjusted_tp:
-                target_tp_dist = max(min_dist_price + (2 * point_value), sl_dist2 * rr)
-                tp = (price + target_tp_dist) if type_t == mt5.ORDER_TYPE_BUY else (price - target_tp_dist)
-
-            if adjusted_tp and not adjusted_sl:
-                target_sl_dist = max(min_dist_price + (2 * point_value), tp_dist2 / rr)
-                sl = (price - target_sl_dist) if type_t == mt5.ORDER_TYPE_BUY else (price + target_sl_dist)
-
-        # Normalize
-        price = self._normalize_price(symbol, price)
-        sl = self._normalize_price(symbol, sl)
-        tp = self._normalize_price(symbol, tp)
-        volume = self._normalize_volume(symbol, VOLUME)
-        
-        comment = "FastAPI Bot"
-        if strategy_name:
-            comment = f"{strategy_name}"
-        
-        req = {
-            "action": mt5.TRADE_ACTION_DEAL,
-            "symbol": symbol,
-            "volume": volume,
-            "type": type_t,
-            "price": price,
-            "sl": sl,
-            "tp": tp,
-            "deviation": DEVIATION,
-            "magic": MAGIC,
-            "comment": comment,
-            "type_time": mt5.ORDER_TIME_GTC,
-            "type_filling": mt5.ORDER_FILLING_IOC,
-        }
-        res = mt5.order_send(req)
-        if res.retcode != mt5.TRADE_RETCODE_DONE:
-            logging.error(f"Order ERROR {symbol}: {res.comment} ({res.retcode}) Vol:{volume} SL:{sl} TP:{tp}")
-        else:
-            logging.info(f"Order SUCCESS {symbol}: {res.order} Price:{res.price}")
-        return res
+        logging.info(f"Order SUCCESS {symbol}: {res.order} Price:{res.price}")
+        return True
 
     def get_all_symbols(self):
         """Fetch all tradable symbols from MT5."""

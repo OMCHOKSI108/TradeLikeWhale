@@ -189,13 +189,18 @@ def run_backtest(df, params):
     equity_curve : list of dicts {step, time, equity}
     trade_log : list of dicts
     """
+    import random
+
     initial_capital = 10000.0
     capital = initial_capital
     peak    = initial_capital
     max_dd  = 0.0
 
-    position    = 0
-    entry_price = 0.0
+    position        = 0
+    entry_price     = 0.0
+    entry_spread    = 0.0
+    entry_slippage  = 0.0
+    shares          = 0.0
 
     wins   = 0
     losses = 0
@@ -209,47 +214,78 @@ def run_backtest(df, params):
     has_time = 'ts' in df.columns or 'time' in df.columns
     time_col = 'ts' if 'ts' in df.columns else 'time'
 
-    for i in range(len(df)):
-        row    = df.iloc[i]
-        signal = simulate_real_ensemble(row, params)
-        price  = row['close']
-        atr    = row['atr'] if row['atr'] > 0 else 0.0001
-        t_val  = str(row[time_col]) if has_time else i
+    symbol = params.get('symbol', '')
 
-        risk_per_share = sl_mult * atr
-        if risk_per_share == 0:
-            risk_per_share = 0.0001
-        shares = (capital * 0.01) / risk_per_share
+    for i in range(len(df) - 1):  # ensure i+1 is safe for next-open fills
+        row      = df.iloc[i]
+        next_row = df.iloc[i + 1]
+        signal   = simulate_real_ensemble(row, params)
+        atr      = row['atr'] if row['atr'] > 0 else 0.0001
+        t_val    = str(row[time_col]) if has_time else i
 
         # --- Entry ---
         if position == 0:
-            if signal == 1:
-                position    = 1
-                entry_price = price
-                capital -= (shares * 0.0001)
-                trade_log.append(dict(step=i, time=t_val, type='LONG_ENTRY',
-                                      price=price, pnl=0, equity=round(capital, 2)))
-            elif signal == -1:
-                position    = -1
-                entry_price = price
-                capital -= (shares * 0.0001)
-                trade_log.append(dict(step=i, time=t_val, type='SHORT_ENTRY',
-                                      price=price, pnl=0, equity=round(capital, 2)))
+            entry_price = next_row['open']
 
-        # --- Long exit ---
+            is_crypto = any(token in symbol for token in ["BTC", "ETH"])
+            if is_crypto:
+                spread = entry_price * 0.0002
+            elif "JPY" in symbol:
+                spread = 0.01
+            else:
+                spread = 0.0001
+
+            slippage = random.uniform(0, spread)
+
+            if signal == 1:
+                entry_price += spread / 2
+                entry_price += slippage
+                sl_level = entry_price - (sl_mult * atr)
+                risk_per_share = abs(entry_price - sl_level)
+                if risk_per_share <= 0:
+                    risk_per_share = 0.0001
+                shares = (capital * 0.0185) / risk_per_share
+                position    = 1
+                entry_spread = spread
+                entry_slippage = slippage
+                trade_log.append(dict(step=i, time=t_val, type='LONG_ENTRY',
+                                      price=entry_price, pnl=0, equity=round(capital, 2)))
+            elif signal == -1:
+                entry_price -= spread / 2
+                entry_price -= slippage
+                sl_level = entry_price + (sl_mult * atr)
+                risk_per_share = abs(entry_price - sl_level)
+                if risk_per_share <= 0:
+                    risk_per_share = 0.0001
+                shares = (capital * 0.0185) / risk_per_share
+                position    = -1
+                entry_spread = spread
+                entry_slippage = slippage
+                trade_log.append(dict(step=i, time=t_val, type='SHORT_ENTRY',
+                                      price=entry_price, pnl=0, equity=round(capital, 2)))
+
         elif position == 1:
             pnl = 0
             exit_flag = False
             reason = ''
 
+            sl_level = entry_price - (sl_mult * atr)
+            tp_level = entry_price + (tp_mult * atr)
+
+            slippage = random.uniform(0, entry_spread if entry_spread else 0.00001)
+            exit_price = row['close']
+
             if signal == -1:
-                pnl = (price - entry_price) * shares
+                exit_price = next_row['open']
+                pnl = (exit_price - entry_price) * shares
                 exit_flag, reason = True, 'REVERSAL'
-            elif price < entry_price - (sl_mult * atr):
-                pnl = (price - entry_price) * shares
+            elif row['low'] <= sl_level:
+                exit_price = sl_level - slippage
+                pnl = (exit_price - entry_price) * shares
                 exit_flag, reason = True, 'SL'
-            elif price > entry_price + (tp_mult * atr):
-                pnl = (price - entry_price) * shares
+            elif row['high'] >= tp_level:
+                exit_price = tp_level - slippage
+                pnl = (exit_price - entry_price) * shares
                 exit_flag, reason = True, 'TP'
 
             if exit_flag:
@@ -261,23 +297,32 @@ def run_backtest(df, params):
                     losses += 1
                 trade_log.append(dict(step=i, time=t_val,
                                       type=f'LONG_EXIT ({reason})',
-                                      price=price, pnl=round(pnl, 2),
+                                      price=round(exit_price, 6),
+                                      pnl=round(pnl, 2),
                                       equity=round(capital, 2)))
 
-        # --- Short exit ---
         elif position == -1:
             pnl = 0
             exit_flag = False
             reason = ''
 
+            sl_level = entry_price + (sl_mult * atr)
+            tp_level = entry_price - (tp_mult * atr)
+
+            slippage = random.uniform(0, entry_spread if entry_spread else 0.00001)
+            exit_price = row['close']
+
             if signal == 1:
-                pnl = (entry_price - price) * shares
+                exit_price = next_row['open']
+                pnl = (entry_price - exit_price) * shares
                 exit_flag, reason = True, 'REVERSAL'
-            elif price > entry_price + (sl_mult * atr):
-                pnl = (entry_price - price) * shares
+            elif row['high'] >= sl_level:
+                exit_price = sl_level + slippage
+                pnl = (entry_price - exit_price) * shares
                 exit_flag, reason = True, 'SL'
-            elif price < entry_price - (tp_mult * atr):
-                pnl = (entry_price - price) * shares
+            elif row['low'] <= tp_level:
+                exit_price = tp_level + slippage
+                pnl = (entry_price - exit_price) * shares
                 exit_flag, reason = True, 'TP'
 
             if exit_flag:
@@ -289,7 +334,8 @@ def run_backtest(df, params):
                     losses += 1
                 trade_log.append(dict(step=i, time=t_val,
                                       type=f'SHORT_EXIT ({reason})',
-                                      price=price, pnl=round(pnl, 2),
+                                      price=round(exit_price, 6),
+                                      pnl=round(pnl, 2),
                                       equity=round(capital, 2)))
 
         # Track equity + drawdown

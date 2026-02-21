@@ -1,0 +1,186 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: 'Inter', sans-serif;
+}
+
+/* AWS Design System Colors */
+:root {
+  /* AWS Color Palette */
+  --aws-orange: #FF9900;
+  --aws-dark-blue: #161E2D;
+  --aws-light-blue: #146EB4;
+  --aws-gray-50: #F9F9F9;
+  --aws-gray-100: #F1F3F4;
+  --aws-gray-200: #E3E6E8;
+  --aws-gray-300: #C7CDD0;
+  --aws-gray-400: #9AA3A8;
+  --aws-gray-500: #737D82;
+  --aws-gray-600: #545B61;
+  --aws-gray-700: #3B4348;
+  --aws-gray-800: #232F3E;
+  --aws-gray-900: #161E2D;
+  --aws-red: #D13212;
+  --aws-green: #1D8102;
+  --aws-yellow: #F2B822;
+  
+  /* Semantic Colors */
+  --background: var(--aws-gray-50);
+  --foreground: var(--aws-gray-900);
+  --card: #ffffff;
+  --border: var(--aws-gray-200);
+  --primary: var(--aws-orange);
+  --primary-foreground: #ffffff;
+  --secondary: var(--aws-gray-100);
+  --secondary-foreground: var(--aws-gray-900);
+  --muted: var(--aws-gray-100);
+  --muted-foreground: var(--aws-gray-600);
+  --accent: var(--aws-light-blue);
+  --accent-foreground: #ffffff;
+  --destructive: var(--aws-red);
+  --destructive-foreground: #ffffff;
+  --success: var(--aws-green);
+  --success-foreground: #ffffff;
+  --warning: var(--aws-yellow);
+  --warning-foreground: var(--aws-gray-900);
+  
+  /* Force Light Mode */
+  color-scheme: light;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Ensure no dark mode overrides */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: light;
+  }
+
+  body {
+    background-color: var(--aws-gray-50) !important;
+    color: var(--aws-gray-900) !important;
+  }
+}
+
+/* AWS-style components */
+.aws-card {
+  background: white;
+  border: 1px solid var(--aws-gray-200);
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.aws-button-primary {
+  background: var(--aws-orange);
+  color: white;
+  border: none;
+  border-radius: 4px;
+  padding: 8px 16px;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+.aws-button-primary:hover {
+  background: #E77E00;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.aws-button-secondary {
+  background: white;
+  color: var(--aws-gray-700);
+  border: 1px solid var(--aws-gray-300);
+  border-radius: 4px;
+  padding: 8px 16px;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+.aws-button-secondary:hover {
+  background: var(--aws-gray-50);
+  border-color: var(--aws-gray-400);
+}
+
+.aws-button-danger {
+  background: var(--aws-red);
+  color: white;
+  border: none;
+  border-radius: 4px;
+  padding: 8px 16px;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+.aws-button-danger:hover {
+  background: #B71C1C;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.glass-card {
+  background: white;
+  border: 1px solid var(--aws-gray-200);
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.glass-card .text-white {
+  color: var(--aws-gray-900) !important;
+}
+
+.glass-card .text-gray-300 {
+  color: var(--aws-gray-700) !important;
+}
+
+.glass-card .text-gray-400 {
+  color: var(--aws-gray-600) !important;
+}
+
+.glass-card .text-gray-500 {
+  color: var(--aws-gray-500) !important;
+}
+
+.glass-card .border-gray-700,
+.glass-card .border-gray-600,
+.glass-card .border-gray-800 {
+  border-color: var(--aws-gray-200) !important;
+}
+
+.glass-card .bg-gray-800,
+.glass-card .bg-gray-900 {
+  background-color: var(--aws-gray-50) !important;
+}
+
+.glass-card .bg-green-500\/10,
+.glass-card .bg-blue-500\/10,
+.glass-card .bg-red-500\/10,
+.glass-card .bg-orange-500\/10,
+.glass-card .bg-yellow-500\/10,
+.glass-card .bg-purple-500\/10 {
+  background-color: var(--aws-gray-50) !important;
+}
+
+.glass-card .text-cyan-400,
+.glass-card .text-blue-400 {
+  color: var(--aws-light-blue) !important;
+}
+
+.glass-card .text-green-400 {
+  color: var(--aws-green) !important;
+}
+
+.glass-card .text-red-400 {
+  color: var(--aws-red) !important;
+}
+
+.glass-card .text-orange-400 {
+  color: var(--aws-orange) !important;
+}

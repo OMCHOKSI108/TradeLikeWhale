@@ -1,0 +1,123 @@
+{
+  "strategy_name": "ScalpingProV2",
+  "description": "Professional scalping strategy with tight stops and quick profits",
+  "symbols": {
+    "EURUSD": {
+      "enabled": true,
+      "hyperparameters": {
+        "ema_fast": 8,
+        "ema_slow": 21,
+        "rsi_period": 7,
+        "rsi_upper": 75,
+        "rsi_lower": 25,
+        "stoch_lower": 15,
+        "stoch_upper": 85,
+        "macd_fast": 8,
+        "macd_slow": 17,
+        "macd_sig": 5,
+        "bb_period": 10,
+        "bb_std": 1.5,
+        "adx_threshold": 20,
+        "momentum_period": 5,
+        "momentum_threshold": 0.0005,
+        "volume_period": 10,
+        "volume_threshold": 1.1,
+        "signal_threshold": 0.9,
+        "w_trend": 0.5,
+        "w_rsi": 2.5,
+        "w_stoch": 1.5,
+        "w_macd": 2.0,
+        "w_bb": 2.8,
+        "w_momentum": 1.2,
+        "w_volume": 1.0,
+        "use_multitf_filter": false,
+        "sl_atr": 0.8,
+        "tp_atr": 1.2
+      }
+    },
+    "GBPUSD": {
+      "enabled": true,
+      "hyperparameters": {
+        "ema_fast": 12,
+        "ema_slow": 26,
+        "rsi_period": 9,
+        "rsi_upper": 78,
+        "rsi_lower": 22,
+        "stoch_lower": 12,
+        "stoch_upper": 88,
+        "macd_fast": 10,
+        "macd_slow": 20,
+        "macd_sig": 6,
+        "bb_period": 12,
+        "bb_std": 1.8,
+        "adx_threshold": 18,
+        "momentum_period": 7,
+        "momentum_threshold": 0.0008,
+        "volume_period": 12,
+        "volume_threshold": 1.3,
+        "signal_threshold": 0.85,
+        "w_trend": 0.7,
+        "w_rsi": 2.2,
+        "w_stoch": 1.3,
+        "w_macd": 1.8,
+        "w_bb": 2.5,
+        "w_momentum": 1.0,
+        "w_volume": 0.8,
+        "use_multitf_filter": false,
+        "sl_atr": 0.9,
+        "tp_atr": 1.5
+      }
+    },
+    "USDJPY": {
+      "enabled": true,
+      "hyperparameters": {
+        "ema_fast": 15,
+        "ema_slow": 35,
+        "rsi_period": 11,
+        "rsi_upper": 72,
+        "rsi_lower": 28,
+        "stoch_lower": 18,
+        "stoch_upper": 82,
+        "macd_fast": 12,
+        "macd_slow": 24,
+        "macd_sig": 7,
+        "bb_period": 15,
+        "bb_std": 1.6,
+        "adx_threshold": 22,
+        "momentum_period": 9,
+        "momentum_threshold": 0.0006,
+        "volume_period": 14,
+        "volume_threshold": 1.2,
+        "signal_threshold": 0.8,
+        "w_trend": 0.6,
+        "w_rsi": 2.0,
+        "w_stoch": 1.2,
+        "w_macd": 1.6,
+        "w_bb": 2.2,
+        "w_momentum": 0.9,
+        "w_volume": 0.7,
+        "use_multitf_filter": false,
+        "sl_atr": 0.7,
+        "tp_atr": 1.3
+      }
+    }
+  },
+  "combined_logic": {
+    "enabled": false,
+    "symbols_combined": [],
+    "correlation_threshold": 0.5,
+    "confirmation_logic": "any_agree"
+  },
+  "risk_management": {
+    "daily_loss_limit": 50.0,
+    "max_risk_per_trade": 1.0,
+    "max_concurrent_trades": 5,
+    "max_daily_trades": 20
+  },
+  "performance_metrics": {
+    "expected_win_rate": 55.0,
+    "expected_profit": 2500.0,
+    "max_drawdown": 8.5,
+    "total_trades": 300
+  }
+}

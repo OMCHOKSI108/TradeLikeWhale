@@ -3,6 +3,9 @@ venv
 __pycache__
 models
 *.pyc *.pyo *.pyd *.db *.sqlite3 .DS_Store .idea/ .vscode/
+*.pem
+*.rdp
 logs/
 scripts/.ipynb_checkpoints
 ALL_TIME_DATA
+split_commits.ps1

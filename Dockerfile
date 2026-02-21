@@ -46,8 +46,8 @@ ENV PATH=/root/.local/bin:$PATH
 # Copy application code
 COPY . /app
 
-# Set Python path to include src directory
-ENV PYTHONPATH="${PYTHONPATH}:/app/src:/app"
+# Set Python path to include app directory
+ENV PYTHONPATH="${PYTHONPATH}:/app"
 
 # Create necessary directories
 RUN mkdir -p /app/data /app/models /app/reports /app/logs
@@ -63,7 +63,7 @@ HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
     CMD curl -f http://localhost:8000/health || exit 1
 
 # Default command - Start FastAPI server
-CMD ["python", "-m", "uvicorn", "server.app:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["python", "-m", "uvicorn", "trading_backend.app:app", "--host", "0.0.0.0", "--port", "8000"]
 
 # Alternative commands (can override with docker-compose):
 # Streamlit: CMD ["streamlit", "run", "dashboard.py", "--server.port=8501", "--server.address=0.0.0.0"]

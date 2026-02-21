@@ -247,7 +247,7 @@ docker-compose ps
 curl http://localhost:8000/health
 
 # Database connectivity
-docker-compose exec backend python -c "from server.db_models import SessionLocal; SessionLocal()"
+docker-compose exec backend python -c "from trading_backend.db_models import SessionLocal; SessionLocal()"
 ```
 
 ## Production Deployment
@@ -289,7 +289,7 @@ Backend workers:
 
 ```yaml
 backend:
-  command: ["uvicorn", "server.app:app", "--host", "0.0.0.0", "--workers", "4"]
+  command: ["uvicorn", "trading_backend.app:app", "--host", "0.0.0.0", "--workers", "4"]
 ```
 
 ## Troubleshooting

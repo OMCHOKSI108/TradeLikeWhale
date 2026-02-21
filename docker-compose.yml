@@ -52,7 +52,7 @@ services:
       MODELS_DIR: /app/models
       
       # Python
-      PYTHONPATH: /app/src:/app
+      PYTHONPATH: /app
     volumes:
       - ./data:/app/data
       - ./models:/app/models
@@ -63,7 +63,7 @@ services:
       - "8000:8000"
     networks:
       - trading_network
-    command: ["python", "-m", "uvicorn", "server.app:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
+    command: ["python", "-m", "uvicorn", "trading_backend.app:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
       interval: 30s
@@ -83,7 +83,7 @@ services:
       - postgres
     environment:
       DATABASE_URL: postgresql://${DB_USER:-trading_user}:${DB_PASSWORD:-trading_pass}@postgres:5432/${DB_NAME:-trading_db}
-      PYTHONPATH: /app/src:/app
+      PYTHONPATH: /app
       DATA_DIR: /app/data
       REPORTS_DIR: /app/reports
     volumes:
@@ -109,7 +109,7 @@ services:
       NEXT_PUBLIC_API_URL: http://backend:8000
       NODE_ENV: development
     volumes:
-      - ./trading-dashboard:/app
+      - ./trading_frontend:/app
       - /app/node_modules
     ports:
       - "3000:3000"
@@ -132,7 +132,7 @@ services:
       MT5_LOGIN: ${MT5_LOGIN}
       MT5_PASSWORD: ${MT5_PASSWORD}
       MT5_SERVER: ${MT5_SERVER}
-      PYTHONPATH: /app/src:/app
+      PYTHONPATH: /app
     volumes:
       - ./data:/app/data
       - ./models:/app/models

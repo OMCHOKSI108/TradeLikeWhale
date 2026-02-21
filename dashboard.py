@@ -9,13 +9,10 @@ from pathlib import Path
 
 # --- Path Setup ---
 PROJECT_ROOT = Path(__file__).resolve().parent
-SRC_PATH = PROJECT_ROOT / "src"
-if str(SRC_PATH) not in sys.path:
-    sys.path.insert(0, str(SRC_PATH))
 
-from trading_bot.data import load_pair_data
-from trading_bot.indicators import add_all_indicators
-from trading_bot.backtest import (
+from trading_backend.core.data import load_pair_data
+from trading_backend.core.indicators import add_all_indicators
+from trading_backend.core.backtest import (
     prepare_backtest_df, run_backtest, run_optimization,
     run_master_optimization, find_best_portfolio_combo,
 )

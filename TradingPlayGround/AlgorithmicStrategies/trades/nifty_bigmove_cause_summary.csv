@@ -1,0 +1,6 @@
+primary_cause,count,avg_range,pct_up,fwd5_avg,fwd10_avg,fwd15_avg,rsi_avg
+gap_follow,75,39.5,46.7,-9.63,-15.11,-32.03,49.45
+mid_session,12,49.6,33.3,-7.72,12.99,20.75,46.91
+news_window,1,28.45,0.0,124.15,156.05,153.5,44.39
+open_drive,12,50.48,58.3,-55.32,-86.54,-77.63,53.32
+rsi_extreme,7,36.26,28.6,10.59,-4.53,1.05,33.26

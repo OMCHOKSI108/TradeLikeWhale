@@ -1,0 +1,48 @@
+//@version=5
+strategy(
+     title             = "LeveragedForTheLongRun [SMA-100 Trend]",
+     shorttitle        = "LFTLR",
+     overlay           = true,
+     initial_capital   = 100000,
+     default_qty_type  = strategy.percent_of_equity,
+     default_qty_value = 100,
+     commission_type   = strategy.commission.percent,
+     commission_value  = 0.05,
+     pyramiding        = 0
+     )
+
+// ── Inputs ────────────────────────────────────────────────
+sma_len = input.int(100, title="SMA Length", minval=1)
+
+// ── Indicator ─────────────────────────────────────────────
+sma100 = ta.sma(close, sma_len)
+
+// ── Plot ──────────────────────────────────────────────────
+plot(sma100, color=color.orange, linewidth=2, title="SMA 100")
+
+// ── Entry / Exit Logic ────────────────────────────────────
+longCondition = close > sma100
+exitCondition = close < sma100
+
+if longCondition and strategy.position_size == 0
+    strategy.entry("Long", strategy.long)
+
+if exitCondition and strategy.position_size > 0
+    strategy.close("Long")
+
+// ── Background Colour (in-trade = teal) ──────────────────
+bgcolor(strategy.position_size > 0 ? color.new(color.teal, 88) : na, title="In-Trade Background")
+
+// ── Info Table ────────────────────────────────────────────
+var table infoBox = table.new(position.top_right, 2, 3, border_width=1, border_color=color.gray, bgcolor=color.new(color.white, 10))
+
+if barstate.islast
+    table.cell(infoBox, 0, 0, "Strategy", text_color=color.gray, text_size=size.small)
+    table.cell(infoBox, 1, 0, "LFTLR", text_color=color.black, text_size=size.small)
+    table.cell(infoBox, 0, 1, "SMA Length", text_color=color.gray, text_size=size.small)
+    table.cell(infoBox, 1, 1, str.tostring(sma_len), text_color=color.blue, text_size=size.small)
+    table.cell(infoBox, 0, 2, "Signal", text_color=color.gray, text_size=size.small)
+
+    signalText  = strategy.position_size > 0 ? "LONG" : "FLAT"
+    signalColor = strategy.position_size > 0 ? color.green : color.gray
+    table.cell(infoBox, 1, 2, signalText, text_color=signalColor, text_size=size.small)

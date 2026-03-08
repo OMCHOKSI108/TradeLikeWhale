@@ -1,0 +1,94 @@
+//@version=5
+strategy(
+     title             = "MomentumVolatilityStrategy [RSI+ATR Filter]",
+     shorttitle        = "MVS",
+     overlay           = true,
+     initial_capital   = 100000,
+     default_qty_type  = strategy.percent_of_equity,
+     default_qty_value = 100,
+     commission_type   = strategy.commission.percent,
+     commission_value  = 0.05,
+     pyramiding        = 0
+     )
+
+// ── Inputs ────────────────────────────────────────────────
+sma_period = input.int(200,   title="SMA Period",                minval=1)
+rsi_period = input.int(14,    title="RSI Period",                minval=1)
+atr_fast   = input.int(14,    title="ATR Fast Period",           minval=1)
+atr_slow   = input.int(50,    title="ATR Slow Period",           minval=1)
+rsi_entry  = input.float(55,  title="RSI Entry Threshold",       step=0.5)
+rsi_exit   = input.float(45,  title="RSI Exit Threshold",        step=0.5)
+sl_mult    = input.float(2.0, title="Stop-Loss ATR Multiple",    step=0.1)
+tp_mult    = input.float(3.0, title="Take-Profit ATR Multiple",  step=0.1)
+
+// ── Indicators ────────────────────────────────────────────
+sma200 = ta.sma(close, sma_period)
+rsi14  = ta.rsi(close, rsi_period)
+atr14  = ta.atr(atr_fast)
+atr50  = ta.atr(atr_slow)
+
+// ── Plots ─────────────────────────────────────────────────
+plot(sma200, color=color.red, linewidth=2, title="SMA 200")
+
+// ── Entry / Exit Conditions ───────────────────────────────
+entryCondition = close > sma200 and rsi14 > rsi_entry and atr14 < atr50
+exitCondition  = close < sma200 or rsi14 < rsi_exit
+
+// ── Strategy Orders ───────────────────────────────────────
+if entryCondition and strategy.position_size == 0
+    sl_price = close - sl_mult * atr14
+    tp_price = close + tp_mult * atr14
+    strategy.entry("Long", strategy.long)
+    strategy.exit("Exit", from_entry="Long", stop=sl_price, limit=tp_price)
+
+if exitCondition and strategy.position_size > 0
+    strategy.close("Long", comment="Trend/RSI Exit")
+
+// ── Background colour ─────────────────────────────────────
+bgCol = strategy.position_size > 0 ? color.new(color.green, 88) : entryCondition ? color.new(color.blue, 92) : na
+bgcolor(bgCol, title="Signal Background")
+
+// ── Dynamic SL/TP Lines ───────────────────────────────────
+var float sl_level = na
+var float tp_level = na
+
+if strategy.position_size > 0
+    entry_p  = strategy.opentrades.entry_price(0)
+    sl_level := entry_p - sl_mult * atr14
+    tp_level := entry_p + tp_mult * atr14
+
+if strategy.position_size == 0
+    sl_level := na
+    tp_level := na
+
+plot(sl_level, title="Stop Loss",   color=color.red,   style=plot.style_linebr, linewidth=2)
+plot(tp_level, title="Take Profit", color=color.green, style=plot.style_linebr, linewidth=2)
+
+// ── Info Table ────────────────────────────────────────────
+var table infoBox = table.new(position.top_right, 2, 6, border_width=1, border_color=color.gray, bgcolor=color.new(color.white, 10))
+
+if barstate.islast
+    table.cell(infoBox, 0, 0, "Strategy", text_color=color.gray,  text_size=size.small)
+    table.cell(infoBox, 1, 0, "MVS",      text_color=color.black, text_size=size.small)
+
+    smaText  = close > sma200 ? "Above" : "Below"
+    smaColor = close > sma200 ? color.green : color.red
+    table.cell(infoBox, 0, 1, "SMA200", text_color=color.gray, text_size=size.small)
+    table.cell(infoBox, 1, 1, smaText,  text_color=smaColor,   text_size=size.small)
+
+    rsiColor = rsi14 > rsi_entry ? color.green : rsi14 < rsi_exit ? color.red : color.orange
+    table.cell(infoBox, 0, 2, "RSI(14)", text_color=color.gray, text_size=size.small)
+    table.cell(infoBox, 1, 2, str.tostring(math.round(rsi14, 2)), text_color=rsiColor, text_size=size.small)
+
+    atrText  = atr14 < atr50 ? "Low Vol" : "High Vol"
+    atrColor = atr14 < atr50 ? color.green : color.red
+    table.cell(infoBox, 0, 3, "ATR Filter", text_color=color.gray, text_size=size.small)
+    table.cell(infoBox, 1, 3, atrText,      text_color=atrColor,   text_size=size.small)
+
+    sigText  = strategy.position_size > 0 ? "LONG" : entryCondition ? "READY" : "FLAT"
+    sigColor = strategy.position_size > 0 ? color.green : entryCondition ? color.blue : color.gray
+    table.cell(infoBox, 0, 4, "Signal", text_color=color.gray, text_size=size.small)
+    table.cell(infoBox, 1, 4, sigText,  text_color=sigColor,   text_size=size.small)
+
+    table.cell(infoBox, 0, 5, "ATR(14)", text_color=color.gray,  text_size=size.small)
+    table.cell(infoBox, 1, 5, str.tostring(math.round(atr14, 4)), text_color=color.black, text_size=size.small)

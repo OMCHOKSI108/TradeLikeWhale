@@ -9,3 +9,7 @@ logs/
 scripts/.ipynb_checkpoints
 ALL_TIME_DATA
 split_commits.ps1
+.ipynb_checkpoints/
+
+.ipynb_checkpoints
+

@@ -1,0 +1,31 @@
+"""Worker-owned activation state, independent of HTTP processes and broker SDKs."""
+
+from shared.config.settings import Settings
+
+
+class ActivationGate:
+    def __init__(self, settings: Settings) -> None:
+        self._settings = settings
+        self._active = False
+
+    @property
+    def active(self) -> bool:
+        return self._active
+
+    def activate(self, *, account_id: str | None = None) -> None:
+        self._active = False
+        if not self._settings.trading_enabled:
+            raise PermissionError("Trading is disabled by deployment configuration")
+        if self._settings.trading_mode == "live":
+            if not self._settings.allow_live_trading:
+                raise PermissionError("Live execution is not authorized")
+            if not self._settings.mt5_account_id or account_id != self._settings.mt5_account_id:
+                raise PermissionError("Broker account does not match the configured account")
+        self._active = True
+
+    def stop(self) -> None:
+        self._active = False
+
+    def require_active(self) -> None:
+        if not self._active:
+            raise PermissionError("Explicit worker activation is required")

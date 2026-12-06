@@ -126,7 +126,7 @@ def load_csv_robust(path: str) -> pd.DataFrame:
             # Find header line
             header_idx = None
             for i, line in enumerate(lines[:10]):
-                if "ts,open,high,low,close,volume" in line.replace("\t", ",").replace(" ", ",):
+                if "ts,open,high,low,close,volume" in line.replace("\t", ",").replace(" ", ","):
                     header_idx = i
                     break
             if header_idx is None:

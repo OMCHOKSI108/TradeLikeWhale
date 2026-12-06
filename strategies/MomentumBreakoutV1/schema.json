@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "strategy_name",
+    "symbols"
+  ],
+  "properties": {
+    "strategy_name": {
+      "const": "MomentumBreakoutV1"
+    },
+    "symbols": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "hyperparameters": {
+            "type": "object"
+          }
+        }
+      }
+    }
+  }
+}

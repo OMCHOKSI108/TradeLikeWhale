@@ -1,3 +1,0 @@
-"""
-Trading Bot Package
-"""

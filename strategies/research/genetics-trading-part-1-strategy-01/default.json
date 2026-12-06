@@ -1,0 +1,30 @@
+{
+  "strategy_name": "genetics-trading-part-1-strategy-01",
+  "status": "research-only",
+  "executable": false,
+  "description": "Genetic-programming exposure strategy research",
+  "notebook": "research/notebooks/experiments/Genetics_Trading_Part_1/strategy_01.ipynb",
+  "definitions": [
+    "_detect_datetime_column",
+    "load_pair_csv",
+    "load_all_pairs",
+    "split_dataset",
+    "round_grid",
+    "pct_to_units",
+    "GPExposureStrategy",
+    "protected_div",
+    "greater",
+    "evaluate_individual",
+    "limit_tree",
+    "custom_ea_simple",
+    "run_evolution",
+    "backtest_on_slice"
+  ],
+  "source_sha256": "f49cd3c94b124455082304b6fcacc6201c04804759c9e2bc030adda75edca863",
+  "architecture": {
+    "input": "Original notebook datasets and parameters",
+    "signal": "Canonical definitions listed above",
+    "risk_and_exit": "Original notebook rules; not promoted to worker execution",
+    "execution": "Research simulation only; no automatic broker adapter"
+  }
+}

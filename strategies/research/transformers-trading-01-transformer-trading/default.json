@@ -1,0 +1,23 @@
+{
+  "strategy_name": "transformers-trading-01-transformer-trading",
+  "status": "research-only",
+  "executable": false,
+  "description": "Transformer trading research",
+  "notebook": "research/notebooks/experiments/Transformers_Trading_01/Transformer_Trading.ipynb",
+  "definitions": [
+    "load_forex_data",
+    "add_technical_indicators",
+    "select_and_scale_features",
+    "ForexDataset",
+    "TimeSeriesTransformer",
+    "train_transformer_model",
+    "evaluate_model"
+  ],
+  "source_sha256": "e33a13ed66807d2ad74583e776222986ee1ce7f9545b010e5d2ab2775cb17b04",
+  "architecture": {
+    "input": "Original notebook datasets and parameters",
+    "signal": "Canonical definitions listed above",
+    "risk_and_exit": "Original notebook rules; not promoted to worker execution",
+    "execution": "Research simulation only; no automatic broker adapter"
+  }
+}

@@ -1,24 +1,35 @@
-name: Migration quality
+name: Quality and build validation
 on:
   pull_request:
   push:
     branches: [main]
+  workflow_dispatch:
 permissions:
   contents: read
 concurrency:
   group: quality-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  offline-python:
+  python:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_DB: whale_test
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U ci -d whale_test" --health-interval 5s --health-timeout 3s --health-retries 20
     env:
-      AUTO_START_BOT: 'false'
       ALLOW_LIVE_TRADING: 'false'
+      TRADING_MODE: paper
+      TEST_POSTGRES_URL: postgresql+psycopg://ci:ci-only-password@localhost:5432/whale_test
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
+          python-version: '3.12'
           cache: pip
       - run: python -m pip install -r requirements-dev.txt
       - run: python -m ruff format --check .
@@ -26,4 +37,76 @@ jobs:
       - run: python -m mypy
       - run: python -m pytest
       - run: python scripts/check_architecture.py
-
+      - run: python scripts/export_notebooks.py --check
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: apps/frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint -- --max-warnings=0
+      - run: npm run typecheck
+      - run: npm run build
+        env:
+          BACKEND_URL: http://localhost:8000
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install pip-audit bandit
+      - run: python -m pip_audit -r infrastructure/requirements/research.txt
+      - run: python -m bandit -r apps core shared integrations -x integrations/mt5/gateway/diagnostics -ll
+      - run: docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:v8.24.3 dir /repo --redact --no-banner
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm audit --audit-level=high
+        working-directory: apps/frontend
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - run: docker compose config --quiet
+      - run: docker compose build
+      - run: docker compose up -d --wait --wait-timeout 180
+      - run: curl --fail http://localhost:8000/health
+      - run: curl --fail http://localhost:3000/login
+      - name: Logs on failure
+        if: failure()
+        run: docker compose logs --tail=100
+      - name: Stop paper stack
+        if: always()
+        run: docker compose down -v
+  container-security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -f infrastructure/docker/backend.Dockerfile --target api -t whale-api:ci .
+      - uses: aquasecurity/trivy-action@0.35.0
+        with:
+          image-ref: whale-api:ci
+          severity: HIGH,CRITICAL
+          exit-code: '1'
+          ignore-unfixed: true
+  windows-gateway:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install pytest -r infrastructure/requirements/gateway.txt
+      - run: python -m pytest tests/unit/test_gateway_journal.py
+        env:
+          ALLOW_LIVE_TRADING: 'false'

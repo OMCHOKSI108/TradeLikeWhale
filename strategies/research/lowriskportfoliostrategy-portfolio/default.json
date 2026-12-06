@@ -1,0 +1,19 @@
+{
+  "strategy_name": "lowriskportfoliostrategy-portfolio",
+  "status": "research-only",
+  "executable": false,
+  "description": "Low-volatility asset selection and portfolio research",
+  "notebook": "research/notebooks/experiments/LowRiskPortfolioStrategy/portfolio.ipynb",
+  "definitions": [
+    "pick_low_volatility_assets",
+    "SignalFollower",
+    "sharpe"
+  ],
+  "source_sha256": "a813600bbeba265fc1e4d343e96f7e8d2011a10252b0539ecfa89c3ebe7054dc",
+  "architecture": {
+    "input": "Original notebook datasets and parameters",
+    "signal": "Canonical definitions listed above",
+    "risk_and_exit": "Original notebook rules; not promoted to worker execution",
+    "execution": "Research simulation only; no automatic broker adapter"
+  }
+}

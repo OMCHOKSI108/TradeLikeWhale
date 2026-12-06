@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "strategy_name",
+    "status",
+    "executable",
+    "notebook",
+    "source_sha256"
+  ],
+  "properties": {
+    "strategy_name": {
+      "const": "python-mt5-connect-mt5-connect"
+    },
+    "status": {
+      "const": "research-only"
+    },
+    "executable": {
+      "const": false
+    },
+    "notebook": {
+      "const": "research/notebooks/experiments/Python_MT5_Connect/MT5_connect.ipynb"
+    },
+    "source_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    }
+  }
+}

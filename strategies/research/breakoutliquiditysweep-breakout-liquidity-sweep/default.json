@@ -1,0 +1,22 @@
+{
+  "strategy_name": "breakoutliquiditysweep-breakout-liquidity-sweep",
+  "status": "research-only",
+  "executable": false,
+  "description": "Breakout and liquidity-sweep structure research",
+  "notebook": "research/notebooks/experiments/BreakOutLiquiditySweep/BreakOut_Liquidity_Sweep.ipynb",
+  "definitions": [
+    "mark_pivots",
+    "pointpos",
+    "detect_structure",
+    "plot_breakouts_with_candles",
+    "SIGNAL",
+    "MyStrat"
+  ],
+  "source_sha256": "e3b8035d444c1cb984d17fba05d4f4c50748018abf14e6fd0b82bbecf853bfe8",
+  "architecture": {
+    "input": "Original notebook datasets and parameters",
+    "signal": "Canonical definitions listed above",
+    "risk_and_exit": "Original notebook rules; not promoted to worker execution",
+    "execution": "Research simulation only; no automatic broker adapter"
+  }
+}

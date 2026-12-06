@@ -1,19 +1,25 @@
+import hashlib
 import json
 from pathlib import Path
 
+from core.strategies.registry import load, names
 
-def test_all_existing_strategy_presets_are_accounted_for():
-    expected = {
-        "EnsembleBestStrategy",
-        "MomentumBreakoutV1",
-        "OptimizedUSDBest",
-        "ScalpingProV2",
-        "TrendFollowerDCA",
-    }
-    primary = Path("trading_backend/strategy")
-    assert {path.stem for path in primary.glob("*.json")} == expected
-    for name in expected:
-        document = json.loads((primary / f"{name}.json").read_text())
-        assert document["strategy_name"] == name
-        assert document["symbols"]
-        assert document == json.loads((Path("server/strategy") / f"{name}.json").read_text())
+
+def test_all_existing_strategy_presets_are_preserved():
+    expected = json.loads(Path("tests/fixtures/strategy_hashes.json").read_text())
+    assert set(names()) == set(expected)
+    for name, signature in expected.items():
+        document = load(name)
+        assert (
+            hashlib.sha256(json.dumps(document, sort_keys=True).encode()).hexdigest() == signature
+        )
+        assert all(
+            (Path("strategies") / name / filename).is_file()
+            for filename in [
+                "strategy.md",
+                "default.json",
+                "schema.json",
+                "implementation.py",
+                "changelog.md",
+            ]
+        )

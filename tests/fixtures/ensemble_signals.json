@@ -1,0 +1,3330 @@
+[
+  {
+    "row": {
+      "close": 92.6104045980134,
+      "adx": 42.62537452130063,
+      "ema_fast_opt": 103.80440642399921,
+      "ema_slow_opt": 98.85092248978277,
+      "rsi_opt": 27.65627457062465,
+      "stoch_k": 19.58816868813127,
+      "macd_opt": -0.8381757989608829,
+      "macd_signal_opt": -0.5703432086060258,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": -1.1919570949321243,
+      "volume_ratio": 2.5615194063876108
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "BUY",
+      2.3
+    ]
+  },
+  {
+    "row": {
+      "close": 93.81342978953676,
+      "adx": 17.604121293023354,
+      "ema_fast_opt": 104.27905273135416,
+      "ema_slow_opt": 104.17149956690582,
+      "rsi_opt": 10.21562258414419,
+      "stoch_k": 32.279885306061686,
+      "macd_opt": 0.9772453287232685,
+      "macd_signal_opt": -0.2189291534853688,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": 0.5105403923856962,
+      "volume_ratio": 2.0744735735548554
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "HOLD",
+      0.0
+    ]
+  },
+  {
+    "row": {
+      "close": 102.941944735199,
+      "adx": 12.213168366447832,
+      "ema_fast_opt": 102.22952079506045,
+      "ema_slow_opt": 103.13606418587904,
+      "rsi_opt": 44.79470255513595,
+      "stoch_k": 34.567591404597394,
+      "macd_opt": 0.44546516734067154,
+      "macd_signal_opt": 0.9784863390032463,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": 1.7703485857596668,
+      "volume_ratio": 0.6046792457524675
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "HOLD",
+      0.0
+    ]
+  },
+  {
+    "row": {
+      "close": 105.18190353525529,
+      "adx": 29.59736502582433,
+      "ema_fast_opt": 104.87051308328391,
+      "ema_slow_opt": 104.70553465699867,
+      "rsi_opt": 48.39593165937135,
+      "stoch_k": 90.18355292702755,
+      "macd_opt": 0.7693701172446619,
+      "macd_signal_opt": -0.7769245507676545,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": -0.3760397378649918,
+      "volume_ratio": 2.8401028217186894
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "HOLD",
+      0.29999999999999993
+    ]
+  },
+  {
+    "row": {
+      "close": 94.69351898024915,
+      "adx": 27.549846390865866,
+      "ema_fast_opt": 101.29022777159128,
+      "ema_slow_opt": 98.5260994577719,
+      "rsi_opt": 78.51268036452083,
+      "stoch_k": 18.24122311758535,
+      "macd_opt": 0.19532926921250837,
+      "macd_signal_opt": 0.10347602037710679,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": -1.8916670313411754,
+      "volume_ratio": 2.3746411707607065
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "BUY",
+      2.3
+    ]
+  },
+  {
+    "row": {
+      "close": 105.80511919894832,
+      "adx": 44.08898159567032,
+      "ema_fast_opt": 96.90826804248208,
+      "ema_slow_opt": 100.31192232981807,
+      "rsi_opt": 15.071227445765567,
+      "stoch_k": 73.36133265991566,
+      "macd_opt": 0.2289797839676908,
+      "macd_signal_opt": 0.7826550687302405,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": -1.4549031156166352,
+      "volume_ratio": 0.7580815188092886
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "SELL",
+      -1.4
+    ]
+  },
+  {
+    "row": {
+      "close": 91.43735495077865,
+      "adx": 47.071875265955896,
+      "ema_fast_opt": 101.45147087570497,
+      "ema_slow_opt": 96.40866289991442,
+      "rsi_opt": 73.8756195048823,
+      "stoch_k": 44.61887755230754,
+      "macd_opt": -0.1961175752544264,
+      "macd_signal_opt": 0.5645064454651496,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": 0.9259930116125119,
+      "volume_ratio": 1.4545716733386582
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "HOLD",
+      0.09999999999999998
+    ]
+  },
+  {
+    "row": {
+      "close": 95.84672532986299,
+      "adx": 25.502104775511214,
+      "ema_fast_opt": 98.8834376982377,
+      "ema_slow_opt": 96.85521045208665,
+      "rsi_opt": 17.23231017125674,
+      "stoch_k": 55.97505863089063,
+      "macd_opt": 0.942492300781572,
+      "macd_signal_opt": 0.16644698610548714,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": -0.38389559872420964,
+      "volume_ratio": 0.09061424754743452
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "BUY",
+      1.6
+    ]
+  },
+  {
+    "row": {
+      "close": 108.4021775109225,
+      "adx": 22.694514416209625,
+      "ema_fast_opt": 97.94653273165962,
+      "ema_slow_opt": 102.18900322182618,
+      "rsi_opt": 88.24292523863997,
+      "stoch_k": 11.063877829114844,
+      "macd_opt": -0.8584104544887168,
+      "macd_signal_opt": -0.5678130812481204,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": 1.9788113126329514,
+      "volume_ratio": 1.5417377211166876
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "HOLD",
+      0.0
+    ]
+  },
+  {
+    "row": {
+      "close": 92.04884611967324,
+      "adx": 36.017161247299114,
+      "ema_fast_opt": 100.01348598731744,
+      "ema_slow_opt": 96.05619265291794,
+      "rsi_opt": 6.65219561949002,
+      "stoch_k": 37.22365480671041,
+      "macd_opt": 0.936247877218124,
+      "macd_signal_opt": -0.14520301769817867,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": 1.9650500104242075,
+      "volume_ratio": 1.1270557264008008
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "BUY",
+      3.4
+    ]
+  },
+  {
+    "row": {
+      "close": 96.48193462002813,
+      "adx": 14.047251881058354,
+      "ema_fast_opt": 101.0535830033303,
+      "ema_slow_opt": 96.61701722526935,
+      "rsi_opt": 94.95643567310343,
+      "stoch_k": 62.39077034135077,
+      "macd_opt": -0.9575520608106711,
+      "macd_signal_opt": 0.23932848775795157,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": -0.10717683582317639,
+      "volume_ratio": 1.9781431499704736
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "HOLD",
+      0.0
+    ]
+  },
+  {
+    "row": {
+      "close": 102.08995237298983,
+      "adx": 14.493657812591696,
+      "ema_fast_opt": 99.79059204144471,
+      "ema_slow_opt": 101.3482569971646,
+      "rsi_opt": 8.495154727558807,
+      "stoch_k": 87.6229692192849,
+      "macd_opt": 0.4244708851133596,
+      "macd_signal_opt": -0.6163472739022211,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": -1.698221313645098,
+      "volume_ratio": 1.209255394436749
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "HOLD",
+      0.0
+    ]
+  },
+  {
+    "row": {
+      "close": 102.57527971412853,
+      "adx": 35.15073583893565,
+      "ema_fast_opt": 96.18484149907844,
+      "ema_slow_opt": 100.95273669147892,
+      "rsi_opt": 55.05693698581297,
+      "stoch_k": 17.25592450528264,
+      "macd_opt": 0.0064582892070590425,
+      "macd_signal_opt": 0.25997549172620005,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": 0.9195019300731664,
+      "volume_ratio": 0.33648024108211205
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "HOLD",
+      0.4
+    ]
+  },
+  {
+    "row": {
+      "close": 91.46596541707014,
+      "adx": 38.24802011779262,
+      "ema_fast_opt": 104.87234197860569,
+      "ema_slow_opt": 100.59697837961168,
+      "rsi_opt": 89.09012127631739,
+      "stoch_k": 37.97408328640554,
+      "macd_opt": -0.6792535176926524,
+      "macd_signal_opt": 0.32772533705519225,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": -0.889600664125632,
+      "volume_ratio": 2.5762143448783132
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "SELL",
+      -0.7
+    ]
+  },
+  {
+    "row": {
+      "close": 104.93177561037646,
+      "adx": 12.029615518151552,
+      "ema_fast_opt": 98.11315573661538,
+      "ema_slow_opt": 102.92329925163577,
+      "rsi_opt": 5.472512983847267,
+      "stoch_k": 22.36440364392226,
+      "macd_opt": -0.9263812217005065,
+      "macd_signal_opt": 0.38692652872293665,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": 1.8620335978826978,
+      "volume_ratio": 2.126485532248402
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "HOLD",
+      0.0
+    ]
+  },
+  {
+    "row": {
+      "close": 107.8421574019374,
+      "adx": 17.904079333631636,
+      "ema_fast_opt": 103.08665670699284,
+      "ema_slow_opt": 104.9244505126162,
+      "rsi_opt": 82.06507935298137,
+      "stoch_k": 22.194510995813708,
+      "macd_opt": -0.40535804828258226,
+      "macd_signal_opt": 0.8807283011609264,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": 0.7714840359245767,
+      "volume_ratio": 1.229681618538365
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "HOLD",
+      0.0
+    ]
+  },
+  {
+    "row": {
+      "close": 95.22124581210925,
+      "adx": 11.593723208164391,
+      "ema_fast_opt": 102.76193366779567,
+      "ema_slow_opt": 100.97125530266243,
+      "rsi_opt": 14.17488407317471,
+      "stoch_k": 12.863108317040627,
+      "macd_opt": 0.9804901618965207,
+      "macd_signal_opt": 0.831092878437879,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": -1.9720502923364025,
+      "volume_ratio": 0.5051774474987255
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "HOLD",
+      0.0
+    ]
+  },
+  {
+    "row": {
+      "close": 107.5788844210634,
+      "adx": 27.926091844085718,
+      "ema_fast_opt": 103.58132590059131,
+      "ema_slow_opt": 99.86249875337391,
+      "rsi_opt": 37.93409255990443,
+      "stoch_k": 95.64193436723,
+      "macd_opt": -0.37637586395899514,
+      "macd_signal_opt": 0.8816440549737723,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": 1.100019786099255,
+      "volume_ratio": 0.3874130616956464
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "SELL",
+      -1.6
+    ]
+  },
+  {
+    "row": {
+      "close": 108.61303140025998,
+      "adx": 48.12955326103677,
+      "ema_fast_opt": 96.21189477648358,
+      "ema_slow_opt": 100.36681662193187,
+      "rsi_opt": 49.0111141010136,
+      "stoch_k": 25.229547597370928,
+      "macd_opt": 0.47312421746921074,
+      "macd_signal_opt": 0.8482225431265116,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": 1.515564589538215,
+      "volume_ratio": 2.4276054000202247
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "SELL",
+      -0.9000000000000001
+    ]
+  },
+  {
+    "row": {
+      "close": 98.27975134989184,
+      "adx": 35.87304151620829,
+      "ema_fast_opt": 103.578037769816,
+      "ema_slow_opt": 98.23941183283283,
+      "rsi_opt": 75.45803184164268,
+      "stoch_k": 43.3879610994025,
+      "macd_opt": 0.8104811755002255,
+      "macd_signal_opt": -0.2923898242347933,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": 0.1845948753712916,
+      "volume_ratio": 1.3528858589251755
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "BUY",
+      1.1
+    ]
+  },
+  {
+    "row": {
+      "close": 92.91246167024516,
+      "adx": 29.542389422986663,
+      "ema_fast_opt": 102.35569510808973,
+      "ema_slow_opt": 101.25107894800503,
+      "rsi_opt": 93.88626122330707,
+      "stoch_k": 79.2881041387025,
+      "macd_opt": -0.7556409720823831,
+      "macd_signal_opt": -0.002040963147310615,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": -0.20953469630774624,
+      "volume_ratio": 0.05150343784254863
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "SELL",
+      -1.4
+    ]
+  },
+  {
+    "row": {
+      "close": 108.87631675756779,
+      "adx": 35.62943361557956,
+      "ema_fast_opt": 98.19409077039045,
+      "ema_slow_opt": 101.24352987829624,
+      "rsi_opt": 66.11253999933083,
+      "stoch_k": 77.01784799453638,
+      "macd_opt": 0.7768434147441683,
+      "macd_signal_opt": 0.14550490686406503,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": 0.06936904281760503,
+      "volume_ratio": 1.709434384693498
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "BUY",
+      1.1
+    ]
+  },
+  {
+    "row": {
+      "close": 94.53728059070012,
+      "adx": 11.200177538331264,
+      "ema_fast_opt": 102.40204451749477,
+      "ema_slow_opt": 102.23167179619456,
+      "rsi_opt": 8.60030648511061,
+      "stoch_k": 35.37281261203727,
+      "macd_opt": -0.5354424571031058,
+      "macd_signal_opt": -0.7739452997669312,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": 0.7864008785922851,
+      "volume_ratio": 1.2019138734017523
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "HOLD",
+      0.0
+    ]
+  },
+  {
+    "row": {
+      "close": 96.34108761546773,
+      "adx": 39.49597510110502,
+      "ema_fast_opt": 103.01947236434962,
+      "ema_slow_opt": 97.76879798821597,
+      "rsi_opt": 56.36202410605938,
+      "stoch_k": 26.37607731671946,
+      "macd_opt": -0.48169163393360814,
+      "macd_signal_opt": -0.4695990714942011,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": -0.8126488191716863,
+      "volume_ratio": 0.5532138398327425
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "SELL",
+      -1.4
+    ]
+  },
+  {
+    "row": {
+      "close": 90.57930623830721,
+      "adx": 46.011126844761286,
+      "ema_fast_opt": 99.96195472525474,
+      "ema_slow_opt": 97.79353543196348,
+      "rsi_opt": 49.99237717836329,
+      "stoch_k": 93.08964549906038,
+      "macd_opt": -0.800226136135243,
+      "macd_signal_opt": 0.7235322507836648,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": -0.792788503011213,
+      "volume_ratio": 0.06487620356585999
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "SELL",
+      -1.4
+    ]
+  },
+  {
+    "row": {
+      "close": 109.49140314269846,
+      "adx": 21.015469611714135,
+      "ema_fast_opt": 104.29030990342945,
+      "ema_slow_opt": 95.87304820432942,
+      "rsi_opt": 13.115024917376662,
+      "stoch_k": 68.02702637137712,
+      "macd_opt": -0.6709584953427838,
+      "macd_signal_opt": 0.567049154658402,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": -0.3053649148013293,
+      "volume_ratio": 2.8698501826502847
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "HOLD",
+      0.0
+    ]
+  },
+  {
+    "row": {
+      "close": 98.47415946586219,
+      "adx": 36.30799076905424,
+      "ema_fast_opt": 98.19514350835638,
+      "ema_slow_opt": 98.48621531107466,
+      "rsi_opt": 54.215518462525566,
+      "stoch_k": 29.133699433219597,
+      "macd_opt": 0.16544933791233674,
+      "macd_signal_opt": -0.34572298425856585,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": 0.15577199234919537,
+      "volume_ratio": 0.45558954428718323
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "BUY",
+      1.4
+    ]
+  },
+  {
+    "row": {
+      "close": 96.30523026867057,
+      "adx": 23.412334479141954,
+      "ema_fast_opt": 99.77180465539713,
+      "ema_slow_opt": 104.927809549111,
+      "rsi_opt": 97.974717646206,
+      "stoch_k": 46.57954374281304,
+      "macd_opt": 0.3489864737380326,
+      "macd_signal_opt": 0.6137009925286088,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": 1.431511196707464,
+      "volume_ratio": 1.8404253405122075
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "HOLD",
+      0.0
+    ]
+  },
+  {
+    "row": {
+      "close": 93.47204780340343,
+      "adx": 36.00037809396434,
+      "ema_fast_opt": 98.95542891603193,
+      "ema_slow_opt": 96.3907334807803,
+      "rsi_opt": 15.683940470960112,
+      "stoch_k": 72.8197086405318,
+      "macd_opt": -0.501007356883131,
+      "macd_signal_opt": -0.42870455456644607,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": -0.38023671055083286,
+      "volume_ratio": 0.9406024035889182
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "BUY",
+      0.6
+    ]
+  },
+  {
+    "row": {
+      "close": 100.61965910015176,
+      "adx": 18.964644551449112,
+      "ema_fast_opt": 96.74838755480756,
+      "ema_slow_opt": 101.75772859474982,
+      "rsi_opt": 7.721731599375037,
+      "stoch_k": 86.91293556678549,
+      "macd_opt": 0.9086401904858141,
+      "macd_signal_opt": -0.7676016654848417,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": 0.446504959161369,
+      "volume_ratio": 2.5386313590835403
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "HOLD",
+      0.0
+    ]
+  },
+  {
+    "row": {
+      "close": 94.0454423112663,
+      "adx": 48.32420678552042,
+      "ema_fast_opt": 98.58850428947386,
+      "ema_slow_opt": 95.54660610712088,
+      "rsi_opt": 5.10867934370528,
+      "stoch_k": 29.651204110001096,
+      "macd_opt": -0.4189180276868909,
+      "macd_signal_opt": 0.31654020275253547,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": 0.2614951906863525,
+      "volume_ratio": 2.420043837381447
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "BUY",
+      2.0999999999999996
+    ]
+  },
+  {
+    "row": {
+      "close": 102.12156980558214,
+      "adx": 23.590062538357813,
+      "ema_fast_opt": 95.65838667495113,
+      "ema_slow_opt": 103.55634643686902,
+      "rsi_opt": 31.28551559664825,
+      "stoch_k": 88.88815227256165,
+      "macd_opt": -0.8747061204107922,
+      "macd_signal_opt": -0.5145411056275808,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": 1.6057803824084376,
+      "volume_ratio": 2.319214701069519
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "HOLD",
+      0.0
+    ]
+  },
+  {
+    "row": {
+      "close": 91.82840662435922,
+      "adx": 38.32342134788128,
+      "ema_fast_opt": 103.26019524877897,
+      "ema_slow_opt": 102.06400050281368,
+      "rsi_opt": 73.35856096394183,
+      "stoch_k": 24.674001854349136,
+      "macd_opt": -0.09665121894411799,
+      "macd_signal_opt": 0.6048157154759137,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": 0.6299135812982914,
+      "volume_ratio": 0.07567052542252761
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "SELL",
+      -0.6
+    ]
+  },
+  {
+    "row": {
+      "close": 93.79939307613665,
+      "adx": 22.355800636150764,
+      "ema_fast_opt": 96.44955932226974,
+      "ema_slow_opt": 98.21437516354186,
+      "rsi_opt": 14.301273135403047,
+      "stoch_k": 89.89553517870647,
+      "macd_opt": -0.4520183895363359,
+      "macd_signal_opt": 0.9600715171383907,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": 1.2894475815232291,
+      "volume_ratio": 0.9281132954076582
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "HOLD",
+      0.0
+    ]
+  },
+  {
+    "row": {
+      "close": 94.09934082393299,
+      "adx": 45.37079515603153,
+      "ema_fast_opt": 98.68176181984438,
+      "ema_slow_opt": 101.96138542326621,
+      "rsi_opt": 73.31027504316711,
+      "stoch_k": 51.86056481188957,
+      "macd_opt": 0.3940420111780367,
+      "macd_signal_opt": 0.2801745506246778,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": 0.28796375341943525,
+      "volume_ratio": 0.5127079726006142
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "HOLD",
+      0.4
+    ]
+  },
+  {
+    "row": {
+      "close": 106.55965884595291,
+      "adx": 39.13937743093558,
+      "ema_fast_opt": 95.83591195519426,
+      "ema_slow_opt": 99.33794695966883,
+      "rsi_opt": 21.330318324356956,
+      "stoch_k": 50.905070999647194,
+      "macd_opt": -0.3460342706079851,
+      "macd_signal_opt": -0.4689443387093224,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": -1.3409580355985096,
+      "volume_ratio": 2.2538159408894476
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "BUY",
+      1.2999999999999998
+    ]
+  },
+  {
+    "row": {
+      "close": 97.8978335030804,
+      "adx": 11.27356058534505,
+      "ema_fast_opt": 100.6586733232439,
+      "ema_slow_opt": 104.83724537107346,
+      "rsi_opt": 41.266084808305756,
+      "stoch_k": 93.30719690013768,
+      "macd_opt": 0.2814474786780483,
+      "macd_signal_opt": 0.47165803464499234,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": -1.080992546360128,
+      "volume_ratio": 0.29774613455773524
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "HOLD",
+      0.0
+    ]
+  },
+  {
+    "row": {
+      "close": 103.6285378847951,
+      "adx": 19.192172040043445,
+      "ema_fast_opt": 101.16288236195678,
+      "ema_slow_opt": 95.05116092324133,
+      "rsi_opt": 91.94983762046581,
+      "stoch_k": 41.47525125189841,
+      "macd_opt": 0.8836180342815094,
+      "macd_signal_opt": 0.6471371620746289,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": 1.451466570209326,
+      "volume_ratio": 2.8253614923726813
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "HOLD",
+      0.0
+    ]
+  },
+  {
+    "row": {
+      "close": 91.33347086905353,
+      "adx": 39.156618418599905,
+      "ema_fast_opt": 97.13935509183008,
+      "ema_slow_opt": 104.60631846381779,
+      "rsi_opt": 90.09570931428333,
+      "stoch_k": 45.001348576840805,
+      "macd_opt": 0.22733158263198572,
+      "macd_signal_opt": -0.5069667291252891,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": -0.8594015485251432,
+      "volume_ratio": 1.053793542580776
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "HOLD",
+      -0.4
+    ]
+  },
+  {
+    "row": {
+      "close": 96.22058315500391,
+      "adx": 37.70095483194677,
+      "ema_fast_opt": 104.436826474545,
+      "ema_slow_opt": 101.9655197981177,
+      "rsi_opt": 0.7287428699731979,
+      "stoch_k": 75.01763079355831,
+      "macd_opt": -0.2298358808780585,
+      "macd_signal_opt": -0.3749067126634864,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": -1.173034928511,
+      "volume_ratio": 0.5661640501645094
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "BUY",
+      1.6
+    ]
+  },
+  {
+    "row": {
+      "close": 109.11331810128101,
+      "adx": 29.130486279364757,
+      "ema_fast_opt": 102.87234885948945,
+      "ema_slow_opt": 95.22474188064628,
+      "rsi_opt": 81.92415917895696,
+      "stoch_k": 67.20972652596429,
+      "macd_opt": 0.792968991196012,
+      "macd_signal_opt": 0.30800306568191926,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": 1.3669519925316465,
+      "volume_ratio": 0.9484833156800971
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "HOLD",
+      0.4
+    ]
+  },
+  {
+    "row": {
+      "close": 106.33357286136831,
+      "adx": 49.73614694952816,
+      "ema_fast_opt": 98.2035958401861,
+      "ema_slow_opt": 99.61721766706468,
+      "rsi_opt": 75.4304306788884,
+      "stoch_k": 92.89445750553148,
+      "macd_opt": 0.5238285158005425,
+      "macd_signal_opt": -0.7340902692042888,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": -1.9079590306917598,
+      "volume_ratio": 1.3539927960524207
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "SELL",
+      -1.7
+    ]
+  },
+  {
+    "row": {
+      "close": 98.61169522246028,
+      "adx": 39.961097421368486,
+      "ema_fast_opt": 100.24414317706267,
+      "ema_slow_opt": 100.69443501337514,
+      "rsi_opt": 31.73021619381524,
+      "stoch_k": 7.480622364859468,
+      "macd_opt": -0.27433777721837416,
+      "macd_signal_opt": -0.016645004875684766,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": 0.24259623825696064,
+      "volume_ratio": 2.34621113279659
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "HOLD",
+      0.09999999999999998
+    ]
+  },
+  {
+    "row": {
+      "close": 102.27087840433475,
+      "adx": 40.8537752940999,
+      "ema_fast_opt": 99.3183361701553,
+      "ema_slow_opt": 101.19826868891958,
+      "rsi_opt": 33.34839952194489,
+      "stoch_k": 68.06569579351566,
+      "macd_opt": 0.580743500922178,
+      "macd_signal_opt": -0.539589191459662,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": 0.20818406846875082,
+      "volume_ratio": 1.2567580540203038
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "BUY",
+      2.0999999999999996
+    ]
+  },
+  {
+    "row": {
+      "close": 103.77496285232334,
+      "adx": 17.961656314245023,
+      "ema_fast_opt": 101.04582415324062,
+      "ema_slow_opt": 96.74592328599553,
+      "rsi_opt": 89.15845159181715,
+      "stoch_k": 14.739078826308226,
+      "macd_opt": -0.23850717236821595,
+      "macd_signal_opt": 0.15724802609347233,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": 0.978934551372209,
+      "volume_ratio": 2.7085094933946916
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "HOLD",
+      0.0
+    ]
+  },
+  {
+    "row": {
+      "close": 91.61188674655364,
+      "adx": 15.703305977447034,
+      "ema_fast_opt": 100.25554985558165,
+      "ema_slow_opt": 103.2577104968935,
+      "rsi_opt": 99.48888343135722,
+      "stoch_k": 92.40972706739898,
+      "macd_opt": 0.068460493560067,
+      "macd_signal_opt": 0.8946408601531974,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": 0.8744216953128094,
+      "volume_ratio": 2.6144760980530224
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "HOLD",
+      0.0
+    ]
+  },
+  {
+    "row": {
+      "close": 105.25975454817126,
+      "adx": 43.627087877836075,
+      "ema_fast_opt": 100.04083633572696,
+      "ema_slow_opt": 100.48851235597415,
+      "rsi_opt": 22.869105436483373,
+      "stoch_k": 99.41750774588255,
+      "macd_opt": 0.9790605255220879,
+      "macd_signal_opt": -0.9960280019874708,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": 1.1718355732991883,
+      "volume_ratio": 2.8403419538599763
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "BUY",
+      1.1
+    ]
+  },
+  {
+    "row": {
+      "close": 104.98509180712338,
+      "adx": 47.34033706725686,
+      "ema_fast_opt": 103.98037814579614,
+      "ema_slow_opt": 101.6309943049977,
+      "rsi_opt": 0.6110362061556018,
+      "stoch_k": 83.95087092710398,
+      "macd_opt": -0.8624163335441781,
+      "macd_signal_opt": 0.16511642117840508,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": -1.8610186492045222,
+      "volume_ratio": 2.8738723434109956
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "HOLD",
+      0.29999999999999993
+    ]
+  },
+  {
+    "row": {
+      "close": 98.54719422747192,
+      "adx": 44.90870246461148,
+      "ema_fast_opt": 103.44668306693622,
+      "ema_slow_opt": 97.13886319361457,
+      "rsi_opt": 74.91426151619875,
+      "stoch_k": 95.46251217323218,
+      "macd_opt": 0.45840672930182036,
+      "macd_signal_opt": 0.0799539640645619,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": -1.9032030493398753,
+      "volume_ratio": 0.759645964142119
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "SELL",
+      -1.4
+    ]
+  },
+  {
+    "row": {
+      "close": 106.69992757538226,
+      "adx": 38.1225693014175,
+      "ema_fast_opt": 98.63409795061827,
+      "ema_slow_opt": 95.66272372813737,
+      "rsi_opt": 54.88351785412281,
+      "stoch_k": 36.5240667898571,
+      "macd_opt": -0.3416198868491036,
+      "macd_signal_opt": -0.6659389144593784,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": 1.6029923364203023,
+      "volume_ratio": 0.5385592305414548
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "BUY",
+      1.4
+    ]
+  },
+  {
+    "row": {
+      "close": 96.03663268179075,
+      "adx": 42.67290159465159,
+      "ema_fast_opt": 102.83610202754495,
+      "ema_slow_opt": 101.19226719120695,
+      "rsi_opt": 51.129388677173836,
+      "stoch_k": 70.02798149177272,
+      "macd_opt": 0.628858138368138,
+      "macd_signal_opt": -0.9752810007362533,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": 1.2032041720009001,
+      "volume_ratio": 2.6927056806896017
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "BUY",
+      2.0999999999999996
+    ]
+  },
+  {
+    "row": {
+      "close": 97.45130213561016,
+      "adx": 41.618804077857405,
+      "ema_fast_opt": 101.3671873919117,
+      "ema_slow_opt": 104.76971572916892,
+      "rsi_opt": 94.60874208740785,
+      "stoch_k": 80.77784730860023,
+      "macd_opt": 0.19409415181852196,
+      "macd_signal_opt": -0.03465928856167877,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": 1.2602590976143082,
+      "volume_ratio": 1.9300393522260597
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "SELL",
+      -0.9000000000000001
+    ]
+  },
+  {
+    "row": {
+      "close": 107.07350773161458,
+      "adx": 21.345822279703963,
+      "ema_fast_opt": 104.02738361045789,
+      "ema_slow_opt": 95.56948768659572,
+      "rsi_opt": 72.66984771576078,
+      "stoch_k": 18.031351491678073,
+      "macd_opt": 0.11956069986900064,
+      "macd_signal_opt": 0.47915026282569717,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": -0.964022463043468,
+      "volume_ratio": 0.1162145365341336
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "HOLD",
+      0.0
+    ]
+  },
+  {
+    "row": {
+      "close": 104.31035793649805,
+      "adx": 19.736645436509942,
+      "ema_fast_opt": 95.70808010039487,
+      "ema_slow_opt": 95.45113019847474,
+      "rsi_opt": 59.17062814677738,
+      "stoch_k": 60.820424422855204,
+      "macd_opt": 0.9698986808826737,
+      "macd_signal_opt": -0.23547959856916556,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": 1.449711701339477,
+      "volume_ratio": 1.380055969300622
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "HOLD",
+      0.0
+    ]
+  },
+  {
+    "row": {
+      "close": 93.22697893048075,
+      "adx": 31.266563966920245,
+      "ema_fast_opt": 98.73323069650804,
+      "ema_slow_opt": 95.82275965517803,
+      "rsi_opt": 94.75067909890326,
+      "stoch_k": 36.39018483320323,
+      "macd_opt": -0.49655552415167636,
+      "macd_signal_opt": 0.9673565090073404,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": 1.1264042366729452,
+      "volume_ratio": 2.639838257247868
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "HOLD",
+      0.09999999999999998
+    ]
+  },
+  {
+    "row": {
+      "close": 93.58895698213807,
+      "adx": 34.84228330671111,
+      "ema_fast_opt": 99.74962210872974,
+      "ema_slow_opt": 101.56818918374464,
+      "rsi_opt": 74.69718658200871,
+      "stoch_k": 33.203859186668005,
+      "macd_opt": 0.9143137392261402,
+      "macd_signal_opt": -0.8975444401105839,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": -0.490522299157083,
+      "volume_ratio": 2.7631285700839445
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "HOLD",
+      0.29999999999999993
+    ]
+  },
+  {
+    "row": {
+      "close": 101.58026936681038,
+      "adx": 29.308184297545733,
+      "ema_fast_opt": 99.787370250049,
+      "ema_slow_opt": 100.95775024828016,
+      "rsi_opt": 1.5055004202908728,
+      "stoch_k": 72.56734732532537,
+      "macd_opt": -0.2052503626615061,
+      "macd_signal_opt": -0.45431225779813533,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": -0.3079356658438823,
+      "volume_ratio": 0.4021618815579362
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "BUY",
+      1.6
+    ]
+  },
+  {
+    "row": {
+      "close": 108.57369675418575,
+      "adx": 36.87462120959377,
+      "ema_fast_opt": 97.5316971315565,
+      "ema_slow_opt": 95.24963016163804,
+      "rsi_opt": 62.30943572401365,
+      "stoch_k": 82.15438581479206,
+      "macd_opt": -0.7628727599295437,
+      "macd_signal_opt": 0.17176777157197143,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": 1.4434070748358976,
+      "volume_ratio": 0.5986351559380234
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "SELL",
+      -1.6
+    ]
+  },
+  {
+    "row": {
+      "close": 101.42155723718942,
+      "adx": 30.2994847486014,
+      "ema_fast_opt": 95.96894108414514,
+      "ema_slow_opt": 101.8459114038881,
+      "rsi_opt": 21.58046748161635,
+      "stoch_k": 85.50571176820546,
+      "macd_opt": -0.45771469069307713,
+      "macd_signal_opt": -0.49176225564794884,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": 0.41054835845441584,
+      "volume_ratio": 1.5813372074881922
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "BUY",
+      2.0999999999999996
+    ]
+  },
+  {
+    "row": {
+      "close": 106.66814826110958,
+      "adx": 21.432934705154217,
+      "ema_fast_opt": 99.0375327634043,
+      "ema_slow_opt": 95.55896057810408,
+      "rsi_opt": 51.583934979100334,
+      "stoch_k": 80.20533411322019,
+      "macd_opt": -0.02510464734780582,
+      "macd_signal_opt": 0.139722375084242,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": 1.6494425945976041,
+      "volume_ratio": 1.2812452086087864
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "HOLD",
+      0.0
+    ]
+  },
+  {
+    "row": {
+      "close": 93.56003781902633,
+      "adx": 27.965095770592686,
+      "ema_fast_opt": 98.63463869210085,
+      "ema_slow_opt": 95.19792917820011,
+      "rsi_opt": 75.27109264153292,
+      "stoch_k": 0.7200689486386969,
+      "macd_opt": -0.47363327240986797,
+      "macd_signal_opt": 0.6604595756637108,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": 1.4701536117233918,
+      "volume_ratio": 0.352611255042244
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "HOLD",
+      0.4
+    ]
+  },
+  {
+    "row": {
+      "close": 99.34428588221311,
+      "adx": 16.957127396771043,
+      "ema_fast_opt": 103.2767294466735,
+      "ema_slow_opt": 104.24403161185789,
+      "rsi_opt": 45.35189291216049,
+      "stoch_k": 22.186806900808577,
+      "macd_opt": -0.2456783365238182,
+      "macd_signal_opt": 0.11523857916411151,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": 1.9973232740190658,
+      "volume_ratio": 0.18175565744908784
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "HOLD",
+      0.0
+    ]
+  },
+  {
+    "row": {
+      "close": 108.98229810247388,
+      "adx": 48.99009190718086,
+      "ema_fast_opt": 101.28665558076612,
+      "ema_slow_opt": 95.74402442931566,
+      "rsi_opt": 38.19703700024748,
+      "stoch_k": 71.92793745142092,
+      "macd_opt": -0.8327089250896584,
+      "macd_signal_opt": 0.20094864335636964,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": 0.3208174578356999,
+      "volume_ratio": 0.09050571511983407
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "SELL",
+      -0.6
+    ]
+  },
+  {
+    "row": {
+      "close": 102.62477509885436,
+      "adx": 38.40040655235954,
+      "ema_fast_opt": 96.77298087909115,
+      "ema_slow_opt": 96.72491045410851,
+      "rsi_opt": 28.782158997828866,
+      "stoch_k": 1.4324452256218145,
+      "macd_opt": -0.31360733770281257,
+      "macd_signal_opt": -0.2586970347093751,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": -1.3796706199825142,
+      "volume_ratio": 1.9612628180426515
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "BUY",
+      2.3
+    ]
+  },
+  {
+    "row": {
+      "close": 105.65410228214472,
+      "adx": 22.599674743023037,
+      "ema_fast_opt": 102.29396515225747,
+      "ema_slow_opt": 96.91844588077102,
+      "rsi_opt": 98.53079060662193,
+      "stoch_k": 88.61176328997256,
+      "macd_opt": -0.9014042928409252,
+      "macd_signal_opt": -0.21302989928638905,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": 0.6255035594495104,
+      "volume_ratio": 2.2404255809859466
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "HOLD",
+      0.0
+    ]
+  },
+  {
+    "row": {
+      "close": 105.22959777442246,
+      "adx": 20.023497206056465,
+      "ema_fast_opt": 104.16700846850499,
+      "ema_slow_opt": 101.60862139410872,
+      "rsi_opt": 67.63822852179892,
+      "stoch_k": 74.80110100518552,
+      "macd_opt": 0.823282705523344,
+      "macd_signal_opt": 0.5380708128803404,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": 0.5198667245104343,
+      "volume_ratio": 1.4525553248627454
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "HOLD",
+      0.0
+    ]
+  },
+  {
+    "row": {
+      "close": 90.94114317466955,
+      "adx": 12.14667021686854,
+      "ema_fast_opt": 102.45329963175904,
+      "ema_slow_opt": 101.77328919225192,
+      "rsi_opt": 5.10715901287856,
+      "stoch_k": 39.62728035359557,
+      "macd_opt": 0.8031947255416712,
+      "macd_signal_opt": 0.7423945890491401,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": -0.8718816696742073,
+      "volume_ratio": 2.988432396959446
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "HOLD",
+      0.0
+    ]
+  },
+  {
+    "row": {
+      "close": 98.34836861695064,
+      "adx": 25.09199674249936,
+      "ema_fast_opt": 99.8836546638299,
+      "ema_slow_opt": 99.82129959205913,
+      "rsi_opt": 35.88262445664115,
+      "stoch_k": 47.84032215190307,
+      "macd_opt": 0.39382351679082683,
+      "macd_signal_opt": -0.4246816368024471,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": 0.33574839007926904,
+      "volume_ratio": 2.9320924282872887
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "BUY",
+      2.0999999999999996
+    ]
+  },
+  {
+    "row": {
+      "close": 104.23712613480228,
+      "adx": 46.47062064898965,
+      "ema_fast_opt": 95.64577948995027,
+      "ema_slow_opt": 98.15320804363104,
+      "rsi_opt": 44.38339833190634,
+      "stoch_k": 44.43777193849077,
+      "macd_opt": -0.686077570524193,
+      "macd_signal_opt": -0.7961010625293814,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": -1.1749034995492833,
+      "volume_ratio": 2.1932988478998348
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "BUY",
+      1.2999999999999998
+    ]
+  },
+  {
+    "row": {
+      "close": 106.07815621286309,
+      "adx": 31.657891300861593,
+      "ema_fast_opt": 98.86814426541417,
+      "ema_slow_opt": 100.17661619624654,
+      "rsi_opt": 48.88358587126655,
+      "stoch_k": 85.05907510505558,
+      "macd_opt": -0.23260202461551893,
+      "macd_signal_opt": -0.03155511464192062,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": -1.630127077885711,
+      "volume_ratio": 0.004272163326351719
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "SELL",
+      -3.4
+    ]
+  },
+  {
+    "row": {
+      "close": 100.25959915993727,
+      "adx": 38.80495724859253,
+      "ema_fast_opt": 97.443982219958,
+      "ema_slow_opt": 100.9617975677875,
+      "rsi_opt": 86.01339158843176,
+      "stoch_k": 47.4819474967223,
+      "macd_opt": -0.6857166567309811,
+      "macd_signal_opt": 0.5307049198271552,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": -1.5908987606081042,
+      "volume_ratio": 2.9009444938467093
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "SELL",
+      -1.7
+    ]
+  },
+  {
+    "row": {
+      "close": 108.79677850912785,
+      "adx": 33.780609541845635,
+      "ema_fast_opt": 100.09403144765308,
+      "ema_slow_opt": 100.67333020013255,
+      "rsi_opt": 39.193630346378285,
+      "stoch_k": 33.33614730408253,
+      "macd_opt": -0.11746807952200333,
+      "macd_signal_opt": 0.6207347969409487,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": 0.64137178333787,
+      "volume_ratio": 2.0865281391108725
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "SELL",
+      -0.9000000000000001
+    ]
+  },
+  {
+    "row": {
+      "close": 103.38400625857813,
+      "adx": 47.264641858165916,
+      "ema_fast_opt": 95.69511804750425,
+      "ema_slow_opt": 99.9246762912895,
+      "rsi_opt": 31.67246728515667,
+      "stoch_k": 4.357036373795031,
+      "macd_opt": 0.19853026024838294,
+      "macd_signal_opt": -0.6566638547789239,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": 0.9534614872990961,
+      "volume_ratio": 2.079062568057127
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "BUY",
+      3.0999999999999996
+    ]
+  },
+  {
+    "row": {
+      "close": 96.87730079610498,
+      "adx": 44.80477277534896,
+      "ema_fast_opt": 101.41560653313803,
+      "ema_slow_opt": 99.11236997181561,
+      "rsi_opt": 49.46206717944701,
+      "stoch_k": 36.07791973390362,
+      "macd_opt": -0.01739471362919942,
+      "macd_signal_opt": 0.29947263944022473,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": -0.4240420842774659,
+      "volume_ratio": 1.1132481605740505
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "SELL",
+      -1.4
+    ]
+  },
+  {
+    "row": {
+      "close": 97.12183012407183,
+      "adx": 16.953378594956018,
+      "ema_fast_opt": 102.3810086277498,
+      "ema_slow_opt": 100.82342537758169,
+      "rsi_opt": 96.62671942740386,
+      "stoch_k": 68.44897841749702,
+      "macd_opt": 0.8167002261237075,
+      "macd_signal_opt": -0.03085887454249292,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": -1.9924570893749372,
+      "volume_ratio": 0.64972789937875
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "HOLD",
+      0.0
+    ]
+  },
+  {
+    "row": {
+      "close": 100.41983420774184,
+      "adx": 22.29904554547194,
+      "ema_fast_opt": 95.93948215674529,
+      "ema_slow_opt": 102.21323708618479,
+      "rsi_opt": 45.298812723633056,
+      "stoch_k": 31.20341691333791,
+      "macd_opt": 0.5585119060435579,
+      "macd_signal_opt": -0.7002536551827594,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": 0.21685803106886814,
+      "volume_ratio": 0.8777487339741334
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "HOLD",
+      0.0
+    ]
+  },
+  {
+    "row": {
+      "close": 97.62084421759432,
+      "adx": 32.88844033440522,
+      "ema_fast_opt": 100.34603790586945,
+      "ema_slow_opt": 100.00579607644816,
+      "rsi_opt": 28.42222504288192,
+      "stoch_k": 16.114724577995442,
+      "macd_opt": 0.5788245284485778,
+      "macd_signal_opt": -0.7753088379067841,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": -1.4791441428336793,
+      "volume_ratio": 1.554838738458315
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "BUY",
+      3.3
+    ]
+  },
+  {
+    "row": {
+      "close": 108.69113432006276,
+      "adx": 42.216315579905284,
+      "ema_fast_opt": 100.69830862735162,
+      "ema_slow_opt": 95.19100757197278,
+      "rsi_opt": 48.53737794394447,
+      "stoch_k": 14.805314843304929,
+      "macd_opt": 0.7296865542755875,
+      "macd_signal_opt": 0.13219993635442284,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": 0.01927458074091204,
+      "volume_ratio": 1.7957251823064326
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "BUY",
+      3.0999999999999996
+    ]
+  },
+  {
+    "row": {
+      "close": 104.0435681544966,
+      "adx": 40.27191058030917,
+      "ema_fast_opt": 96.33137231190415,
+      "ema_slow_opt": 99.01895997609844,
+      "rsi_opt": 2.4511294810754425,
+      "stoch_k": 42.396065001203766,
+      "macd_opt": 0.39810906892317033,
+      "macd_signal_opt": -0.30976187258747245,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": -0.22670382104501208,
+      "volume_ratio": 2.8363405431825317
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "BUY",
+      2.3
+    ]
+  },
+  {
+    "row": {
+      "close": 102.24258005707182,
+      "adx": 36.87651447789429,
+      "ema_fast_opt": 99.7440186672524,
+      "ema_slow_opt": 102.8594550637624,
+      "rsi_opt": 14.556629497568807,
+      "stoch_k": 33.291827093218984,
+      "macd_opt": 0.9772663046549228,
+      "macd_signal_opt": -0.5415758076450456,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": -0.662112399866746,
+      "volume_ratio": 1.1396507288013185
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "BUY",
+      1.6
+    ]
+  },
+  {
+    "row": {
+      "close": 101.13455517383548,
+      "adx": 35.734245382255054,
+      "ema_fast_opt": 104.22746751994362,
+      "ema_slow_opt": 102.49593472040068,
+      "rsi_opt": 14.064811253209818,
+      "stoch_k": 36.47911910700369,
+      "macd_opt": 0.6795037773337196,
+      "macd_signal_opt": 0.29692870949406425,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": 0.4842966018633956,
+      "volume_ratio": 0.12155135527889771
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "BUY",
+      2.4
+    ]
+  },
+  {
+    "row": {
+      "close": 93.09830756618898,
+      "adx": 16.13464028724102,
+      "ema_fast_opt": 102.10922019362314,
+      "ema_slow_opt": 99.47090295493065,
+      "rsi_opt": 33.297674508802245,
+      "stoch_k": 88.8549657340764,
+      "macd_opt": 0.7792782643551299,
+      "macd_signal_opt": 0.5658773888639106,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": -1.0629209128408417,
+      "volume_ratio": 1.6537298986537423
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "HOLD",
+      0.0
+    ]
+  },
+  {
+    "row": {
+      "close": 109.01044131096174,
+      "adx": 25.727989052742114,
+      "ema_fast_opt": 95.87290008360324,
+      "ema_slow_opt": 96.4229839889638,
+      "rsi_opt": 88.75566679094882,
+      "stoch_k": 84.16845141673387,
+      "macd_opt": 0.963374642997622,
+      "macd_signal_opt": -0.6804882256086631,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": 0.6978389994828755,
+      "volume_ratio": 1.0074094069899369
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "SELL",
+      -1.6
+    ]
+  },
+  {
+    "row": {
+      "close": 100.07144772577418,
+      "adx": 18.225994721156162,
+      "ema_fast_opt": 101.508119876167,
+      "ema_slow_opt": 98.65658706470059,
+      "rsi_opt": 69.13367429585135,
+      "stoch_k": 55.4066375599321,
+      "macd_opt": -0.05117675320837023,
+      "macd_signal_opt": -0.3563190715874871,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": -1.4733059260457555,
+      "volume_ratio": 1.6511732685397997
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "HOLD",
+      0.0
+    ]
+  },
+  {
+    "row": {
+      "close": 107.44508942240783,
+      "adx": 11.530704917900163,
+      "ema_fast_opt": 101.02598886392076,
+      "ema_slow_opt": 99.69790486254738,
+      "rsi_opt": 68.03955611361823,
+      "stoch_k": 28.67478426987705,
+      "macd_opt": 0.9392530002537673,
+      "macd_signal_opt": 0.4059585502301226,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": 1.199714888084717,
+      "volume_ratio": 2.028687868746397
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "HOLD",
+      0.0
+    ]
+  },
+  {
+    "row": {
+      "close": 104.41244811029549,
+      "adx": 43.196104955492906,
+      "ema_fast_opt": 98.24348542474988,
+      "ema_slow_opt": 103.44680357272289,
+      "rsi_opt": 42.92985758569618,
+      "stoch_k": 50.20766944699129,
+      "macd_opt": 0.19727934311183648,
+      "macd_signal_opt": -0.2041197180446619,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": -1.617622311047731,
+      "volume_ratio": 0.4721762198649838
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "BUY",
+      0.6
+    ]
+  },
+  {
+    "row": {
+      "close": 95.2038657517111,
+      "adx": 15.188160566393027,
+      "ema_fast_opt": 103.42609021578015,
+      "ema_slow_opt": 100.33233955624415,
+      "rsi_opt": 33.56193388779668,
+      "stoch_k": 97.40925487820596,
+      "macd_opt": 0.4720166846919662,
+      "macd_signal_opt": -0.5133913146359987,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": 0.7960027238676988,
+      "volume_ratio": 2.968983983443395
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "HOLD",
+      0.0
+    ]
+  },
+  {
+    "row": {
+      "close": 108.7035021284299,
+      "adx": 28.819401081597483,
+      "ema_fast_opt": 99.84960908265931,
+      "ema_slow_opt": 101.00614670841733,
+      "rsi_opt": 48.24883625872398,
+      "stoch_k": 6.416491726564011,
+      "macd_opt": -0.25344490026373756,
+      "macd_signal_opt": 0.700785922338331,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": -0.11482960337748516,
+      "volume_ratio": 0.5413444709611313
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "SELL",
+      -1.4
+    ]
+  },
+  {
+    "row": {
+      "close": 90.59164633203672,
+      "adx": 37.506932498199774,
+      "ema_fast_opt": 103.1813098548944,
+      "ema_slow_opt": 96.63409116171232,
+      "rsi_opt": 68.6909193511606,
+      "stoch_k": 29.97196951543495,
+      "macd_opt": -0.7668887444196091,
+      "macd_signal_opt": -0.5590959407105187,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": -1.5590204242706474,
+      "volume_ratio": 1.2280366659397484
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "HOLD",
+      0.29999999999999993
+    ]
+  },
+  {
+    "row": {
+      "close": 90.63685562593355,
+      "adx": 44.196720038576586,
+      "ema_fast_opt": 97.15367941910903,
+      "ema_slow_opt": 102.76610108162528,
+      "rsi_opt": 1.462965860878196,
+      "stoch_k": 15.461865194028668,
+      "macd_opt": -0.48683667152098375,
+      "macd_signal_opt": -0.09694460751917355,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": 1.3398464101991623,
+      "volume_ratio": 0.6172221994371369
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "BUY",
+      1.4
+    ]
+  },
+  {
+    "row": {
+      "close": 97.5928204224677,
+      "adx": 42.06286755043928,
+      "ema_fast_opt": 96.51470574526583,
+      "ema_slow_opt": 96.6614509431584,
+      "rsi_opt": 11.278622794835847,
+      "stoch_k": 52.744111369665895,
+      "macd_opt": -0.3725000848336202,
+      "macd_signal_opt": 0.2953953236885516,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": 0.49763467364446345,
+      "volume_ratio": 2.045491847620759
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "BUY",
+      1.1
+    ]
+  },
+  {
+    "row": {
+      "close": 100.02546972449481,
+      "adx": 44.682140844462744,
+      "ema_fast_opt": 102.5462701393015,
+      "ema_slow_opt": 104.35077127573972,
+      "rsi_opt": 78.92547341094681,
+      "stoch_k": 58.05403091344825,
+      "macd_opt": 0.8861478521166963,
+      "macd_signal_opt": 0.8359788593043658,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": 1.604253461681107,
+      "volume_ratio": 1.7979337361382461
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "HOLD",
+      0.09999999999999998
+    ]
+  },
+  {
+    "row": {
+      "close": 100.71860047276616,
+      "adx": 12.538548064516842,
+      "ema_fast_opt": 97.21918429644155,
+      "ema_slow_opt": 95.77638315824188,
+      "rsi_opt": 68.46614180493586,
+      "stoch_k": 90.85191312583231,
+      "macd_opt": -0.9555046747285092,
+      "macd_signal_opt": 0.6065790832795215,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": -0.355964528462255,
+      "volume_ratio": 2.82172087991118
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "HOLD",
+      0.0
+    ]
+  },
+  {
+    "row": {
+      "close": 99.89480821076515,
+      "adx": 18.265128877846195,
+      "ema_fast_opt": 96.99114353428898,
+      "ema_slow_opt": 104.5522127883499,
+      "rsi_opt": 69.34488977483258,
+      "stoch_k": 3.6153534400833354,
+      "macd_opt": 0.8465345104083339,
+      "macd_signal_opt": -0.6383148080515644,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": -1.6128292235518176,
+      "volume_ratio": 1.0998199125679033
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "HOLD",
+      0.0
+    ]
+  },
+  {
+    "row": {
+      "close": 106.81711810987271,
+      "adx": 18.478535127068323,
+      "ema_fast_opt": 101.21759242877177,
+      "ema_slow_opt": 96.76926912807296,
+      "rsi_opt": 36.59301000736226,
+      "stoch_k": 38.90015326637707,
+      "macd_opt": 0.7505743931757367,
+      "macd_signal_opt": 0.3334420455891667,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": -0.26719062720612774,
+      "volume_ratio": 2.727555977942336
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "HOLD",
+      0.0
+    ]
+  },
+  {
+    "row": {
+      "close": 105.48189255400139,
+      "adx": 37.49915619485897,
+      "ema_fast_opt": 95.25363457210702,
+      "ema_slow_opt": 97.86547772149584,
+      "rsi_opt": 67.47846442487528,
+      "stoch_k": 99.68909905183688,
+      "macd_opt": -0.48419754355142564,
+      "macd_signal_opt": 0.5588276081917927,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": 1.7340105762145224,
+      "volume_ratio": 0.4358593100822401
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "SELL",
+      -2.6
+    ]
+  },
+  {
+    "row": {
+      "close": 106.6041892085965,
+      "adx": 45.43002408539086,
+      "ema_fast_opt": 100.27372211248326,
+      "ema_slow_opt": 102.52079795695646,
+      "rsi_opt": 60.682593802704645,
+      "stoch_k": 86.14874367120682,
+      "macd_opt": 0.17182785786341692,
+      "macd_signal_opt": -0.6869361043699265,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": -0.8632379992845265,
+      "volume_ratio": 1.2067438205162984
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "SELL",
+      -0.7
+    ]
+  },
+  {
+    "row": {
+      "close": 102.5618350380621,
+      "adx": 34.066562616250806,
+      "ema_fast_opt": 97.61188916343359,
+      "ema_slow_opt": 99.27371266648841,
+      "rsi_opt": 78.54853818836547,
+      "stoch_k": 50.47260884521933,
+      "macd_opt": 0.760845969923744,
+      "macd_signal_opt": 0.534429039966285,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": -1.7396491966977465,
+      "volume_ratio": 1.7706330736505724
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "HOLD",
+      0.29999999999999993
+    ]
+  },
+  {
+    "row": {
+      "close": 91.0395013452181,
+      "adx": 45.00033453203213,
+      "ema_fast_opt": 95.45080600421461,
+      "ema_slow_opt": 101.66407066374731,
+      "rsi_opt": 45.38725564419735,
+      "stoch_k": 9.537946586740642,
+      "macd_opt": -0.5984063831887054,
+      "macd_signal_opt": 0.6335092092597869,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": -1.9017234219741672,
+      "volume_ratio": 0.7918797020778373
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "HOLD",
+      -0.4
+    ]
+  },
+  {
+    "row": {
+      "close": 91.60034456503413,
+      "adx": 13.963544086206596,
+      "ema_fast_opt": 97.81881985831552,
+      "ema_slow_opt": 98.49615678213524,
+      "rsi_opt": 88.20737065102207,
+      "stoch_k": 61.236368518035064,
+      "macd_opt": 0.6320799867899956,
+      "macd_signal_opt": 0.6877915599574875,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": 1.0478464902684328,
+      "volume_ratio": 2.6105305132526806
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "HOLD",
+      0.0
+    ]
+  },
+  {
+    "row": {
+      "close": 92.90179675328945,
+      "adx": 17.96220095574444,
+      "ema_fast_opt": 103.63282188042251,
+      "ema_slow_opt": 100.45927693384026,
+      "rsi_opt": 0.6180558688109516,
+      "stoch_k": 9.345468633592901,
+      "macd_opt": 0.46115142427238043,
+      "macd_signal_opt": 0.24156723204214736,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": 0.5536643343371512,
+      "volume_ratio": 0.5691045371247535
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "HOLD",
+      0.0
+    ]
+  },
+  {
+    "row": {
+      "close": 101.66930310533797,
+      "adx": 33.58170275877007,
+      "ema_fast_opt": 98.19197530929418,
+      "ema_slow_opt": 102.94460334570033,
+      "rsi_opt": 18.514574444414265,
+      "stoch_k": 11.306753284299964,
+      "macd_opt": 0.814546530135128,
+      "macd_signal_opt": -0.006206174716737456,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": 0.2327920081320718,
+      "volume_ratio": 2.6687595225894696
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "BUY",
+      4.1
+    ]
+  },
+  {
+    "row": {
+      "close": 96.18104323768586,
+      "adx": 13.925926959948809,
+      "ema_fast_opt": 98.75529948308355,
+      "ema_slow_opt": 96.31657951196344,
+      "rsi_opt": 11.316603948781445,
+      "stoch_k": 58.432900441952526,
+      "macd_opt": -0.7971496635283857,
+      "macd_signal_opt": 0.17541884215368975,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": -1.034004180792571,
+      "volume_ratio": 0.19036431052617708
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "HOLD",
+      0.0
+    ]
+  },
+  {
+    "row": {
+      "close": 90.14045721707488,
+      "adx": 49.66322958792048,
+      "ema_fast_opt": 101.92729073882722,
+      "ema_slow_opt": 99.28355062817386,
+      "rsi_opt": 27.574623606574132,
+      "stoch_k": 64.66364391572121,
+      "macd_opt": 0.3383768276596777,
+      "macd_signal_opt": 0.3356461863349245,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": -0.6453582232540431,
+      "volume_ratio": 1.2022930536286922
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "BUY",
+      3.3
+    ]
+  },
+  {
+    "row": {
+      "close": 96.72305744259471,
+      "adx": 42.70932086255024,
+      "ema_fast_opt": 100.8206804822017,
+      "ema_slow_opt": 104.36963063864246,
+      "rsi_opt": 28.549608798713454,
+      "stoch_k": 80.9565845060464,
+      "macd_opt": -0.46936192734010107,
+      "macd_signal_opt": -0.18767795509380436,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": -0.04314569817668534,
+      "volume_ratio": 0.12307851062441377
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "SELL",
+      -2.4
+    ]
+  },
+  {
+    "row": {
+      "close": 105.30845231024723,
+      "adx": 15.9888851607964,
+      "ema_fast_opt": 101.86715617930005,
+      "ema_slow_opt": 99.86365125028135,
+      "rsi_opt": 36.237580457824805,
+      "stoch_k": 41.13949778802787,
+      "macd_opt": 0.4534222990607637,
+      "macd_signal_opt": 0.2845555719467012,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": -1.8928636075727998,
+      "volume_ratio": 1.5641738033026278
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "HOLD",
+      0.0
+    ]
+  },
+  {
+    "row": {
+      "close": 101.71863252309319,
+      "adx": 32.98127551271245,
+      "ema_fast_opt": 103.64449202248328,
+      "ema_slow_opt": 101.89916093932774,
+      "rsi_opt": 12.588106076526294,
+      "stoch_k": 77.33171770599655,
+      "macd_opt": -0.873815014160584,
+      "macd_signal_opt": 0.7046568830655444,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": 0.3539308421439511,
+      "volume_ratio": 2.0822116685212233
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "BUY",
+      1.1
+    ]
+  },
+  {
+    "row": {
+      "close": 105.29210988637269,
+      "adx": 36.966155576580675,
+      "ema_fast_opt": 96.06224576399318,
+      "ema_slow_opt": 101.48018525515344,
+      "rsi_opt": 38.87456484364256,
+      "stoch_k": 4.837678674294965,
+      "macd_opt": 0.6890555109908345,
+      "macd_signal_opt": 0.9534835664009367,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": 1.0918037540716816,
+      "volume_ratio": 1.400436645410637
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "HOLD",
+      0.09999999999999998
+    ]
+  },
+  {
+    "row": {
+      "close": 105.2787048636701,
+      "adx": 12.084349477781192,
+      "ema_fast_opt": 100.86658576242756,
+      "ema_slow_opt": 97.97436629935198,
+      "rsi_opt": 66.0730853398335,
+      "stoch_k": 65.71458315899316,
+      "macd_opt": -0.8071305283739454,
+      "macd_signal_opt": -0.7108659082463871,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": -1.3711699879536012,
+      "volume_ratio": 0.12279342037860574
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "HOLD",
+      0.0
+    ]
+  },
+  {
+    "row": {
+      "close": 92.8564924205132,
+      "adx": 49.62680562277739,
+      "ema_fast_opt": 95.84741168718901,
+      "ema_slow_opt": 96.95929640168673,
+      "rsi_opt": 56.64689486111383,
+      "stoch_k": 78.1665890763814,
+      "macd_opt": 0.5356677938074808,
+      "macd_signal_opt": -0.1125840028191154,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": -1.4176052371150467,
+      "volume_ratio": 1.8763410553858968
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "BUY",
+      1.2999999999999998
+    ]
+  },
+  {
+    "row": {
+      "close": 108.90390565889032,
+      "adx": 19.712220973695693,
+      "ema_fast_opt": 100.05143568015096,
+      "ema_slow_opt": 104.76371174705712,
+      "rsi_opt": 69.05763000132366,
+      "stoch_k": 48.353438209465416,
+      "macd_opt": -0.11340883543192559,
+      "macd_signal_opt": 0.42908239386002567,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": -1.641593881862362,
+      "volume_ratio": 2.713065703060789
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "HOLD",
+      0.0
+    ]
+  },
+  {
+    "row": {
+      "close": 103.72053173798653,
+      "adx": 44.51002439791326,
+      "ema_fast_opt": 95.34500199552889,
+      "ema_slow_opt": 97.83578529955575,
+      "rsi_opt": 76.32163358143906,
+      "stoch_k": 67.94736613555641,
+      "macd_opt": -0.11821436273882235,
+      "macd_signal_opt": 0.38452797387949134,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": 0.6613719312605029,
+      "volume_ratio": 1.080362805391506
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "SELL",
+      -1.6
+    ]
+  },
+  {
+    "row": {
+      "close": 104.3965416383775,
+      "adx": 24.365731827064817,
+      "ema_fast_opt": 99.78307468710179,
+      "ema_slow_opt": 101.95550592101293,
+      "rsi_opt": 89.35342588324333,
+      "stoch_k": 23.514630773555744,
+      "macd_opt": -0.38128526998076917,
+      "macd_signal_opt": 0.5667447122249749,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": -0.701915931509193,
+      "volume_ratio": 1.5265239891509348
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "HOLD",
+      0.0
+    ]
+  },
+  {
+    "row": {
+      "close": 106.57017792709367,
+      "adx": 24.350740435937496,
+      "ema_fast_opt": 103.0632256577975,
+      "ema_slow_opt": 104.7273703291655,
+      "rsi_opt": 4.830845505789361,
+      "stoch_k": 78.28424600233338,
+      "macd_opt": -0.9647319610979717,
+      "macd_signal_opt": 0.648758747504057,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": 0.8768991725038213,
+      "volume_ratio": 2.317596134973907
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "HOLD",
+      0.0
+    ]
+  },
+  {
+    "row": {
+      "close": 94.78236608321205,
+      "adx": 11.374331798647619,
+      "ema_fast_opt": 102.66171233785323,
+      "ema_slow_opt": 98.55799840946541,
+      "rsi_opt": 57.31580652272631,
+      "stoch_k": 41.50507046685209,
+      "macd_opt": -0.6084588527374208,
+      "macd_signal_opt": -0.8379997101158279,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": 1.7359038263553828,
+      "volume_ratio": 2.6492929789552084
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "HOLD",
+      0.0
+    ]
+  },
+  {
+    "row": {
+      "close": 98.85573125593696,
+      "adx": 48.496050414121854,
+      "ema_fast_opt": 102.93217212719406,
+      "ema_slow_opt": 99.33575823913809,
+      "rsi_opt": 31.69425501037002,
+      "stoch_k": 54.62467115647165,
+      "macd_opt": -0.8444304197628583,
+      "macd_signal_opt": -0.8516056238409839,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": 0.836604552773295,
+      "volume_ratio": 2.082273724044217
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "BUY",
+      2.0999999999999996
+    ]
+  },
+  {
+    "row": {
+      "close": 109.90632956443248,
+      "adx": 11.366688695884699,
+      "ema_fast_opt": 98.26247627207346,
+      "ema_slow_opt": 95.4413686858168,
+      "rsi_opt": 85.45922748689368,
+      "stoch_k": 84.6425492358596,
+      "macd_opt": -0.14962893082272855,
+      "macd_signal_opt": -0.9728922323897691,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": -0.5550181802216683,
+      "volume_ratio": 0.13942889758227306
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "HOLD",
+      0.0
+    ]
+  },
+  {
+    "row": {
+      "close": 91.02451307003071,
+      "adx": 42.41082524253788,
+      "ema_fast_opt": 99.21747207421636,
+      "ema_slow_opt": 102.9077331563869,
+      "rsi_opt": 46.576666297437875,
+      "stoch_k": 77.0513811902638,
+      "macd_opt": -0.868653592611244,
+      "macd_signal_opt": -0.5604084707323067,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": -1.0139934129417778,
+      "volume_ratio": 2.8583460630061164
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "SELL",
+      -0.7
+    ]
+  },
+  {
+    "row": {
+      "close": 109.62542905728947,
+      "adx": 19.47405812964311,
+      "ema_fast_opt": 99.91810612100234,
+      "ema_slow_opt": 100.43856708407006,
+      "rsi_opt": 72.09133660607407,
+      "stoch_k": 90.47768917460928,
+      "macd_opt": 0.4377642860036097,
+      "macd_signal_opt": -0.8078665352388947,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": 1.8475418682468225,
+      "volume_ratio": 0.5380047512063467
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "HOLD",
+      0.0
+    ]
+  },
+  {
+    "row": {
+      "close": 101.42054647549587,
+      "adx": 36.29795109129755,
+      "ema_fast_opt": 97.97711702215223,
+      "ema_slow_opt": 97.17793451285148,
+      "rsi_opt": 10.256436503929244,
+      "stoch_k": 97.28575091169134,
+      "macd_opt": -0.7594113820399047,
+      "macd_signal_opt": -0.05982474608237487,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": 0.26552514833067287,
+      "volume_ratio": 2.2792266340369025
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "BUY",
+      1.1
+    ]
+  },
+  {
+    "row": {
+      "close": 93.71380821491368,
+      "adx": 28.05273611801145,
+      "ema_fast_opt": 102.25974759515209,
+      "ema_slow_opt": 100.12777685397342,
+      "rsi_opt": 47.212213937104885,
+      "stoch_k": 13.250056661763598,
+      "macd_opt": -0.27391832985801146,
+      "macd_signal_opt": 0.09850189599373915,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": -0.4330489098667427,
+      "volume_ratio": 1.9287177907786244
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "BUY",
+      1.2999999999999998
+    ]
+  },
+  {
+    "row": {
+      "close": 100.05184140300804,
+      "adx": 49.809770801237505,
+      "ema_fast_opt": 103.84213465322014,
+      "ema_slow_opt": 98.88716310164745,
+      "rsi_opt": 5.329303334650026,
+      "stoch_k": 93.50594665066504,
+      "macd_opt": -0.3603999350865186,
+      "macd_signal_opt": 0.2654185933641444,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": 0.2455707964745284,
+      "volume_ratio": 1.6517152426995438
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "HOLD",
+      0.09999999999999998
+    ]
+  },
+  {
+    "row": {
+      "close": 94.97168316557972,
+      "adx": 17.349473267072874,
+      "ema_fast_opt": 101.93399364462249,
+      "ema_slow_opt": 104.22974814190052,
+      "rsi_opt": 98.91823425468715,
+      "stoch_k": 91.16136965829759,
+      "macd_opt": -0.18256862506021276,
+      "macd_signal_opt": -0.08289665213686548,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": -0.9224413567355514,
+      "volume_ratio": 0.3123220132545661
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "HOLD",
+      0.0
+    ]
+  },
+  {
+    "row": {
+      "close": 108.34346056465162,
+      "adx": 16.528758139210286,
+      "ema_fast_opt": 103.34498948547493,
+      "ema_slow_opt": 103.86288222435509,
+      "rsi_opt": 66.28723349513116,
+      "stoch_k": 1.8619545745791721,
+      "macd_opt": -0.5570774518661463,
+      "macd_signal_opt": 0.5000251611948665,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": 0.1528977120405024,
+      "volume_ratio": 2.9817209861875202
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "HOLD",
+      0.0
+    ]
+  },
+  {
+    "row": {
+      "close": 103.03377119201622,
+      "adx": 29.723448117533753,
+      "ema_fast_opt": 100.73432859960694,
+      "ema_slow_opt": 98.96113923349911,
+      "rsi_opt": 32.49967441802325,
+      "stoch_k": 74.98596941796566,
+      "macd_opt": 0.10168415269374909,
+      "macd_signal_opt": -0.8815013460761922,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": 0.3088973350829738,
+      "volume_ratio": 0.4091532213290757
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "BUY",
+      2.4
+    ]
+  },
+  {
+    "row": {
+      "close": 91.3448270337448,
+      "adx": 49.12080280958454,
+      "ema_fast_opt": 99.47715562633233,
+      "ema_slow_opt": 96.23635926225664,
+      "rsi_opt": 83.20393265426175,
+      "stoch_k": 41.57594419671751,
+      "macd_opt": 0.8530402690936232,
+      "macd_signal_opt": 0.7485582762516996,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": 0.842017718482218,
+      "volume_ratio": 2.9519364321184964
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "BUY",
+      2.0999999999999996
+    ]
+  },
+  {
+    "row": {
+      "close": 94.39848024263819,
+      "adx": 20.532147532822826,
+      "ema_fast_opt": 100.33889735793963,
+      "ema_slow_opt": 102.43406987648774,
+      "rsi_opt": 84.70718787512868,
+      "stoch_k": 62.3313838958685,
+      "macd_opt": -0.020566168924924577,
+      "macd_signal_opt": 0.44370070621385205,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": -1.4406131996743552,
+      "volume_ratio": 0.529823980752073
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "HOLD",
+      0.0
+    ]
+  },
+  {
+    "row": {
+      "close": 98.18380822140902,
+      "adx": 40.37109357127652,
+      "ema_fast_opt": 98.14841571696772,
+      "ema_slow_opt": 100.32636179971149,
+      "rsi_opt": 11.280259796997127,
+      "stoch_k": 83.29131507786953,
+      "macd_opt": -0.8908480695859071,
+      "macd_signal_opt": -0.7058471450816737,
+      "bb_lower_opt": 95,
+      "bb_upper_opt": 105,
+      "momentum": -0.6690820491669371,
+      "volume_ratio": 1.10829877871375
+    },
+    "config": {
+      "adx_threshold": 25,
+      "signal_threshold": 0.5,
+      "w_momentum": 0.4,
+      "w_volume": 0.7
+    },
+    "expected": [
+      "SELL",
+      -1.4
+    ]
+  }
+]

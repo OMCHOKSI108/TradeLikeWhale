@@ -21,6 +21,8 @@ class Settings:
     trading_enabled: bool = False
     allow_live_trading: bool = False
     risk_per_trade: float = 0.01
+    max_positions: int = 5
+    max_drawdown: float = 0.10
     mt5_account_id: str = ""
     jwt_secret: str = field(default="", repr=False)
     database_url: str = field(default="", repr=False)
@@ -37,6 +39,12 @@ class Settings:
         risk = float(values.get("RISK_PER_TRADE", "0.01"))
         if not math.isfinite(risk) or not 0 < risk <= 1:
             raise ValueError("RISK_PER_TRADE must be finite and in (0, 1]")
+        positions = int(values.get("MAX_POSITIONS", "5"))
+        drawdown = float(values.get("MAX_DRAWDOWN_PERCENT", "10")) / 100
+        if not 1 <= positions <= 100:
+            raise ValueError("MAX_POSITIONS must be between 1 and 100")
+        if not math.isfinite(drawdown) or not 0 < drawdown <= 1:
+            raise ValueError("MAX_DRAWDOWN_PERCENT must be finite and in (0, 100]")
         environment = values.get("ENVIRONMENT", "development").lower()
         secret = values.get("JWT_SECRET", "")
         if environment in {"production", "prod"} and len(secret) < 32:
@@ -47,6 +55,8 @@ class Settings:
             trading_enabled=boolean(values, "TRADING_ENABLED"),
             allow_live_trading=boolean(values, "ALLOW_LIVE_TRADING"),
             risk_per_trade=risk,
+            max_positions=positions,
+            max_drawdown=drawdown,
             mt5_account_id=values.get("MT5_ACCOUNT_ID", ""),
             jwt_secret=secret,
             database_url=values.get("DATABASE_URL", ""),

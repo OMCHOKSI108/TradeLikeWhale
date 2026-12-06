@@ -2,8 +2,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from trading_bot.indicators import calculate_atr, calculate_ema, calculate_rsi
-from trading_bot.strategy import EnsembleStrategy
+from core.market_data.indicators import calculate_atr, calculate_ema, calculate_rsi
+from core.strategies.ensemble.implementation import EnsembleStrategy
 
 
 def candles(count=320):
@@ -35,4 +35,4 @@ def test_preserved_research_loader_has_valid_python_syntax():
     import ast
     from pathlib import Path
 
-    ast.parse(Path("backtesting_dashboard/config/data_loader.py").read_text())
+    ast.parse(Path("research/backtesting/ma_atr/config/data_loader.py").read_text())

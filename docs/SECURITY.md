@@ -1,87 +1,26 @@
-# Security Policy
+# Security and operations
 
-## Supported Versions
+Never commit `.env`, private keys, terminal profiles, runtime databases, model secrets,
+or real account credentials. Frontend variables must contain public configuration only.
+JWT signing secrets and broker tokens require independent random values.
 
-| Version | Supported          |
-|---------|--------------------|
-| 1.0.x   | :white_check_mark: |
+This application currently treats authenticated users as operators of one configured
+trading account. It is not a multi-tenant brokerage service. Do not expose it to users
+who should not control that account. Production JWT secrets require 32+ characters.
 
-## Reporting a Vulnerability
+Keep PostgreSQL, Redis, and the terminal gateway private. Use HTTPS for the public API
+and frontend. Restrict CORS to the actual frontend origin. Broker mutations require
+worker activation, deployment permission, and gateway authorization. API processes do
+not contact MT5. Tests never receive live credentials or execute terminal diagnostics.
 
-If you discover a security vulnerability, please report it privately before disclosing it publicly.
+Unknown order outcomes require reconciliation; retries must not assume a timeout means
+rejection. Preserve the PostgreSQL records and gateway journal together during backups.
 
-### How to Report
+The pre-refactor repository tracked a private-key file and included credential literals
+in a historical example notebook. The current tree removes/redacts those materials, but
+historical Git objects may still contain them. Rotate any still-active credentials with
+their provider. This refactor does not revoke cloud keys or rewrite repository history.
 
-1. **Email**: security@tradelikewhale.com
-2. **GitHub Security**: Use GitHub's private vulnerability reporting feature
-3. **Include**: 
-   - Detailed description of the vulnerability
-   - Steps to reproduce
-   - Potential impact
-   - Any proof-of-concept code
-
-### Response Time
-
-- **Critical**: 24 hours
-- **High**: 48 hours  
-- **Medium**: 72 hours
-- **Low**: 1 week
-
-## Security Best Practices
-
-### API Security
-- Use JWT tokens for authentication
-- Implement rate limiting
-- Validate all input data
-- Use HTTPS everywhere
-
-### Trading Security
-- Implement position size limits
-- Set daily loss limits
-- Monitor margin levels
-- Emergency stop mechanisms
-
-### Data Protection
-- Encrypt sensitive data at rest
-- Use environment variables for secrets
-- Regular security audits
-- Access logging and monitoring
-
-## Known Security Considerations
-
-### MetaTrader 5 Integration
-- Ensure MT5 terminal security
-- Use dedicated trading accounts
-- Monitor API key usage
-- Regular password rotation
-
-### Database Security
-- SQL injection prevention
-- Access control implementation
-- Regular backups
-- Audit trail maintenance
-
-## Security Features Implemented
-
-- ✅ SQL injection protection
-- ✅ Input validation and sanitization
-- ✅ JWT authentication
-- ✅ Rate limiting
-- ✅ CORS configuration
-- ✅ Environment variable usage
-- ✅ Error handling without information leakage
-
-## Security Updates
-
-- Monitor dependencies for vulnerabilities
-- Regular security patches
-- Update third-party libraries
-- Security testing in CI/CD pipeline
-
-## Responsible Disclosure
-
-We appreciate responsible disclosure and will:
-- Acknowledge receipt within 24 hours
-- Provide detailed response within policy timeframe
-- Credit researchers in our security acknowledgments
-- Work with researchers on coordinated disclosure
+Dependency and image vulnerability scans are CI gates, not guarantees of safety. Review
+findings, test restores, and validate the terminal path on a demo account before any
+operator-approved live deployment.

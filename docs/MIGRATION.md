@@ -1,57 +1,55 @@
-# Incremental migration
+# Migration record
 
 Baseline: research commit `798a1948a2c98dc024bdef9e6a8f49d65d7aadab`.
+The initial foundation commits were `bb7849b` and `926c69e`.
 
-## Phase 1: offline foundation
+## Implemented changes
 
-- Capture ensemble boundary behavior, indicator warmup, input immutability, API route
-  parity, and all five strategy presets without loading a broker application.
-- Add validated settings and explicit activation contracts for the future worker.
-- Restrict pytest discovery to tests/. Never collect scripts/test_order.py.
-- Enforce dependency boundaries for new modules and record existing size/import debt.
-- Introduce offline Python CI. Full application checks follow as components migrate.
-- Remove API startup activation and share the existing trader between control and
-  strategy endpoints. This is a transitional fix before worker extraction.
+- Consolidated the frontend under `apps/frontend`; retired both Streamlit dashboard
+  entry points. Their reusable research engines remain available through research jobs.
+- Replaced `server/` and `trading_backend/` with one public API and separate workers.
+- Removed duplicated core strategy/indicator implementations. Recorded original signal
+  outputs before migration and kept all five preset configurations unchanged.
+- Captured every original API route and added contract tests against the consolidated
+  application. Mutation endpoints now return queued commands rather than executing in HTTP.
+- Added explicit activation, paper replay, account leases, persisted command IDs, and
+  gateway request journaling. API startup and strategy selection never activate trading.
+- Added schema-backed strategy bundles, research job/report access, Docker services,
+  Vercel configuration, deployment templates, and CI quality/security/build checks.
+- Preserved original notebooks, historical datasets, reports, and book notes. Converted
+  oversized research compatibility modules into verified notebook-generated exports.
 
-Validation: 45 offline tests pass; Ruff format/lint, strict Mypy for new modules,
-and architecture checks pass. Existing size warnings remain explicitly baselined.
-The first terminal commit contains exactly 20 paths. GitHub push failed because
-this execution environment could not resolve github.com.
+## Deliberate corrections
 
-## Remaining phases
+Tests cover invalid reversal plans, unknown submissions, replay restoration, queue
+idempotency, startup behavior, indicator warmup, signal thresholds, API authentication,
+and deterministic ensemble/moving-average research reports.
 
-1. Extract broker connectivity behind interfaces; implement and test paper execution.
-2. Consolidate API and persistence, preserving all distinct server/ behavior and routes.
-3. Extract worker execution, monitoring, account lease, commands, and reconciliation.
-4. Consolidate strategies and research engines. Move notebooks without executing them.
-5. Replace Docker configuration with six services, migrations, and healthy paper startup.
-6. Move and modernize the single frontend, retaining all existing dashboard operations.
-7. Complete frontend, dependency, container-security, and deployment CI.
+The old research loader contained a syntax error. The moving-average research path
+also had eager circular imports, invalid warmup/index handling, mismatched equity
+Series/DataFrame arguments, and incomplete seed resetting. Those integration errors
+were corrected without introducing a new trading signal algorithm.
 
-Each phase requires tests before its implementation and a change/validation report.
-Do not announce the system as production-ready until runtime and deployment checks pass.
-No phase may execute real orders. Use fake brokers, fixtures, or paper replay.
+A worker always restarts stopped. Selecting a strategy is configuration, not activation.
+Per-symbol preset defaults now apply to their own symbol; dashboard edits do not clear
+the selected strategy. Invalid reversal sizes are rejected before closing a position.
 
-## Known debt
+## Retained assumptions and limits
 
-- Two diverged backend implementations remain pending consolidation. Each now shares
-  one trader instance between API and strategy routes.
-- API startup has been made inert; legacy strategy activation still starts the trader.
-- Existing native SDK imports prevent normal Ubuntu API startup.
-- Docker mixes research dependencies with API dependencies and uses Node 18 for Next 16.
-- Existing compose references missing SQL and Nginx files.
-- Live signal and historical backtest implementations are not identical.
-- Default report responses can present fixed historical numbers as recommendations.
-- A tracked private-key file must be removed from the current tree; an active key
-  requires replacement. Removing the file does not erase historical disclosure.
-- LuxAlgo Trendlines with Breaks source was not found in searchable code/notebook cells.
-  Preserve any supplied original, settings, provenance, and repainting semantics.
+The live ensemble and historical ensemble simulator retain their distinct original
+signal/simulation assumptions; they are not presented as identical implementations.
+Historical analytics include legacy annualization and cost assumptions. Historical
+report numbers are not expected future profits. Optional model training remains
+research functionality and is not wired into automatic broker decisions.
 
-## Git workflow
+LuxAlgo Trendlines with Breaks source was not found in the repository's searchable
+source or notebook cells. No guessed implementation was added. Preserve and register
+the exact original research, settings, provenance, and repainting behavior when available.
 
-The user authorizes terminal commits and pushes in batches of at most 20 changed paths.
-Run applicable tests before committing. Never stage credentials, runtime databases,
-generated model artifacts, or unrelated changes. Attempt each push and report failures.
-Moving large directories may require several staged batches; validate the complete
-working tree, and avoid claiming an intermediate batch is independently deployable.
+A tracked PEM and runtime database were removed from the tracked tree. A private local
+SQLite backup is retained under ignored `data/legacy/` when available. Previously
+published credentials require rotation by their owner; removing files does not erase
+Git history. Legacy SQLite is not imported automatically into a trading deployment.
 
+The final verification report distinguishes completed checks from checks blocked by
+network access, Docker daemon permissions, optional runtimes, or unavailable hardware.

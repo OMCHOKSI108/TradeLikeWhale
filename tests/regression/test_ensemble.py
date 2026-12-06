@@ -2,7 +2,7 @@
 
 import pytest
 
-from trading_bot.strategy import EnsembleStrategy
+from core.strategies.ensemble.implementation import EnsembleStrategy
 
 BASE = {
     "close": 100,

@@ -1,0 +1,27 @@
+{
+  "strategy_name": "ichimoku-trend-ichimoku",
+  "status": "research-only",
+  "executable": false,
+  "description": "Ichimoku trend signals and exits",
+  "notebook": "research/notebooks/experiments/Ichimoku_Trend/Ichimoku.ipynb",
+  "definitions": [
+    "fetch_data",
+    "_ichimoku_manual",
+    "add_ichimoku",
+    "MovingAverageSignal",
+    "createSignals",
+    "plot_signals_ichimoku",
+    "SignalStrategy",
+    "run_backtest",
+    "run_all_assets",
+    "plot_heatmap",
+    "plot_ichimoku"
+  ],
+  "source_sha256": "16902cb5684deb393cda57a418a528bf9fa70dba7dbfea2a4fb12bc06a4adf98",
+  "architecture": {
+    "input": "Original notebook datasets and parameters",
+    "signal": "Canonical definitions listed above",
+    "risk_and_exit": "Original notebook rules; not promoted to worker execution",
+    "execution": "Research simulation only; no automatic broker adapter"
+  }
+}

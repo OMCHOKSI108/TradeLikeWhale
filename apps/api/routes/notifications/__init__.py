@@ -1,0 +1,24 @@
+from fastapi import APIRouter
+
+from .clear_all_notifications import router as clear_all_notifications_router
+from .create_notification import router as create_notification_router
+from .delete_notifications_bulk import router as delete_notifications_bulk_router
+from .delete_single_notification import router as delete_single_notification_router
+from .get_notification_settings import router as get_notification_settings_router
+from .get_notifications import router as get_notifications_router
+from .mark_all_notifications_read import router as mark_all_notifications_read_router
+from .mark_notifications_read import router as mark_notifications_read_router
+from .mark_single_notification_read import router as mark_single_notification_read_router
+from .update_notification_settings import router as update_notification_settings_router
+
+router = APIRouter()
+router.include_router(clear_all_notifications_router)
+router.include_router(get_notifications_router)
+router.include_router(create_notification_router)
+router.include_router(mark_notifications_read_router)
+router.include_router(mark_single_notification_read_router)
+router.include_router(mark_all_notifications_read_router)
+router.include_router(delete_notifications_bulk_router)
+router.include_router(delete_single_notification_router)
+router.include_router(get_notification_settings_router)
+router.include_router(update_notification_settings_router)

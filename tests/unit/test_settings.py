@@ -37,3 +37,15 @@ def test_secrets_do_not_appear_in_settings_repr():
 def test_production_rejects_missing_jwt_secret():
     with pytest.raises(ValueError, match="JWT_SECRET"):
         Settings.from_env({"ENVIRONMENT": "production"})
+
+
+@pytest.mark.parametrize("value", ["nan", "inf", "0", "101", "-1"])
+def test_invalid_drawdown_is_rejected(value):
+    with pytest.raises(ValueError):
+        Settings.from_env({"MAX_DRAWDOWN_PERCENT": value})
+
+
+@pytest.mark.parametrize("value", ["0", "-1", "101", "1.5"])
+def test_invalid_position_limit_is_rejected(value):
+    with pytest.raises(ValueError):
+        Settings.from_env({"MAX_POSITIONS": value})

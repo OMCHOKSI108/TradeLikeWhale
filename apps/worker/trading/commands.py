@@ -1,0 +1,39 @@
+from shared.persistence.commands import finish
+from shared.persistence.repositories.config import load_config
+from shared.persistence.repositories.save_config import save_config
+
+KINDS = ["start", "stop", "close", "close-all", "modify", "emergency-stop"]
+
+
+def dispatch(command, broker, gate):
+    kind, payload = command["kind"], command["payload"]
+    try:
+        if kind == "start":
+            gate.activate(account_id=broker.account_id())
+        elif kind in {"stop", "emergency-stop"}:
+            gate.stop()
+        if kind in {"close-all", "emergency-stop"}:
+            # Persist stopped state before any emergency close attempt.
+            if kind == "emergency-stop":
+                config = load_config()
+                config.is_running = False
+                save_config(config)
+            for position in broker.positions():
+                broker.close(str(position["ticket"]))
+        elif kind == "close":
+            tickets = {str(p["ticket"]) for p in broker.positions()}
+            if str(payload["ticket"]) in tickets:
+                broker.close(str(payload["ticket"]))
+        elif kind == "modify":
+            broker.modify(str(payload["ticket"]), payload.get("sl"), payload.get("tp"))
+        config = load_config()
+        config.is_running = gate.active
+        save_config(config)
+        finish(command["id"], {"status": "success", "running": gate.active})
+    except Exception as error:
+        # A failed manual mutation may have reached the broker; never retry it blindly.
+        gate.stop()
+        config = load_config()
+        config.is_running = False
+        save_config(config)
+        finish(command["id"], {"error": str(error)}, "failed")

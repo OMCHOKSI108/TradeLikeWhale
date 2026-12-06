@@ -1,66 +1,62 @@
-# Deploying the Fullstack Trading System
+# Deployment
 
-This guide covers how to run the new React-based Admin Panel and the hardened FastAPI backend.
+## Local Docker
 
-## Prerequisites
+Copy `.env.example`, supply private credentials, then run:
 
-- Python 3.8+
-- Node.js 18+ & npm
-- MetaTrader 5 Terminal installed and logged in.
-
-## Quick Start (Local)
-
-1. **Configure Environment**:
-   - Ensure `.env` has your MT5 credentials.
-2. **Run Backend (Trading Engine)**:
-   ```bash
-   cd metatrader
-   python trade.py
-   ```
-3. **Run Frontend (Dashboard)**:
-   ```bash
-   cd frontend
-   npm run dev
-   ```
-
-## Manual Startup
-
-### Backend
-This runs the API server + MT5 Bot loop.
 ```bash
-cd metatrader
-python trade.py
+docker compose up -d --build
+docker compose ps
+docker compose logs --tail=100 api trading-worker research-worker
 ```
-*Note: Ensure your virtual environment is active if using one.*
 
-### Frontend
-This runs the React development server.
+Only frontend and API ports are published, bound to localhost. PostgreSQL and Redis
+are internal. Initial migrations finish before application services start. Trading
+remains stopped after deployment or restart.
+
+The research container runs as `LOCAL_UID:LOCAL_GID` selected at build time. Ensure
+host-mounted reports are writable by that identity. A changed UID requires rebuilding
+the image; pre-existing model volumes may need ownership adjustment by the operator.
+
+## Vercel frontend
+
+Create or update one Vercel project:
+
+- Root directory: `apps/frontend`.
+- Framework: Next.js; install with `npm ci`, build with `npm run build`.
+- `BACKEND_URL`: the backend HTTPS URL; configure before building.
+- `NEXT_PUBLIC_API_URL`: leave empty so browser calls use the Next.js proxy.
+- Broker credentials, database passwords, and JWT secrets do not belong here.
+
+Local Docker uses a standalone Next.js image. The native Vercel deployment does not
+require that image or a continuously running worker inside Vercel.
+
+## Backend VPS
+
+Set `ENVIRONMENT=production`, a strong `JWT_SECRET`, database credentials,
+`CORS_ORIGINS` for the frontend domain, and `API_DOMAIN`. Point the domain's DNS to the
+VPS. Configure firewall access for HTTPS and administrative access only.
+
 ```bash
-cd frontend
-npm run dev
+docker compose -f docker-compose.yml -f infrastructure/compose.production.yml up -d --build
 ```
-Access at: `http://localhost:5173`
 
-## Remote Access (Ngrok)
+The override enables a Caddy HTTPS proxy and leaves the frontend to Vercel. The public
+API remains broker-independent. Keep the gateway reachable only over a private network
+or authenticated TLS. Do not publish PostgreSQL, Redis, or the terminal gateway openly.
 
-To access the dashboard from your phone:
-1. Run backend locally.
-2. Expose backend: `ngrok http 8000`. Copy the URL (e.g., `https://xxxx.ngrok-free.app`).
-3. **Frontend Config**:
-   - Create `frontend/.env.local`:
-     ```
-     VITE_API_URL=https://xxxx.ngrok-free.app
-     ```
-   - Restart frontend: `npm run dev -- --host` (to expose on LAN) or deploy to Vercel below.
+The optional systemd unit is a template for `/opt/tradelikewhale`; install and enable it
+only on the intended host. CI builds and tests images but does not deploy or activate
+trading automatically.
 
-## Vercel Deployment
+## Backups and upgrades
 
-1. Push code to GitHub.
-2. Import `frontend/` directory project into Vercel.
-3. **Environment Variables**:
-   - Set `VITE_API_URL` to your Ngrok URL (or VPS IP).
-4. Deploy!
+Back up PostgreSQL with `pg_dump`, the gateway journal, `reports/`, and model volumes.
+Test restoring them into an isolated environment. Keep backups outside this checkout.
+The initial schema bootstrap records revision 1 and refuses unknown revision numbers.
+Future schema changes require reviewed numbered migrations, not silent model changes.
+Legacy SQLite data is not automatically imported into a live database.
 
-## Important Notes
--   **Keep your PC running**: The backend must be running for the dashboard to work.
--   **Ngrok URL changes**: On the free plan, the Ngrok URL changes every time you restart it. You will need to update the frontend code if you restart Ngrok. (Pro tip: Use a Static Domain on Ngrok paid plan).
+A successful image build is not a broker certification. Before enabling live mode,
+validate gateway connectivity, account identity, symbol metadata, fills, rejected
+orders, disconnects, and recovery on a broker demo account under operator control.

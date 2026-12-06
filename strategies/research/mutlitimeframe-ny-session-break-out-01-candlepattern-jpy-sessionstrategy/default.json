@@ -1,0 +1,27 @@
+{
+  "strategy_name": "mutlitimeframe-ny-session-break-out-01-candlepattern-jpy-sessionstrategy",
+  "status": "research-only",
+  "executable": false,
+  "description": "Multi-timeframe candlestick and session-breakout strategy",
+  "notebook": "research/notebooks/experiments/MutliTimeframe_NY_Session_Break_Out/01_CandlePattern_JPY_SessionStrategy.ipynb",
+  "definitions": [
+    "read_csv_to_dataframe",
+    "read_data_folder",
+    "daily_signal",
+    "add_daily_signal",
+    "add_pointpos_column",
+    "plot_candlestick_with_signals",
+    "apply_transformation",
+    "apply_strategy_df",
+    "apply_strategy_dataframes",
+    "SIGNAL",
+    "Strat_01"
+  ],
+  "source_sha256": "fd6e6dc1caff1bd0b0149b01c64dd2df2ac8a39fe00004c3189510128afb42ef",
+  "architecture": {
+    "input": "Original notebook datasets and parameters",
+    "signal": "Canonical definitions listed above",
+    "risk_and_exit": "Original notebook rules; not promoted to worker execution",
+    "execution": "Research simulation only; no automatic broker adapter"
+  }
+}

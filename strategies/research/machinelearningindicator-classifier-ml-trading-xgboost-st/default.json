@@ -1,0 +1,22 @@
+{
+  "strategy_name": "machinelearningindicator-classifier-ml-trading-xgboost-st",
+  "status": "research-only",
+  "executable": false,
+  "description": "Indicator feature classification and selective prediction",
+  "notebook": "research/notebooks/experiments/MachineLearningIndicator_Classifier/ml_trading_xgboost_St.ipynb",
+  "definitions": [
+    "_merge",
+    "add_indicators",
+    "generate_label",
+    "custom_select",
+    "selective_predict_proba",
+    "plot_signals"
+  ],
+  "source_sha256": "11a116fc08b62300cbbd85da0d27861976fc87fe565e02c0ded7c3c44da5d0c7",
+  "architecture": {
+    "input": "Original notebook datasets and parameters",
+    "signal": "Canonical definitions listed above",
+    "risk_and_exit": "Original notebook rules; not promoted to worker execution",
+    "execution": "Research simulation only; no automatic broker adapter"
+  }
+}

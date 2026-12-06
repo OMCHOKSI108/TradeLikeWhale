@@ -1,0 +1,22 @@
+{
+  "strategy_name": "python-mt5-connect-mt5-connect",
+  "status": "research-only",
+  "executable": false,
+  "description": "Terminal connection and engulfing-signal experiment",
+  "notebook": "research/notebooks/experiments/Python_MT5_Connect/MT5_connect.ipynb",
+  "definitions": [
+    "connect_mt5",
+    "shutdown_mt5",
+    "get_daily_data",
+    "detect_engulfing",
+    "place_trade",
+    "run_strategy"
+  ],
+  "source_sha256": "9b20fe634569e25b6f69beedf2b6055bc9644b936dfd98b6ba9b8903996273a8",
+  "architecture": {
+    "input": "Original notebook datasets and parameters",
+    "signal": "Canonical definitions listed above",
+    "risk_and_exit": "Original notebook rules; not promoted to worker execution",
+    "execution": "Research simulation only; no automatic broker adapter"
+  }
+}

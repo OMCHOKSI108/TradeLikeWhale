@@ -1,45 +1,49 @@
 # Quality rules
 
-## File size
+Handwritten source prefers 150 physical lines and has a hard limit of 200. This applies
+to Python, TypeScript, JavaScript, and CSS throughout the repository. Oversized source
+is split by responsibility. There is no legacy size budget for application code.
 
-Ordinary handwritten Python, TypeScript, JavaScript, and CSS files prefer at most
-150 physical lines. 151-200 lines produce a warning; more than 200 fail validation.
-Split by responsibility rather than compressing statements to hide complexity.
+## Generated research exports
 
-`architecture-baseline.json` records exact existing files above 200 lines and their
-current sizes. Their sizes may not increase. This is temporary migration debt, not
-a permanent exemption. Remove each entry once its module is migrated.
-Changes to the baseline require review and must never increase a recorded allowance.
+Original oversized research scripts are preserved as canonical notebooks under
+`research/notebooks/export_sources/`. Their Python exports remain available at the
+module paths needed by existing experiments. They are generated compatibility outputs,
+not separately maintained strategy implementations.
 
-Notebooks, Markdown, JSON, lockfiles, and generated reports are not ordinary source.
-Future generated source and schema migrations need exact documented exemptions; do
-not blanket-exempt directories that also contain handwritten application code.
+`research/notebooks/exports.json` lists each exact notebook/export pair. Only research
+and manual terminal diagnostic paths can be exported. The architecture checker verifies
+that every exempted Python file exactly matches its canonical notebook. Generated
+exports are exempt from source-size and application lint rules; the notebook is the
+source of truth. Edit the notebook and run:
 
-## Automated checks
+```bash
+python scripts/export_notebooks.py
+python scripts/export_notebooks.py --check
+```
 
-Phase 1 CI runs Ruff formatting/linting, strict Mypy for new application-independent
-modules, offline Pytest regression/unit tests, and architecture checks.
-Ruff's initial include list deliberately covers migrated code and tests only.
-Legacy modules will enter lint/type-check scope as each is migrated; passing the
-foundation CI does not establish that the full existing application passes quality.
+New generated source or migrations require explicit, reviewed exemptions. No entire
+application directory may be exempted. Notebook JSON, lockfiles, data, and reports are
+not ordinary source files. Original experiment notebooks remain research artifacts.
 
-Final CI must additionally run ESLint, TypeScript, frontend build and UI tests,
-dependency audits, secret/container scans, Compose validation, image builds, and
-paper-only startup tests. Deployment is separate from merge and never activates trading.
+## Checks
 
-## Testing and security
+- Ruff formats and lints application code, shared modules, tests, and quality scripts.
+- Mypy checks the API, workers, core, shared modules, paper broker, and gateway client.
+  Domain contracts and validation modules require typed definitions and calls.
+- Pytest discovers only `tests/`; manual broker diagnostics are never collected.
+- ESLint, TypeScript, and a production build validate the single frontend.
+- Architecture checks enforce boundaries, a single runtime, sizes, and generated exports.
+- Dependency audits, Bandit, Gitleaks, and Trivy run in GitHub Actions.
+- Docker CI builds the stack and checks paper-only HTTP startup.
 
-Tests live only in tests/. Existing scripts named test*.py are manual diagnostics,
-some of which place orders. CI never receives broker credentials or network access
-to a live gateway. Tests must inject brokers rather than import terminal adapters.
-Never expose secrets through object representations, logs, frontend builds, or fixtures.
-Authentication, order ownership, risk limits, startup behavior, replay consistency,
-unknown order outcomes, and duplicate delivery require behavioral tests.
+No CI job receives terminal credentials. Windows gateway tests inject a fake terminal.
+The PostgreSQL CI database is disposable and uses test-only credentials.
 
-## Naming and presentation
+## Dependencies and validation limits
 
-Use TradeLikeWhale consistently. Python modules use snake_case; strategy identifiers
-are stable versioned IDs with explicit aliases for existing names. Keep one Next.js
-frontend and one public FastAPI API. All dashboard views share layout and theme tokens.
-Describe measured historical results as historical, not guaranteed or expected profits.
-
+Runtime dependencies are separated into API, worker, research, optional ML, and Windows
+SDK sets. Frontend dependencies are tracked by the npm lockfile. Network-dependent
+installs, vulnerability scans, real container startup, browser rendering, optional ML
+training, and broker connectivity must be reported as unverified when unavailable.
+Passing a source checker must never be presented as successful deployment validation.

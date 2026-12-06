@@ -1,64 +1,70 @@
-# TradeLikeWhale architecture
+# Architecture
 
-Status: migration foundation. Existing runtime remains in its original locations.
-Do not interpret the new contracts or settings as an already connected execution engine.
+TradeLikeWhale is a modular monorepo with three application process roles and one
+frontend: public API, trading worker, and research worker. PostgreSQL owns durable
+state. Redis supplies best-effort wakeups; losing Redis does not lose commands.
 
-## Authoritative destinations
+## Boundaries
 
-| Destination | Responsibility |
-| --- | --- |
-| apps/frontend | The single Next.js dashboard |
-| apps/api | The single public FastAPI application |
-| apps/worker | Trading, monitoring, and research process entry points |
-| core/strategies | Broker-independent signal generation |
-| core/risk | Risk checks and position sizing |
-| core/execution | Order lifecycle and duplicate prevention |
-| core/market_data | Candle validation and market-data contracts |
-| core/contracts | Shared immutable domain messages |
-| integrations/mt5 | Gateway client and isolated Windows terminal gateway |
-| integrations/paper | Paper execution adapter |
-| shared | Settings, persistence, messaging, and logging |
-| research/backtesting | Preserved backtest implementations |
-| research/optimization | Parameter search and model training |
-| research/notebooks | Original notebooks and experimental code |
-| strategies | Versioned defaults, JSON schemas, documentation, thin implementation adapters |
+| Layer | Owns | Forbidden dependencies |
+| --- | --- | --- |
+| API | Authentication, validation, configuration, command enqueue, read models | Workers and broker integrations |
+| Strategy | Data-to-signal calculations | API, broker, SQL, Redis, and execution |
+| Risk | Order validation, exposure policy, sizing calculations | Broker calls |
+| Trading worker | Activation, risk checks, order lifecycle, reconciliation, monitoring | Research execution on its thread |
+| Research worker | Backtesting, optimization, optional training | Live broker integrations |
+| Gateway | Native terminal calls, request journal, account identity | Strategy decisions |
 
-Use `shared`, not `platform`, because `platform` shadows a Python standard-library module.
-Do not add a second web dashboard. Streamlit analysis interfaces will be retired after
-their capabilities are available through the primary dashboard or research jobs.
-Preserve their engines and results; do not delete unique behavior to remove duplication.
+The isolated terminal gateway is a broker adapter, not a second public business API.
+Only its package imports MetaTrader5. The default Linux images do not install it.
 
-## Execution ownership
+## Command flow
 
-The API authenticates and persists commands. A worker owns the account execution lease.
-Strategies generate signals, risk checks approve intents, execution submits approved
-orders, and broker adapters return accepted, rejected, or unknown outcomes.
-Unknown outcomes require reconciliation before resubmission. Redis delivery is not
-an exactly-once guarantee. Persist command IDs and broker outcomes in PostgreSQL.
+1. The dashboard sends an authenticated operation, optionally with an idempotency key.
+2. The API validates it and persists a command in PostgreSQL.
+3. A worker claims commands with row locking and `SKIP LOCKED` on PostgreSQL.
+4. Worker activation is checked independently of the deployment permission flags.
+5. Strategies calculate closed-candle signals; risk validates the resulting intent.
+6. The worker journals the intent before submission. Unknown outcomes stop execution.
+7. Snapshots and closed deals populate the API read models.
 
-Only `integrations/mt5/gateway` may import the native MetaTrader5 package after migration.
-The gateway is an internal terminal adapter, not a second public application backend.
-The default Ubuntu stack uses paper execution and local historical replay.
-Live broker credentials belong only to the gateway process.
+The API returns 202 for queued operations. The frontend waits for command status rather
+than treating queue acceptance as a successful broker fill. Emergency stop has queue
+priority, disables execution before attempting closure, and reports failures.
 
-Worker startup is stopped even if deployment allows trading. Activation requires an
-explicit command. Strategy selection must not activate trading. Live mode additionally
-requires live permission and a matching configured broker account.
+## Execution ownership and restart
 
-## Performance and responsiveness
+Run one trading worker per deployment/account. Its database account lease prevents a
+second process from acquiring execution ownership. Startup always resets activation to
+stopped. Deployment flags permit activation; they do not activate a worker themselves.
+A worker restart does not resume a previous live session automatically.
 
-Keep broker I/O, training, optimization, and indicator calculations off API request paths.
-Separate trading and research queues; research cannot consume trading-worker capacity.
-Evaluate each symbol/timeframe once per closed candle, reuse prepared data, and process
-only incremental updates where equivalence tests establish identical output.
-Bound API pagination and dashboard polling. Avoid repeated full-history MT5 fetches.
-Measure signal-to-submit latency, gateway latency, queue age, stale data, API response
-times, and render behavior before making any execution-speed claim.
+Gateway request IDs are persisted separately on the terminal host. A timeout is an
+unknown outcome, not permission to resend an order. The worker and gateway reconcile
+known IDs before any retry; they do not claim exactly-once network delivery.
 
-## Preservation
+## Preserved strategy behavior
 
-Five existing presets configure the shared ensemble; names do not establish independent
-algorithms. Preserve signal thresholds, fixed-lot behavior, and configuration precedence
-until separate behavior changes are explicitly tested and documented.
-Backtest/live discrepancies are recorded rather than silently normalized.
+The shared ensemble preserves the original signal votes, strict threshold comparisons,
+ADX gating, and optional AI-input interface. Fixed-lot execution remains the default.
+LSTM and PPO training are available in the optional research runtime; their predictions
+are not silently added to live signal generation.
 
+Parameters resolve from defaults, historical optimized parameters, the selected
+per-symbol preset, global dashboard overrides, and symbol overrides. Selecting a
+preset is separate from starting execution. Existing preset names remain stable.
+
+## Data, performance, and responsiveness
+
+Research has its own process, memory limit, and queue. Blocking SQL handlers use the
+API thread pool. The dashboard shares query caching, polls bounded read models, and
+supports small screens, keyboard navigation, and reduced motion.
+
+The worker gates expensive indicator calculation by closed-candle timestamp. API
+readiness checks SQL without touching a broker. Snapshot timestamps distinguish stale
+worker data from a healthy HTTP server. No measured latency or HFT capability is claimed.
+
+SQL timestamp columns preserve the legacy UTC-naive schema; API snapshot timestamps
+are explicit UTC. Paper mode is historical replay with simplified execution costs.
+Research engines retain their own documented simulation assumptions. Data, reports,
+and broker acknowledgments must not be confused with each other.

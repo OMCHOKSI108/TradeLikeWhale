@@ -1,0 +1,16 @@
+{
+  "research/backtesting/ma_atr/backtester/engine.py": "research/notebooks/export_sources/research__backtesting__ma_atr__backtester__engine.ipynb",
+  "research/backtesting/ma_atr/backtester/metrics.py": "research/notebooks/export_sources/research__backtesting__ma_atr__backtester__metrics.ipynb",
+  "research/backtesting/ma_atr/backtester/validation.py": "research/notebooks/export_sources/research__backtesting__ma_atr__backtester__validation.ipynb",
+  "research/backtesting/ma_atr/config/data_loader.py": "research/notebooks/export_sources/research__backtesting__ma_atr__config__data_loader.ipynb",
+  "research/notebooks/experiments/AscendingTrianglesBacktest/utilities.py": "research/notebooks/export_sources/research__notebooks__experiments__AscendingTrianglesBacktest__utilities.ipynb",
+  "research/notebooks/experiments/Genetics_Trading_Part_1/gp_strategy_progress.py": "research/notebooks/export_sources/research__notebooks__experiments__Genetics_Trading_Part_1__gp_strategy_progress.ipynb",
+  "research/notebooks/experiments/Genetics_Trading_Part_1/gp_strategy_progress_vectorbt.py": "research/notebooks/export_sources/research__notebooks__experiments__Genetics_Trading_Part_1__gp_strategy_progress_vectorbt.ipynb",
+  "research/notebooks/experiments/Genetics_Trading_Part_1/trading_system_Load_Infer.py": "research/notebooks/export_sources/research__notebooks__experiments__Genetics_Trading_Part_1__trading_system_Load_Infer.ipynb",
+  "research/notebooks/experiments/ReinforcementTrading_Part_1/trading_env.py": "research/notebooks/export_sources/research__notebooks__experiments__ReinforcementTrading_Part_1__trading_env.ipynb",
+  "research/optimization/scripts/backtest_portfolio.py": "research/notebooks/export_sources/research__optimization__scripts__backtest_portfolio.ipynb",
+  "research/optimization/scripts/generate_comparison_report.py": "research/notebooks/export_sources/research__optimization__scripts__generate_comparison_report.ipynb",
+  "research/optimization/scripts/run_master_backtest.py": "research/notebooks/export_sources/research__optimization__scripts__run_master_backtest.ipynb",
+  "integrations/mt5/gateway/diagnostics/data_download.py": "research/notebooks/export_sources/integrations__mt5__gateway__diagnostics__data_download.ipynb",
+  "integrations/mt5/gateway/diagnostics/optimize_all.py": "research/notebooks/export_sources/integrations__mt5__gateway__diagnostics__optimize_all.ipynb"
+}

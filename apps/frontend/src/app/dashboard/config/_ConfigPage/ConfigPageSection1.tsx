@@ -1,0 +1,68 @@
+'use client';
+
+
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+
+import type { useConfigPageState } from "./useConfigPageState";
+
+type Context = ReturnType<typeof useConfigPageState>;
+export function ConfigPageSection1({context}: {context: Context}) {
+const { riskConfig, setRiskConfig } = context;
+return (<div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div className="space-y-2">
+                <Label htmlFor="dailyLossLimit" className="text-[var(--terminal-gray-700)]">
+                  Daily Loss Limit ($)
+                </Label>
+                <Input
+                  id="dailyLossLimit"
+                  type="number"
+                  value={riskConfig.dailyLossLimit}
+                  onChange={(e) => setRiskConfig(prev => ({
+                    ...prev,
+                    dailyLossLimit: parseFloat(e.target.value) || 0
+                  }))}
+                  className="bg-[var(--card)] border-[var(--terminal-gray-300)] text-[var(--terminal-gray-900)]"
+                  min="0"
+                  step="10"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="lotSize" className="text-[var(--terminal-gray-700)]">
+                  Lot Size
+                </Label>
+                <Input
+                  id="lotSize"
+                  type="number"
+                  value={riskConfig.lotSize}
+                  onChange={(e) => setRiskConfig(prev => ({
+                    ...prev,
+                    lotSize: parseFloat(e.target.value) || 0.01
+                  }))}
+                  className="bg-[var(--card)] border-[var(--terminal-gray-300)] text-[var(--terminal-gray-900)]"
+                  min="0.001"
+                  max="10"
+                  step="0.01"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label className="text-[var(--terminal-gray-700)]">Daily Stop Loss</Label>
+                <button
+                  type="button"
+                  onClick={() => setRiskConfig(prev => ({ ...prev, dailySlEnabled: !prev.dailySlEnabled }))}
+                  className={`mt-2 relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
+                    riskConfig.dailySlEnabled ? 'bg-[var(--terminal-orange)]' : 'bg-[var(--terminal-gray-300)]'
+                  }`}
+                >
+                  <span
+                    className={`inline-block h-4 w-4 transform rounded-full bg-[var(--card)] transition-transform ${
+                      riskConfig.dailySlEnabled ? 'translate-x-6' : 'translate-x-1'
+                    }`}
+                  />
+                </button>
+                <p className="text-xs text-[var(--terminal-gray-600)] mt-1">
+                  {riskConfig.dailySlEnabled ? 'Enabled' : 'Disabled'}
+                </p>
+              </div>
+            </div>);
+}

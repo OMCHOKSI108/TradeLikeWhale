@@ -1,0 +1,26 @@
+{
+  "strategy_name": "algorithmicstrategies-nifty50-5min-bigmove-strategy",
+  "status": "research-only",
+  "executable": false,
+  "description": "ETF, momentum/volatility and big-move strategy research",
+  "notebook": "research/notebooks/experiments/AlgorithmicStrategies/NIFTY50_5min_BigMove_Strategy.ipynb",
+  "definitions": [
+    "build_date_chunks",
+    "calc_rsi",
+    "assign_cause",
+    "RSI",
+    "ATR",
+    "VWAP_IND",
+    "VolMA",
+    "BarRange",
+    "RollMove",
+    "BigMoveMomentumRider"
+  ],
+  "source_sha256": "2fea940d5a7c3180f254227a8a87f314aab75c5a3d031f6bdcf1ff87c3f8129b",
+  "architecture": {
+    "input": "Original notebook datasets and parameters",
+    "signal": "Canonical definitions listed above",
+    "risk_and_exit": "Original notebook rules; not promoted to worker execution",
+    "execution": "Research simulation only; no automatic broker adapter"
+  }
+}

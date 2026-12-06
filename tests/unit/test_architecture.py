@@ -23,11 +23,12 @@ def test_hard_limit_and_preferred_limit():
     assert warnings
 
 
-def test_legacy_baseline_cannot_grow():
+def test_ordinary_sources_have_no_legacy_size_exemption():
     problems, _ = inspect_source("legacy.py", "# comment\n" * 202, {"legacy.py": 201})
     assert problems
     problems, _ = inspect_source("legacy.py", "# comment\n" * 200, {"legacy.py": 201})
     assert not problems
+    assert inspect_source("legacy.py", "# comment\n" * 201, {"legacy.py": 999})[0]
 
 
 def test_only_gateway_can_import_native_mt5():

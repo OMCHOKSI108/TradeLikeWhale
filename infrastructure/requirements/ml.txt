@@ -1,0 +1,5 @@
+-r research.txt
+tensorflow>=2.18,<3
+stable-baselines3>=2.5,<3
+gymnasium>=1,<2
+shimmy>=2,<3

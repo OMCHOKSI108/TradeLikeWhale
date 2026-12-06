@@ -1,0 +1,17 @@
+{
+  "strategy_name": "ascendingtrianglesbacktest-flag-pattern-5min",
+  "status": "research-only",
+  "executable": false,
+  "description": "Pivot, flag and triangle pattern research",
+  "notebook": "research/notebooks/experiments/AscendingTrianglesBacktest/Flag_Pattern_5min.ipynb",
+  "definitions": [
+    "ShortSignalStrategy"
+  ],
+  "source_sha256": "05ad6b4afd578941b1851fe73ce669d45404a7b387dfffd398a8b18ba59eeb7c",
+  "architecture": {
+    "input": "Original notebook datasets and parameters",
+    "signal": "Canonical definitions listed above",
+    "risk_and_exit": "Original notebook rules; not promoted to worker execution",
+    "execution": "Research simulation only; no automatic broker adapter"
+  }
+}

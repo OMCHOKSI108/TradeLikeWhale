@@ -1,0 +1,132 @@
+'use client';
+import { errorMessage } from '@/lib/errors';
+
+
+import { useState } from 'react';
+
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import api from '@/lib/api';
+
+import { Trade, RiskStatus } from "./definitions";
+export function useTradesPageState() {
+const [selectedTrade, setSelectedTrade] = useState<Trade | null>(null);
+const [modifyMode, setModifyMode] = useState(false);
+const [newSL, setNewSL] = useState('');
+const [newTP, setNewTP] = useState('');
+const queryClient = useQueryClient();
+const { data: tradesData, isLoading: tradesLoading, refetch: refetchTrades } = useQuery({
+    queryKey: ['trades'],
+    queryFn: () => api.get('/api/trades').then(res => res.data),
+    refetchInterval: 5000, // Refresh every 5 seconds
+  });
+const { data: riskData, isLoading: riskLoading } = useQuery({
+    queryKey: ['risk-status'],
+    queryFn: () => api.get('/api/risk-status').then(res => res.data),
+    refetchInterval: 10000, // Refresh every 10 seconds
+  });
+const handleError = (error: unknown) => {
+    console.error('Action failed:', error);
+    alert(`Action failed: ${errorMessage(error)}`);
+  };
+const closeTradeMutation = useMutation({
+    mutationFn: (ticket: number) =>
+      api.post(`/api/trades/${ticket}/close`).then(res => res.data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['trades'] });
+      queryClient.invalidateQueries({ queryKey: ['stats'] });
+    },
+    onError: handleError
+  });
+const closeAllTradesMutation = useMutation({
+    mutationFn: () =>
+      api.post('/api/trades/close-all').then(res => res.data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['trades'] });
+      queryClient.invalidateQueries({ queryKey: ['stats'] });
+    },
+    onError: handleError
+  });
+const modifyTradeMutation = useMutation({
+    mutationFn: ({ ticket, sl, tp }: { ticket: number; sl?: number; tp?: number }) =>
+      api.post(`/api/trades/${ticket}/modify`, { sl, tp }).then(res => res.data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['trades'] });
+      setModifyMode(false);
+      setSelectedTrade(null);
+      setNewSL('');
+      setNewTP('');
+    },
+    onError: handleError
+  });
+const emergencyStopMutation = useMutation({
+    mutationFn: () =>
+      api.post('/api/emergency-stop').then(res => res.data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['trades'] });
+      queryClient.invalidateQueries({ queryKey: ['config'] });
+    },
+    onError: handleError
+  });
+const trades: Trade[] = tradesData?.trades || [];
+const riskStatus: RiskStatus = riskData?.dashboard || {
+    daily_loss: 0,
+    daily_loss_limit: 0,
+    total_open_positions: 0,
+    total_margin_used: 0,
+    account_balance: 0,
+    account_equity: 0,
+    risk_level: 'low',
+  };
+const handleCloseTrade = (ticket: number) => {
+    if (window.confirm('Are you sure you want to close this trade?')) {
+      closeTradeMutation.mutate(ticket);
+    }
+  };
+const handleCloseAllTrades = () => {
+    if (window.confirm('Are you sure you want to close ALL trades? This action cannot be undone.')) {
+      closeAllTradesMutation.mutate();
+    }
+  };
+const handleEmergencyStop = () => {
+    if (window.confirm('EMERGENCY STOP: This will close all trades and stop all automated trading. Are you sure?')) {
+      emergencyStopMutation.mutate();
+    }
+  };
+const handleModifyTrade = (trade: Trade) => {
+    setSelectedTrade(trade);
+    setNewSL(trade.sl?.toString() || '');
+    setNewTP(trade.tp?.toString() || '');
+    setModifyMode(true);
+  };
+const submitModifyTrade = () => {
+    if (!selectedTrade) return;
+
+    const sl = newSL ? parseFloat(newSL) : undefined;
+    const tp = newTP ? parseFloat(newTP) : undefined;
+
+    modifyTradeMutation.mutate({
+      ticket: selectedTrade.ticket,
+      sl,
+      tp,
+    });
+  };
+const getRiskColor = (level: string) => {
+    switch (level) {
+      case 'low': return 'text-green-600';
+      case 'medium': return 'text-yellow-600';
+      case 'high': return 'text-orange-600';
+      case 'critical': return 'text-red-600';
+      default: return 'text-[var(--muted-foreground)]';
+    }
+  };
+const getRiskBg = (level: string) => {
+    switch (level) {
+      case 'low': return 'bg-green-50 border-green-200';
+      case 'medium': return 'bg-yellow-50 border-yellow-200';
+      case 'high': return 'bg-orange-50 border-orange-200';
+      case 'critical': return 'bg-red-50 border-red-200';
+      default: return 'bg-[var(--muted)] border-[var(--border)]';
+    }
+  };
+return { selectedTrade, setSelectedTrade, modifyMode, setModifyMode, newSL, setNewSL, newTP, setNewTP, queryClient, tradesData, tradesLoading, refetchTrades, riskData, riskLoading, handleError, closeTradeMutation, closeAllTradesMutation, modifyTradeMutation, emergencyStopMutation, trades, riskStatus, handleCloseTrade, handleCloseAllTrades, handleEmergencyStop, handleModifyTrade, submitModifyTrade, getRiskColor, getRiskBg };
+}

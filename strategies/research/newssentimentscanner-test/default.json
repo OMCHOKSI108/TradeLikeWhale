@@ -1,0 +1,17 @@
+{
+  "strategy_name": "newssentimentscanner-test",
+  "status": "research-only",
+  "executable": false,
+  "description": "News sentiment feature research",
+  "notebook": "research/notebooks/experiments/NewsSentimentScanner/test.ipynb",
+  "definitions": [
+    "get_vader_polarity"
+  ],
+  "source_sha256": "e6317924c4d0b64251968b90c738b56d71a5c68ea5a61215a0cd7677bfed32c9",
+  "architecture": {
+    "input": "Original notebook datasets and parameters",
+    "signal": "Canonical definitions listed above",
+    "risk_and_exit": "Original notebook rules; not promoted to worker execution",
+    "execution": "Research simulation only; no automatic broker adapter"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "strategy_name": "macd-ema-trend-strategy",
+  "status": "research-only",
+  "executable": false,
+  "description": "MACD and EMA swing, ATR, band and trailing-exit variants",
+  "notebook": "research/notebooks/experiments/MACD_EMA_Trend/strategy.ipynb",
+  "definitions": [
+    "fetch_data",
+    "ema_trend_signal",
+    "build_features",
+    "MACDEMA_SwingWindow_BE",
+    "MACDEMA_SwingWindow",
+    "MACDEMA_SwingOrATR",
+    "MACDEMA_ATRorBand",
+    "MACDEMA_ATRTrail",
+    "optimize_and_heatmap",
+    "plot_ema_macd"
+  ],
+  "source_sha256": "90a46868acae54fb18d6f22d11f205f2f1158d3cb149f09003967cbd4bb3d624",
+  "architecture": {
+    "input": "Original notebook datasets and parameters",
+    "signal": "Canonical definitions listed above",
+    "risk_and_exit": "Original notebook rules; not promoted to worker execution",
+    "execution": "Research simulation only; no automatic broker adapter"
+  }
+}

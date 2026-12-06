@@ -1,32 +1,14 @@
 # Changelog
 
-All notable changes to this project will be documented in this file.
+## Modular platform refactor
 
-## [2025-02-15]
+- One frontend, one public API, separate trading and research workers.
+- Preserved ensemble signals, five original presets, historical data and research.
+- Paper-first activation and durable commands with account execution ownership.
+- Isolated MT5 gateway/client and request journal for uncertain outcomes.
+- Responsive financial terminal styling and authenticated research/report access.
+- Docker/Vercel deployment configuration and quality/security/build CI.
+- Regression and integration tests; source-size and generated-export verification.
 
-### Added
-- Complete trading bot infrastructure with FastAPI backend
-- React frontend dashboard for real-time monitoring
-- MetaTrader 5 integration for live trading
-- Comprehensive backtesting engine with portfolio management
-- Docker containerization for easy deployment
-- Advanced ensemble trading strategy with multiple technical indicators
-- Risk management system with daily loss limits
-- Real-time trade execution and monitoring
-
-### Improved
-- Enhanced performance metrics tracking
-- Optimized database models for better scalability
-- Added comprehensive API documentation
-- Improved error handling and logging
-
-### Fixed
-- Resolved authentication issues in API endpoints
-- Fixed memory leaks in long-running processes
-- Corrected timezone handling in trade timestamps
-
-## [Future Plans]
-- Machine learning model integration for predictive analytics
-- Mobile app for trading on-the-go
-- Advanced charting and technical analysis tools
-- Social trading features and community integration
+Local and CI verification results are recorded in docs/VALIDATION.md. A source refactor
+does not establish live-broker readiness or future strategy profitability.

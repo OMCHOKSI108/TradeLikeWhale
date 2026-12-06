@@ -65,12 +65,15 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install pip-audit bandit
       - run: python -m pip_audit -r infrastructure/requirements/research.txt
-      - run: python -m bandit -r apps core shared integrations -x integrations/mt5/gateway/diagnostics -ll
-      - run: docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:v8.24.3 dir /repo --redact --no-banner
+      - if: ${{ !cancelled() }}
+        run: python -m bandit -r apps core shared integrations -x integrations/mt5/gateway/diagnostics -ll
+      - if: ${{ !cancelled() }}
+        run: docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:v8.24.3 dir /repo --redact --no-banner
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm audit --audit-level=high
+      - if: ${{ !cancelled() }}
+        run: npm audit --audit-level=high
         working-directory: apps/frontend
   docker:
     runs-on: ubuntu-latest

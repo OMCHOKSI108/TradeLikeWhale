@@ -13,7 +13,7 @@ const [readFilter, setReadFilter] = useState<string>('unread');
 const [showSettings, setShowSettings] = useState<boolean>(false);
 const [selectedNotifications, setSelectedNotifications] = useState<Set<number>>(new Set());
 const queryClient = useQueryClient();
-const { data: notifications, isLoading, refetch } = useQuery({
+const { data: notifications = [], isLoading, refetch } = useQuery({
     queryKey: ['notifications', typeFilter, priorityFilter, readFilter],
     queryFn: async () => {
       const params = new URLSearchParams();

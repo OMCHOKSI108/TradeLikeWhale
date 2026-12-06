@@ -39,9 +39,9 @@ return (<Card className="glass-card border-0">
                           borderRadius: '6px',
                           color: '#F9FAFB'
                         }}
-                        formatter={(value: number | undefined, name: string | undefined) => [
-                          name === 'profit' ? formatCurrency(value || 0) :
-                          name === 'win_rate' ? formatPercentage(value || 0) : (value || 0),
+                        formatter={(value, name) => [
+                          name === 'profit' ? formatCurrency(Number(value ?? 0)) :
+                          name === 'win_rate' ? formatPercentage(Number(value ?? 0)) : (Number(value ?? 0)),
                           name === 'profit' ? 'Profit' :
                           name === 'win_rate' ? 'Win Rate' : 'Trades'
                         ]}

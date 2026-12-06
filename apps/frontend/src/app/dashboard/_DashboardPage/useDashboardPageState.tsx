@@ -40,7 +40,7 @@ const riskStatus: RiskStatus = riskData?.dashboard || {
     account_equity: 0,
     risk_level: 'low',
   };
-const config = configData || {};
+const config = configData ?? { is_running: false, symbols_enabled: [] };
 const handleToggleEngine = () => {
     const action = stats.running ? 'stop' : 'start';
     toggleEngineMutation.mutate(action);

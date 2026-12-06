@@ -84,7 +84,7 @@ return (<div className="px-6 pb-6">
                           borderRadius: '6px',
                           color: '#F9FAFB'
                         }}
-                        formatter={(value: number | undefined) => [formatCurrency(value || 0), 'Profit']}
+                        formatter={(value) => [formatCurrency(Number(value ?? 0)), 'Profit']}
                       />
                     </RechartsPieChart>
                   </ResponsiveContainer>

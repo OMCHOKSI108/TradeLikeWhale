@@ -139,7 +139,7 @@ export const apiCall = async (method: 'GET' | 'POST' | 'PUT' | 'DELETE', url: st
     const config = {
       method,
       url,
-      ...(data && { data }),
+      ...(data !== undefined ? { data } : {}),
     };
     const response = await api(config);
     return response.data;

@@ -17,5 +17,15 @@ def test_compose_contains_one_frontend_and_separate_workers():
     }
     assert "MT5_PASSWORD" not in services["api"]["environment"]
     assert "MT5_GATEWAY_TOKEN" not in services["research-worker"]["environment"]
-    assert services["api"]["environment"]["TRADING_ENABLED"] == "false"
-    assert services["research-worker"]["environment"]["ALLOW_LIVE_TRADING"] == "false"
+    for service in services.values():
+        environment = service.get("environment", {})
+        assert not {
+            "TRADING_MODE",
+            "TRADING_ENABLED",
+            "ALLOW_LIVE_TRADING",
+            "DEFAULT_LOT_SIZE",
+            "RISK_PER_TRADE",
+            "MAX_POSITIONS",
+            "DAILY_LOSS_LIMIT",
+            "MAX_DRAWDOWN_PERCENT",
+        }.intersection(environment)

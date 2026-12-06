@@ -1,5 +1,6 @@
 import logging
 import time
+from dataclasses import replace
 from uuid import uuid4
 
 from apps.worker.monitoring.snapshot import publish, synchronize
@@ -20,24 +21,32 @@ logger = logging.getLogger(__name__)
 
 class TradingRuntime:
     def __init__(self, settings):
-        self.settings = settings
-        self.gate = ActivationGate(settings)
+        config = load_config()
+        self.settings = replace(
+            settings,
+            trading_mode=config.trading_mode,
+            trading_enabled=config.trading_enabled,
+            allow_live_trading=config.allow_live_trading,
+            risk_per_trade=config.risk_per_trade,
+            max_positions=config.max_positions,
+            max_drawdown=config.max_drawdown_percent / 100,
+        )
+        self.gate = ActivationGate(self.settings)
         self.broker = (
             PaperBroker(state=read_state("paper"))
-            if settings.trading_mode == "paper"
-            else GatewayBroker(settings.mt5_gateway_url, settings.mt5_gateway_token)
+            if self.settings.trading_mode == "paper"
+            else GatewayBroker(self.settings.mt5_gateway_url, self.settings.mt5_gateway_token)
         )
         self.feed = ReplayFeed()
         self.owner = str(uuid4())
         self.last_bars, self.metadata = {}, {}
         self.daily_pnl, self.last_error = 0.0, None
-        self.max_positions = settings.max_positions
-        self.max_drawdown = settings.max_drawdown
-        self.account = "paper" if settings.trading_mode == "paper" else settings.mt5_account_id
+        self.max_positions = self.settings.max_positions
+        self.max_drawdown = self.settings.max_drawdown
+        self.account = "paper" if self.settings.trading_mode == "paper" else self.settings.mt5_account_id
         if not self.account or not renew_lease(self.account, self.owner):
             raise RuntimeError("Account execution lease is already owned or unconfigured")
         write_state("symbols", self.broker.symbols())
-        config = load_config()
         config.is_running = False
         save_config(config)
         self.last_sync = 0.0
@@ -46,10 +55,55 @@ class TradingRuntime:
         if not renew_lease(self.account, self.owner):
             self.gate.stop()
             raise RuntimeError("Account execution lease lost")
+        config = load_config()
+        self.gate.update_settings(
+            replace(
+                self.settings,
+                trading_enabled=config.trading_enabled,
+                allow_live_trading=config.allow_live_trading,
+                risk_per_trade=config.risk_per_trade,
+                max_positions=config.max_positions,
+                max_drawdown=config.max_drawdown_percent / 100,
+            )
+        )
         command = claim(KINDS)
         if command:
             dispatch(command, self.broker, self.gate)
         config = load_config()
+        requested_settings = replace(
+            self.settings,
+            trading_mode=config.trading_mode,
+            trading_enabled=config.trading_enabled,
+            allow_live_trading=config.allow_live_trading,
+            risk_per_trade=config.risk_per_trade,
+            max_positions=config.max_positions,
+            max_drawdown=config.max_drawdown_percent / 100,
+        )
+        if requested_settings.trading_mode != self.settings.trading_mode:
+            if self.gate.active or self.broker.positions():
+                self.gate.stop()
+                config.is_running = False
+                save_config(config)
+                self.last_error = "Stop trading and close positions before changing execution mode"
+                publish(self)
+                return
+            if hasattr(self.broker, "close_connection"):
+                self.broker.close_connection()
+            self.settings = requested_settings
+            self.broker = (
+                PaperBroker(state=read_state("paper"))
+                if self.settings.trading_mode == "paper"
+                else GatewayBroker(self.settings.mt5_gateway_url, self.settings.mt5_gateway_token)
+            )
+            self.account = "paper" if self.settings.trading_mode == "paper" else self.settings.mt5_account_id
+            if not self.account or not renew_lease(self.account, self.owner):
+                raise RuntimeError("Account execution lease is already owned or unconfigured")
+            write_state("symbols", self.broker.symbols())
+        else:
+            self.settings = requested_settings
+        self.gate.update_settings(self.settings)
+        self.max_positions = config.max_positions
+        self.max_drawdown = config.max_drawdown_percent / 100
         drawdown = publish(self)
         if (
             config.daily_sl_enabled and self.daily_pnl < -config.daily_loss_limit

@@ -8,6 +8,9 @@ class ActivationGate:
         self._settings = settings
         self._active = False
 
+    def update_settings(self, settings: Settings) -> None:
+        self._settings = settings
+
     @property
     def active(self) -> bool:
         return self._active

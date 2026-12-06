@@ -24,6 +24,12 @@ class Configuration(UserConfig):
     symbols_enabled: list[str] = Field(default_factory=list, max_length=100)
     strategy_params: dict = Field(default_factory=dict)
     is_running: bool = False
+    trading_mode: Literal["paper", "live"] = "live"
+    trading_enabled: bool = False
+    allow_live_trading: bool = False
+    risk_per_trade: float = Field(0.01, gt=0, le=1)
+    max_positions: int = Field(5, ge=1, le=100)
+    max_drawdown_percent: float = Field(10, gt=0, le=100)
 
 
 def command(kind, payload, email, key=None):
@@ -50,6 +56,9 @@ def configuration(email=Depends(verify_token)):
 @router.post("/config")
 def update_configuration(body: Configuration, email=Depends(verify_token)):
     from core.strategies.parameters import validate_parameters
+
+    if body.trading_mode != "live":
+        raise HTTPException(422, "Only live MT5 execution is supported by this deployment")
 
     try:
         for value in body.strategy_params.values():

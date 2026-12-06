@@ -11,6 +11,18 @@ export function ConfigPageSection1({context}: {context: Context}) {
 const { riskConfig, setRiskConfig } = context;
 return (<div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               <div className="space-y-2">
+                <Label>Account Mode</Label>
+                <div className="border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-sm font-semibold uppercase tracking-wide">Real MT5 account</div>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="riskPerTrade">Risk Per Trade</Label>
+                <Input id="riskPerTrade" type="number" value={riskConfig.riskPerTrade} onChange={(e) => setRiskConfig(prev => ({ ...prev, riskPerTrade: parseFloat(e.target.value) || 0.01 }))} min="0.001" max="1" step="0.001" />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="maxPositions">Maximum Positions</Label>
+                <Input id="maxPositions" type="number" value={riskConfig.maxPositions} onChange={(e) => setRiskConfig(prev => ({ ...prev, maxPositions: parseInt(e.target.value, 10) || 1 }))} min="1" max="100" step="1" />
+              </div>
+              <div className="space-y-2">
                 <Label htmlFor="dailyLossLimit" className="text-[var(--terminal-gray-700)]">
                   Daily Loss Limit ($)
                 </Label>
@@ -26,6 +38,18 @@ return (<div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                   min="0"
                   step="10"
                 />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="maxDrawdownPercent">Maximum Drawdown (%)</Label>
+                <Input id="maxDrawdownPercent" type="number" value={riskConfig.maxDrawdownPercent} onChange={(e) => setRiskConfig(prev => ({ ...prev, maxDrawdownPercent: parseFloat(e.target.value) || 1 }))} min="0.1" max="100" step="0.1" />
+              </div>
+              <div className="space-y-2">
+                <Label>Trade</Label>
+                <button type="button" aria-pressed={riskConfig.tradingEnabled} onClick={() => setRiskConfig(prev => ({ ...prev, tradingEnabled: !prev.tradingEnabled }))} className="block border border-[var(--border-strong)] px-3 py-2 text-xs font-semibold uppercase tracking-wide">{riskConfig.tradingEnabled ? '▪ ENABLED' : '▫ DISABLED'}</button>
+              </div>
+              <div className="space-y-2">
+                <Label>Live Trading Authorization</Label>
+                <button type="button" aria-pressed={riskConfig.allowLiveTrading} onClick={() => setRiskConfig(prev => ({ ...prev, allowLiveTrading: !prev.allowLiveTrading }))} className="block border border-[var(--trade-short)] px-3 py-2 text-xs font-semibold uppercase tracking-wide text-[var(--trade-short)]">{riskConfig.allowLiveTrading ? '▪ AUTHORIZED' : '▫ BLOCKED'}</button>
               </div>
               <div className="space-y-2">
                 <Label htmlFor="lotSize" className="text-[var(--terminal-gray-700)]">

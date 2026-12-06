@@ -15,7 +15,7 @@ from fastapi.security import OAuth2PasswordRequestForm, OAuth2PasswordBearer
 from fastapi.responses import JSONResponse
 
 from server.auth import Token, create_access_token, verify_token, ACCESS_TOKEN_EXPIRE_MINUTES, pwd_context
-from server.bot_engine import MT5Trader
+from server.bot_engine import trader
 from server.db_models import load_config, save_config
 from server.watchdog import start_watchdog
 from server.symbols_router import router as symbols_router
@@ -38,7 +38,6 @@ app = FastAPI(
 )
 
 # Global trader instance (used by startup/shutdown events and endpoints)
-trader = MT5Trader()
 
 # CORS - Allow Vercel or Localhost
 _cors_origins_raw = os.getenv("CORS_ORIGINS", "*")
@@ -69,22 +68,8 @@ async def global_exception_handler(request: Request, exc: Exception):
 
 @app.on_event("startup")
 async def startup_event():
-    # Auto-start trading loop on backend startup (default behavior)
-    try:
-        # Default ON. Set AUTO_START_BOT=0/false/no to disable.
-        auto_start = os.getenv("AUTO_START_BOT", "1").lower() in {"1", "true", "yes"}
-        config = load_config()
-        if auto_start:
-            if not getattr(config, "is_running", False):
-                config.is_running = True
-                save_config(config)
-                logger.info("AUTO_START_BOT enabled: set is_running=True")
-
-            logger.info("Auto-starting bot...")
-            trader.start()
-            start_watchdog(trader)
-    except Exception as e:
-        logger.error(f"Startup Error: {e}")
+    """Starting the API must never activate trading or change running state."""
+    logger.info("TradeLikeWhale API ready; trading requires explicit activation")
 
 @app.on_event("shutdown")
 async def shutdown_event():

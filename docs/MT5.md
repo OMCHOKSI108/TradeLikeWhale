@@ -11,9 +11,9 @@ References:
 
 ## Supported architecture
 
-Ubuntu runs the frontend, API, trading worker, research worker, PostgreSQL, and Redis.
-A Windows host runs the terminal and `integrations/mt5/gateway`. The Linux worker talks
-to the gateway over private connectivity. The gateway has no strategy or dashboard.
+Docker runs the frontend, API, trading worker, PostgreSQL, and Redis. A gateway host
+runs the MT5 terminal and `integrations/mt5/gateway`. The Docker worker talks to the
+gateway over private connectivity. The gateway has no strategy or dashboard.
 
 On Windows, install Python 3.12, the broker's terminal, and this repository. Then:
 
@@ -23,7 +23,9 @@ python -m pip install -r infrastructure/requirements/gateway.txt
 
 Supply the gateway process environment using your service manager:
 `MT5_LOGIN`, `MT5_PASSWORD`, `MT5_SERVER`, optional `MT5_PATH`, `MT5_ACCOUNT_ID`,
-`MT5_GATEWAY_TOKEN` (32+ random characters), `MT5_JOURNAL`, and `ALLOW_LIVE_TRADING`.
+`MT5_GATEWAY_TOKEN` (32+ random characters), `MT5_JOURNAL`, and
+`ALLOW_LIVE_TRADING=true`. Never commit these values or put terminal credentials in
+the frontend environment.
 The account ID must match the terminal's actual account. Gateway mutations default to
 disabled, even when the terminal is already logged in.
 
@@ -37,9 +39,10 @@ Expose that localhost service only through an authenticated TLS proxy or private
 network tunnel. Set the Linux worker's `MT5_GATEWAY_URL`, `MT5_GATEWAY_TOKEN`, and
 `MT5_ACCOUNT_ID`. Native login credentials remain on the terminal host.
 
-`TRADING_MODE=live`, `TRADING_ENABLED=true`, and `ALLOW_LIVE_TRADING=true` authorize the
-worker to accept an explicit start command. Setting those variables is not itself a
-start command. The gateway also requires its own mutation permission.
+The frontend configuration must show `Account Mode: Real MT5 account` and `Trade:
+ENABLED`. The worker still requires the explicit Start command, and the gateway must
+have `ALLOW_LIVE_TRADING=true`. These are independent controls; changing the UI
+toggle alone does not authorize the gateway.
 
 ## Recovery
 

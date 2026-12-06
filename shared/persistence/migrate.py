@@ -1,6 +1,6 @@
 """Initial schema bootstrap. Subsequent schema changes require a numbered revision."""
 
-from sqlalchemy import Column, Integer, MetaData, Table, insert, select, text
+from sqlalchemy import Column, Integer, MetaData, Table, insert, inspect, select, text
 
 from shared.persistence import models  # noqa: F401
 from shared.persistence.database import Base, configure
@@ -23,16 +23,27 @@ def migrate(url=None):
         if revision not in (None, 1):
             raise RuntimeError("Unsupported schema version; refusing automatic modification")
         Base.metadata.create_all(connection)
+        columns = {column["name"] for column in inspect(connection).get_columns("config")}
+        additions = {
+            "trading_mode": "VARCHAR(16) NOT NULL DEFAULT 'live'",
+            "trading_enabled": "BOOLEAN NOT NULL DEFAULT FALSE",
+            "allow_live_trading": "BOOLEAN NOT NULL DEFAULT FALSE",
+            "risk_per_trade": "DOUBLE PRECISION NOT NULL DEFAULT 0.01",
+            "max_positions": "INTEGER NOT NULL DEFAULT 5",
+            "max_drawdown_percent": "DOUBLE PRECISION NOT NULL DEFAULT 10.0",
+        }
+        for name, definition in additions.items():
+            if name not in columns:
+                connection.execute(text(f"ALTER TABLE config ADD COLUMN {name} {definition}"))
+        connection.execute(text("UPDATE config SET trading_mode = 'live' WHERE trading_mode = 'paper'"))
         existing = connection.execute(select(AppConfig.id).where(AppConfig.id == 1)).scalar()
         if existing is None:
-            import os
-
             connection.execute(
                 insert(AppConfig).values(
                     id=1,
                     is_running=False,
-                    lot_size=float(os.getenv("DEFAULT_LOT_SIZE", "0.01")),
-                    daily_loss_limit=float(os.getenv("DAILY_LOSS_LIMIT", "50")),
+                    lot_size=0.01,
+                    daily_loss_limit=50.0,
                 )
             )
         if revision is None:

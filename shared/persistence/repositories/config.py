@@ -1,5 +1,4 @@
 import json
-import os
 from typing import Any
 
 from pydantic import BaseModel
@@ -16,6 +15,12 @@ class UserConfig(BaseModel):
     daily_sl_enabled: bool = True
     lot_size: float = 0.01
     active_strategy_name: str | None = None
+    trading_mode: str = "live"
+    trading_enabled: bool = False
+    allow_live_trading: bool = False
+    risk_per_trade: float = 0.01
+    max_positions: int = 5
+    max_drawdown_percent: float = 10.0
 
 
 def load_config() -> UserConfig:
@@ -26,8 +31,8 @@ def load_config() -> UserConfig:
         if not config:
             config = AppConfig(
                 id=1,
-                lot_size=float(os.getenv("DEFAULT_LOT_SIZE", "0.01")),
-                daily_loss_limit=float(os.getenv("DAILY_LOSS_LIMIT", "50")),
+                lot_size=0.01,
+                daily_loss_limit=50.0,
             )
             db.add(config)
             db.commit()
@@ -46,6 +51,12 @@ def load_config() -> UserConfig:
             daily_sl_enabled=config.daily_sl_enabled,
             lot_size=config.lot_size,
             active_strategy_name=config.active_strategy_name,
+            trading_mode=config.trading_mode,
+            trading_enabled=config.trading_enabled,
+            allow_live_trading=config.allow_live_trading,
+            risk_per_trade=config.risk_per_trade,
+            max_positions=config.max_positions,
+            max_drawdown_percent=config.max_drawdown_percent,
         )
     finally:
         db.close()

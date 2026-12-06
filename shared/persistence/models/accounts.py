@@ -29,3 +29,9 @@ class AppConfig(Base):
         String, default="EURUSD,GBPUSD,USDJPY,BTCUSD#,ETHUSD#"
     )
     strategy_params_str: Mapped[str] = mapped_column(String, default="{}")
+    trading_mode: Mapped[str] = mapped_column(String, default="live")
+    trading_enabled: Mapped[bool] = mapped_column(Boolean, default=False)
+    allow_live_trading: Mapped[bool] = mapped_column(Boolean, default=False)
+    risk_per_trade: Mapped[float] = mapped_column(Float, default=0.01)
+    max_positions: Mapped[int] = mapped_column(Integer, default=5)
+    max_drawdown_percent: Mapped[float] = mapped_column(Float, default=10.0)

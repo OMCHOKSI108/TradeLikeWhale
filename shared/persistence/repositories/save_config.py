@@ -20,6 +20,12 @@ def save_config(new_conf: UserConfig):
         config.daily_sl_enabled = new_conf.daily_sl_enabled
         config.lot_size = new_conf.lot_size
         config.active_strategy_name = new_conf.active_strategy_name
+        config.trading_mode = new_conf.trading_mode
+        config.trading_enabled = new_conf.trading_enabled
+        config.allow_live_trading = new_conf.allow_live_trading
+        config.risk_per_trade = new_conf.risk_per_trade
+        config.max_positions = new_conf.max_positions
+        config.max_drawdown_percent = new_conf.max_drawdown_percent
         db.commit()
     finally:
         db.close()

@@ -1,0 +1,54 @@
+---> Treat trading like science: create simple hypotheses, measure and test them against real market data, accept when you're wrong, and make decisions based on probability rather than the desire to be certain.
+
+
+Don't believe—test.
+Don't try to predict with certainty.
+Measure what you can measure.
+Use numbers and evidence.
+Build hypotheses and test them against actual market behavior.
+If the evidence proves your idea wrong, accept it.
+A losing trade doesn't necessarily mean a bad system.
+Don't demand certainty from an uncertain market.
+Think in probabilities, not guarantees.
+Keep models simple and testable rather than unnecessarily complicated.
+
+--> The author's idea is that successful trend following isn't about predicting the future or having the highest IQ—it is about having a simple, measurable system, controlling risk, and having the discipline to follow it even when the market becomes difficult.
+
+--> Campbell emphasizes that mathematics and the signal generator are only one part of the complete investment process.
+
+A successful system also needs:
+
+Portfolio construction
+Risk management
+Trade execution
+Capital management
+Leverage management
+
+So:
+
+Signal → Risk → Position sizing → Execution → Portfolio management
+
+A good entry/exit algorithm alone is not enough.
+
+
+-----> The problem is that once people become comfortable with an assumption, they may:
+
+stop questioning it,
+ignore evidence against it,
+focus on small details instead of questioning the basic assumption.
+
+So the broader lesson is: don't become so attached to your assumptions that you stop seeing what the evidence actually says.
+
+---> The argument is that significant wealth can instead come from consistent returns compounded over a long period.
+
+Even a lower annual return can become substantial if it is maintained and compounded for decades.
+
+
+---> But compounding is nonlinear:
+
+profits become part of the capital base → the larger capital base produces larger profits → those profits are reinvested → growth accelerates.
+
+
+---> The chapter argues that successful investing is less about constantly predicting the next move and more about avoiding devastating losses, achieving sustainable returns, reinvesting them, and giving compounding enough time to produce nonlinear growth.
+
+

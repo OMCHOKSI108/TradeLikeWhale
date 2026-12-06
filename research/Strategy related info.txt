@@ -1,0 +1,122 @@
+----> Technical analysis should be a process
+
+Your chart should lead to a predefined sequence:
+1. Identify market
+        ↓
+2. Determine trend condition
+        ↓
+3. Entry signal?
+        ↓
+4. Calculate volatility
+        ↓
+5. Calculate position size
+        ↓
+6. Define stop
+        ↓
+7. Enter
+        ↓
+8. Manage according to rules
+        ↓
+9. Exit according to rules
+
+
+
+
+
+
+
+
+
+---->But trend following asks:
+
+"Has the trend ended according to my rules?"
+
+If not, remain in the trade.
+
+This is crucial because trend-following returns can be highly nonlinear.
+
+---> Volatility matters
+
+The chapters emphasize that trend followers control what they can control.
+
+One of those things is volatility.
+
+A market that moves:
+
+100 → 101 → 100.5 → 101.2
+
+is very different from:
+
+100 → 110 → 94 → 115
+
+You shouldn't necessarily use the same position size for both.
+
+A common concept is:
+
+Higher volatility → smaller position
+
+and:
+
+Lower volatility → potentially larger position
+
+One common volatility measure is ATR (Average True Range).
+
+For example:
+
+Risk per trade = $1,000
+Stop distance = 5 × ATR
+
+Position size can then be calculated from your predefined risk.
+
+The exact multiplier is strategy-specific.
+
+
+-----> Possible systematic exits include:
+
+trailing stop,
+moving-average exit, good for longer timeframes like 5 mins not in 1 min
+channel breakdown, 
+volatility-based stop,
+opposite breakout--> if in 1 min timeframe lower lows happen or down channel forms and it breakdowns then exit
+
+
+---> Don't use too many indicators
+
+
+------> If you want a short checklist to keep beside your chart, use this:
+
+TREND
+Identify whether a meaningful trend exists.
+Don't force a trend into sideways markets.
+Don't predict tops and bottoms.
+Don't assume a historical pattern must repeat.
+ENTRY
+Use a predefined objective signal.
+Breakouts are one possible trend-following entry.
+Don't enter because of news, opinions, or FOMO.
+Don't wait for perfect certainty.
+RISK
+Define risk before entry.
+Use volatility when determining position size.
+Keep losses small enough that one trade doesn't damage the account.
+Never increase risk simply because you're losing.
+POSITION
+Don't average down purely because price fell.
+Don't randomly add to positions.
+Don't reduce a winning position just because you're afraid of losing unrealized profit.
+EXIT
+Define the exit before entering.
+Let the trend determine when to exit.
+Don't attempt to sell the exact top.
+Don't exit merely because the market has already moved a lot.
+Exit when your objective trend/risk rule says so.
+PSYCHOLOGY
+Accept that losses are normal.
+Don't need to be right on every trade.
+Don't confuse a winning trade with a good decision.
+Don't confuse a losing trade with a bad decision.
+Follow the process.
+Stay curious.
+Don't overcomplicate the system.
+
+

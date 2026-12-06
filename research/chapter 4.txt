@@ -1,0 +1,73 @@
+--> Convergent styles:
+
+World knowable
+Stable world
+Mean-reverting
+Short volatility
+Arbitrage-based
+
+-->Divergent styles:
+
+World uncertain
+Unstable world
+Mean-fleeing
+Long volatility
+Trend Following
+
+Convergent styles: assume the world is stable, markets are knowable, prices revert to the mean, and volatility decreases.
+Divergent styles (Trend Following): assume the world is uncertain and unstable, prices can continue moving away from averages, and volatility creates opportunities.
+
+the author presents September 11, like the Enron collapse and the California energy crisis, as another example of how systematic trend following responds to market movements instead of attempting to predict unexpected events.
+
+The chapter argues that research, analyst opinions, and financial statements did not prevent these losses, while market price trends reflected the changing situation
+
+The LTCM case shows how a highly successful hedge fund, built on complex mathematical models, high leverage, and assumptions of stable markets, collapsed when market conditions became extreme. At the same time, systematic trend-following firms profited because they followed existing market trends rather than relying on theoretical models. The chapter ends by describing how LTCM was rescued through a Federal Reserve-led bailout, which the author believes became a precedent for future financial bailouts.
+
+---> Jerry Parker's View
+
+Jerry Parker highlights three characteristics of trend following:
+
+Transparent: Trend followers trade on regulated exchanges where prices are publicly available. Clients can clearly see the positions being held.
+Understandable: Their strategies are simple, systematic, and do not rely on highly complex mathematical models that only specialists understand.
+No "Rock Star" Managers: Trend followers do not depend on celebrity fund managers or secret strategies. Their focus is on disciplined execution rather than reputation or sophistication.
+
+---> According to Dunn, LTCM's main problems were:
+
+Assuming prices would always revert to the mean.
+Adding to losing positions instead of limiting losses.
+Lacking a strict risk management and exit strategy.
+Taking large positions in illiquid markets, making it difficult to exit.
+Running out of capital before prices eventually recovered.
+s
+
+
+---> Niederhoffer: Mean-reversion + large positions + no strong fail-safe → extreme moves caused margin pressure and near-total loss.
+Instead: Define exits, control position size, don’t add blindly to losers, and keep enough capital to survive extreme moves.
+
+
+----> Leeson: Kept buying the falling Nikkei after the Kobe earthquake → huge losses → Barings collapsed.
+Trend followers: Reacted to the resulting trends and profited from the market movement.
+
+
+----> MG became trapped in a huge losing crude-oil position and kept holding it, while trend followers stayed short, allowed profits to run, and exited only when their system indicated the downtrend had ended.
+
+---> resons for market crash
+The problem:
+
+Banks increased exposure to earn larger returns.
+Their risk models underestimated the impact of extreme shocks.
+During a panic, many institutions try to exit positions simultaneously.
+Everyone selling at once creates crowded exits.
+Falling prices then force further selling, creating a chain reaction.
+
+Potential triggers mentioned include a dollar collapse, huge oil-price spike, or emerging-market crisis.
+
+---> Trend following: Reacts to surprises.
+VaR: Measures volatility, not full risk.
+Extreme events: Happen more often than models expect.
+Human mistakes: Tend to repeat.
+Models: Cannot predict the future.
+Leverage: Makes unexpected moves much more dangerous.
+Unknown risks: Can come from unexpected sources.
+React > Predict: Follow actual market movement.
+Right door late > wrong door early.

@@ -7,9 +7,6 @@ x-database: &database
   JWT_SECRET: ${JWT_SECRET:-}
   DATA_DIR: /app/data
   REPORTS_DIR: /app/reports
-  DEFAULT_LOT_SIZE: ${DEFAULT_LOT_SIZE:-0.01}
-  DAILY_LOSS_LIMIT: ${DAILY_LOSS_LIMIT:-500}
-  RISK_PER_TRADE: ${RISK_PER_TRADE:-0.01}
 
 x-ready: &ready
   postgres:
@@ -71,9 +68,6 @@ services:
       target: api
     environment:
       <<: *database
-      TRADING_MODE: ${TRADING_MODE:-paper}
-      TRADING_ENABLED: 'false'
-      ALLOW_LIVE_TRADING: 'false'
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
     ports:
       - '127.0.0.1:8000:8000'
@@ -96,14 +90,11 @@ services:
       target: worker
     environment:
       <<: *database
-      TRADING_MODE: ${TRADING_MODE:-paper}
-      TRADING_ENABLED: ${TRADING_ENABLED:-false}
-      ALLOW_LIVE_TRADING: ${ALLOW_LIVE_TRADING:-false}
       MT5_ACCOUNT_ID: ${MT5_ACCOUNT_ID:-}
       MT5_GATEWAY_URL: ${MT5_GATEWAY_URL:-}
       MT5_GATEWAY_TOKEN: ${MT5_GATEWAY_TOKEN:-}
-      MAX_POSITIONS: ${MAX_POSITIONS:-5}
-      MAX_DRAWDOWN_PERCENT: ${MAX_DRAWDOWN_PERCENT:-10}
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
     volumes:
       - ./data:/app/data:ro
       - ./reports:/app/reports:ro
@@ -123,9 +114,6 @@ services:
         INCLUDE_ML: ${INCLUDE_ML:-false}
     environment:
       <<: *database
-      TRADING_MODE: paper
-      TRADING_ENABLED: 'false'
-      ALLOW_LIVE_TRADING: 'false'
       MODELS_DIR: /app/models
     volumes:
       - ./data:/app/data:ro

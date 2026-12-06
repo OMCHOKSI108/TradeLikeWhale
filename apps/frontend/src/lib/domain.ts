@@ -6,6 +6,12 @@ export interface UserConfiguration {
   strategy_params: Record<string, unknown>;
   is_running: boolean;
   active_strategy_name?: string | null;
+  trading_mode: 'paper' | 'live';
+  trading_enabled: boolean;
+  allow_live_trading: boolean;
+  risk_per_trade: number;
+  max_positions: number;
+  max_drawdown_percent: number;
 }
 
 export interface StrategySummary {

@@ -14,6 +14,12 @@ const [riskConfig, setRiskConfig] = useState({
     dailyLossLimit: 100,
     dailySlEnabled: true,
     lotSize: 0.01,
+    tradingMode: 'live' as 'paper' | 'live',
+    tradingEnabled: false,
+    allowLiveTrading: false,
+    riskPerTrade: 0.01,
+    maxPositions: 5,
+    maxDrawdownPercent: 10,
   });
 const [strategyParams, setStrategyParams] = useState<Record<string, unknown>>({});
 const [paramsScope, setParamsScope] = useState<string>('global');
@@ -27,6 +33,12 @@ if (currentConfig && currentConfig !== previousConfig) {
         dailyLossLimit: currentConfig.daily_loss_limit,
         dailySlEnabled: currentConfig.daily_sl_enabled ?? true,
         lotSize: currentConfig.lot_size ?? 0.01,
+        tradingMode: 'live',
+        tradingEnabled: currentConfig.trading_enabled,
+        allowLiveTrading: currentConfig.allow_live_trading,
+        riskPerTrade: currentConfig.risk_per_trade,
+        maxPositions: currentConfig.max_positions,
+        maxDrawdownPercent: currentConfig.max_drawdown_percent,
       });
       setStrategyParams(currentConfig.strategy_params || {});
       setParamsScope('global');
@@ -52,51 +64,37 @@ const setScopedParams = (newParams: StrategyParams) => {
       [paramsScope]: newParams,
     }));
   };
+const configPayload = (symbols = selectedSymbols) => ({
+  daily_loss_limit: riskConfig.dailyLossLimit,
+  daily_sl_enabled: riskConfig.dailySlEnabled,
+  lot_size: riskConfig.lotSize,
+  symbols_enabled: symbols,
+  strategy_params: strategyParams,
+  is_running: currentConfig?.is_running ?? false,
+  trading_mode: riskConfig.tradingMode,
+  trading_enabled: riskConfig.tradingEnabled,
+  allow_live_trading: riskConfig.allowLiveTrading,
+  risk_per_trade: riskConfig.riskPerTrade,
+  max_positions: riskConfig.maxPositions,
+  max_drawdown_percent: riskConfig.maxDrawdownPercent,
+});
 const handleSymbolAdd = (symbol: string) => {
     const newSymbols = [...selectedSymbols, symbol];
     setSelectedSymbols(newSymbols);
     // Auto-save symbol configuration
-    updateConfigMutation.mutate({
-      daily_loss_limit: riskConfig.dailyLossLimit,
-      daily_sl_enabled: riskConfig.dailySlEnabled,
-      lot_size: riskConfig.lotSize,
-      symbols_enabled: newSymbols,
-      strategy_params: strategyParams,
-      is_running: currentConfig?.is_running ?? false
-    });
+    updateConfigMutation.mutate(configPayload(newSymbols));
   };
 const handleSymbolRemove = (symbol: string) => {
     const newSymbols = selectedSymbols.filter(s => s !== symbol);
     setSelectedSymbols(newSymbols);
     // Auto-save symbol configuration
-    updateConfigMutation.mutate({
-      daily_loss_limit: riskConfig.dailyLossLimit,
-      daily_sl_enabled: riskConfig.dailySlEnabled,
-      lot_size: riskConfig.lotSize,
-      symbols_enabled: newSymbols,
-      strategy_params: strategyParams,
-      is_running: currentConfig?.is_running ?? false
-    });
+    updateConfigMutation.mutate(configPayload(newSymbols));
   };
 const handleRiskUpdate = () => {
-    updateConfigMutation.mutate({
-      daily_loss_limit: riskConfig.dailyLossLimit,
-      daily_sl_enabled: riskConfig.dailySlEnabled,
-      lot_size: riskConfig.lotSize,
-      symbols_enabled: selectedSymbols,
-      strategy_params: strategyParams,
-      is_running: currentConfig?.is_running ?? false
-    });
+    updateConfigMutation.mutate(configPayload());
   };
 const handleStrategyUpdate = () => {
-    updateConfigMutation.mutate({
-      daily_loss_limit: riskConfig.dailyLossLimit,
-      daily_sl_enabled: riskConfig.dailySlEnabled,
-      lot_size: riskConfig.lotSize,
-      symbols_enabled: selectedSymbols,
-      strategy_params: strategyParams,
-      is_running: currentConfig?.is_running ?? false
-    });
+    updateConfigMutation.mutate(configPayload());
   };
 return { currentConfig, isLoading, selectedSymbols, setSelectedSymbols, riskConfig, setRiskConfig, strategyParams, setStrategyParams, paramsScope, setParamsScope, updateConfigMutation, getScopedParams, setScopedParams, handleSymbolAdd, handleSymbolRemove, handleRiskUpdate, handleStrategyUpdate };
 }

@@ -10,6 +10,9 @@ from integrations.mt5.gateway.session import MAGIC, lock, terminal
 def authorized():
     if os.getenv("ALLOW_LIVE_TRADING", "false").lower() != "true":
         raise PermissionError("Gateway order execution is disabled")
+    from integrations.mt5.gateway.verification import verify_connection
+
+    verify_connection()
 
 
 def submit(payload):

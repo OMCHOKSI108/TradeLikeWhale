@@ -90,8 +90,10 @@ services:
       target: worker
     environment:
       <<: *database
+      TRADING_MODE: ${TRADING_MODE:-paper}
+      ALLOW_LIVE_TRADING: ${ALLOW_LIVE_TRADING:-false}
       MT5_ACCOUNT_ID: ${MT5_ACCOUNT_ID:-}
-      MT5_GATEWAY_URL: ${MT5_GATEWAY_URL:-}
+      MT5_GATEWAY_URL: ${MT5_GATEWAY_URL:-http://mt5-gateway:8010}
       MT5_GATEWAY_TOKEN: ${MT5_GATEWAY_TOKEN:-}
     extra_hosts:
       - 'host.docker.internal:host-gateway'
@@ -100,6 +102,55 @@ services:
       - ./reports:/app/reports:ro
     depends_on: *ready
     mem_limit: 1g
+    restart: unless-stopped
+    init: true
+
+  mt5-terminal:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/mt5-terminal.Dockerfile
+    environment:
+      MT5_HOST: 0.0.0.0
+      MT5_LOGIN: ${MT5_LOGIN:-}
+      MT5_PASSWORD: ${MT5_PASSWORD:-}
+      MT5_SERVER: ${MT5_SERVER:-}
+      NOVNC_HOST: 127.0.0.1
+      VNC_PASSWORD: ${MT5_VNC_PASSWORD:-}
+    entrypoint: [/bin/sh, -c]
+    command: ["rm -f /opt/wineprefix/drive_c/server && ln -sf /usr/bin/wine /usr/local/bin/wine64 && wineboot -u >/tmp/wineboot.log 2>&1 && exec /app/src/main.sh"]
+    expose:
+      - '18812'
+    volumes:
+      - mt5_terminal_data_v13:/opt/wineprefix
+    restart: unless-stopped
+    init: true
+
+  mt5-gateway:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/gateway.Dockerfile
+    environment:
+      MT5_BRIDGE_HOST: mt5-terminal
+      MT5_BRIDGE_PORT: 18812
+      MT5_ACCOUNT_ID: ${MT5_ACCOUNT_ID:-}
+      MT5_LOGIN: ${MT5_LOGIN:-}
+      MT5_PASSWORD: ${MT5_PASSWORD:-}
+      MT5_SERVER: ${MT5_SERVER:-}
+      MT5_GATEWAY_TOKEN: ${MT5_GATEWAY_TOKEN:-}
+      ALLOW_LIVE_TRADING: ${ALLOW_LIVE_TRADING:-false}
+      MT5_JOURNAL: /var/lib/tradelikewhale/mt5-gateway.sqlite3
+    expose:
+      - '8010'
+    depends_on:
+      - mt5-terminal
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8010/healthz', timeout=5)"]
+      interval: 15s
+      timeout: 8s
+      retries: 10
+      start_period: 30s
+    volumes:
+      - mt5_gateway_data:/var/lib/tradelikewhale
     restart: unless-stopped
     init: true
 
@@ -144,3 +195,7 @@ volumes:
   postgres_data:
   redis_data:
   model_data:
+  mt5_terminal_data:
+  mt5_terminal_data_v12:
+  mt5_terminal_data_v13:
+  mt5_gateway_data:

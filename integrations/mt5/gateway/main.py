@@ -3,11 +3,12 @@
 import os
 import secrets
 
-from fastapi import Depends, FastAPI, Header, HTTPException
+from fastapi import APIRouter, Depends, FastAPI, Header, HTTPException
 from pydantic import BaseModel, Field
 
 from integrations.mt5.gateway import orders, reads
 from integrations.mt5.gateway.session import lock
+from integrations.mt5.gateway.verification import verify_connection
 
 
 def authenticate(authorization: str = Header()):
@@ -27,9 +28,35 @@ class Order(BaseModel):
 
 
 def create_app():
-    app = FastAPI(title="TradeLikeWhale terminal adapter", dependencies=[Depends(authenticate)])
+    app = FastAPI(title="TradeLikeWhale terminal adapter")
 
-    @app.get("/v1/{operation}")
+    @app.get("/healthz")
+    def healthz():
+        try:
+            return verify_connection()
+        except Exception as error:
+            raise HTTPException(503, str(error)) from error
+
+    @app.get("/diagnostics")
+    def diagnostics():
+        try:
+            result = verify_connection()
+            available_symbols = reads.symbols()
+            result["symbols_accessible"] = bool(available_symbols)
+            diagnostic_symbol = os.getenv("MT5_DIAGNOSTIC_SYMBOL", "EURUSD")
+            if diagnostic_symbol not in available_symbols and available_symbols:
+                diagnostic_symbol = available_symbols[0]
+            result["diagnostic_symbol"] = diagnostic_symbol
+            result["historical_data_accessible"] = bool(
+                available_symbols and reads.candles(diagnostic_symbol, "1hr")["bars"]
+            )
+            return result
+        except Exception as error:
+            raise HTTPException(503, str(error)) from error
+
+    protected = APIRouter(dependencies=[Depends(authenticate)])
+
+    @protected.get("/v1/{operation}")
     def read(operation: str, symbol: str = "", timeframe: str = "1hr", request_id: str = ""):
         try:
             with lock:
@@ -45,7 +72,7 @@ def create_app():
         except (ValueError, RuntimeError) as error:
             raise HTTPException(503, str(error)) from error
 
-    @app.post("/v1/submit")
+    @protected.post("/v1/submit")
     def submit(body: Order):
         try:
             return orders.submit(body.model_dump())
@@ -54,7 +81,7 @@ def create_app():
         except ValueError as error:
             raise HTTPException(422, str(error)) from error
 
-    @app.post("/v1/{operation}")
+    @protected.post("/v1/{operation}")
     def mutation(operation: str, body: dict):
         if operation not in {"close", "modify"}:
             raise HTTPException(404, "Unknown operation")
@@ -65,4 +92,5 @@ def create_app():
         except (ValueError, RuntimeError) as error:
             raise HTTPException(422, str(error)) from error
 
+    app.include_router(protected)
     return app

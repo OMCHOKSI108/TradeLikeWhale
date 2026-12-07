@@ -1,0 +1,24 @@
+FROM python:3.12-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PYTHONPATH=/app
+
+WORKDIR /app
+
+COPY infrastructure/requirements/api.txt /requirements/api.txt
+COPY infrastructure/requirements/gateway.txt /requirements/gateway.txt
+RUN pip install --no-cache-dir -r /requirements/api.txt -r /requirements/gateway.txt
+
+COPY core core
+COPY integrations/mt5/gateway integrations/mt5/gateway
+COPY shared shared
+
+RUN useradd --create-home --uid 1000 gateway \
+    && mkdir -p /var/lib/tradelikewhale \
+    && chown -R gateway:gateway /app /var/lib/tradelikewhale
+
+USER gateway
+EXPOSE 8010
+
+CMD ["python", "-m", "uvicorn", "integrations.mt5.gateway.main:create_app", "--factory", "--host", "0.0.0.0", "--port", "8010"]

@@ -4,3 +4,4 @@ pydantic==2.13.4
 MetaTrader5==5.0.6231; sys_platform == 'win32'
 
 python-dotenv>=1,<2
+mt5linux==1.1.1

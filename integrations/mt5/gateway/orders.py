@@ -68,7 +68,10 @@ def submit(payload):
             raise ValueError("Missing broker symbol or quote")
         side = payload["action"]
         digits = int(info.digits)
-        price = round(float(tick.ask if side == "BUY" else tick.bid), digits)
+        market_price = round(float(tick.ask if side == "BUY" else tick.bid), digits)
+        requested_price = float(payload.get("price", 0))
+        pending = requested_price > 0
+        price = round(requested_price, digits) if pending else market_price
         volume = _step_round(payload["volume"], info.volume_step, info.volume_min, info.volume_max)
         sl, tp = (float(payload[key]) for key in ["stop_loss", "take_profit"])
         point = float(info.point)
@@ -91,20 +94,28 @@ def submit(payload):
         if previous:
             return previous
         filling = _filling_mode(mt5, info)
+        if pending:
+            if side == "BUY":
+                order_type = mt5.ORDER_TYPE_BUY_LIMIT if price < market_price else mt5.ORDER_TYPE_BUY_STOP
+            else:
+                order_type = mt5.ORDER_TYPE_SELL_LIMIT if price > market_price else mt5.ORDER_TYPE_SELL_STOP
+        else:
+            order_type = mt5.ORDER_TYPE_BUY if side == "BUY" else mt5.ORDER_TYPE_SELL
         request = {
-            "action": mt5.TRADE_ACTION_DEAL,
+            "action": mt5.TRADE_ACTION_PENDING if pending else mt5.TRADE_ACTION_DEAL,
             "symbol": symbol,
             "volume": volume,
-            "type": mt5.ORDER_TYPE_BUY if side == "BUY" else mt5.ORDER_TYPE_SELL,
+            "type": order_type,
             "price": price,
             "sl": sl,
             "tp": tp,
-            "deviation": 20,
             "magic": MAGIC,
             "comment": tag,
             "type_time": mt5.ORDER_TIME_GTC,
             "type_filling": filling,
         }
+        if not pending:
+            request["deviation"] = 20
         check = mt5.order_check(request=request)
         if check is None or check.retcode != 0:
             return journal.finish(payload["request_id"], "rejected")
@@ -112,7 +123,16 @@ def submit(payload):
         if result is None:
             return journal.finish(payload["request_id"], "unknown")
         # Partial fills require reconciliation, never blind resubmission.
-        status = "accepted" if result.retcode == mt5.TRADE_RETCODE_DONE else "unknown"
+        # A pending order has no fill to be partial about until it later
+        # triggers; it's "accepted" once placed. Some broker servers report
+        # that with TRADE_RETCODE_DONE instead of the documented
+        # TRADE_RETCODE_PLACED, so accept either for a pending order.
+        done_codes = (
+            {mt5.TRADE_RETCODE_DONE, mt5.TRADE_RETCODE_PLACED}
+            if pending
+            else {mt5.TRADE_RETCODE_DONE}
+        )
+        status = "accepted" if result.retcode in done_codes else "unknown"
         return journal.finish(
             payload["request_id"], status, str(result.order) if result.order else None
         )

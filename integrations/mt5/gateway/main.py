@@ -27,11 +27,12 @@ class Order(BaseModel):
     take_profit: str
     stop_loss_points: str = "0"
     take_profit_points: str = "0"
+    price: str = "0"
 
     # orders.py float()-parses these regardless of whether they arrive as a
     # string or a number; only the stricter str type was rejecting a bare
     # JSON number such as {"volume": 0.01} with a 422 before any MT5 call.
-    @field_validator("volume", "stop_loss", "take_profit", mode="before")
+    @field_validator("volume", "stop_loss", "take_profit", "price", mode="before")
     @classmethod
     def _numbers_as_strings(cls, value):
         return str(value) if isinstance(value, (int, float)) else value

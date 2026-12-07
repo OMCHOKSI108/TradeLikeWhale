@@ -52,7 +52,11 @@ class PaperBroker:
         quote = self.state["quotes"].get(intent.symbol)
         result = OrderResult(intent.request_id, "rejected")
         if quote:
-            price = quote["ask"] if intent.action == "BUY" else quote["bid"]
+            # ponytail: no resting order book here; a nonzero intent.price fills
+            # immediately at that price instead of waiting to be touched.
+            price = float(intent.price) or (
+                quote["ask"] if intent.action == "BUY" else quote["bid"]
+            )
             validate_order(
                 intent.action,
                 price,

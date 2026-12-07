@@ -29,6 +29,7 @@ class ManualOrder(BaseModel):
     stop_loss_points: float = Field(default=0, ge=0)
     take_profit_points: float = Field(default=0, ge=0)
     risk_percent: float = Field(default=1.0, ge=0, le=100)
+    price: float = Field(default=0, ge=0)
 
 
 @router.post("/api/trades/order", status_code=202)

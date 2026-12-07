@@ -22,6 +22,7 @@ def dispatch(command, broker, gate):
                 take_profit=Decimal(str(payload["take_profit"])),
                 stop_loss_points=Decimal(str(payload.get("stop_loss_points", 0))),
                 take_profit_points=Decimal(str(payload.get("take_profit_points", 0))),
+                price=Decimal(str(payload.get("price", 0))),
             ))
             if result.status not in {"accepted", "rejected"}:
                 raise RuntimeError(f"Order result requires reconciliation: {result.status}")

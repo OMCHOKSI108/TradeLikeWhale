@@ -26,6 +26,7 @@ class OrderIntent:
     take_profit: Decimal
     stop_loss_points: Decimal = Decimal("0")
     take_profit_points: Decimal = Decimal("0")
+    price: Decimal = Decimal("0")  # 0 = market order; otherwise a pending order at this price
 
 
 @dataclass(frozen=True, slots=True)

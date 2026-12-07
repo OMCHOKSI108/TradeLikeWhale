@@ -1,0 +1,74 @@
+import pandas as pd
+import pytest
+
+from core.strategies.ensemble.implementation import EnsembleStrategy
+from research.backtesting.workflow.signals import (
+    prepare_frame,
+    signal_series,
+    warmup_bars,
+)
+from tests.unit.backtest_support import PARAMS, make_frame
+
+INDICATORS = [
+    "ema_fast_opt",
+    "ema_slow_opt",
+    "rsi_opt",
+    "macd_opt",
+    "macd_signal_opt",
+    "bb_upper_opt",
+    "bb_lower_opt",
+    "adx",
+    "stoch_k",
+    "momentum",
+    "volume_ratio",
+    "atr",
+]
+
+
+def test_only_closed_history_changes_indicator_values():
+    frame = make_frame()
+    full = prepare_frame(frame, PARAMS)
+    cutoff = 300
+    prefix = prepare_frame(frame.iloc[: cutoff + 1].copy(), PARAMS)
+    for column in INDICATORS:
+        assert prefix.loc[cutoff, column] == pytest.approx(
+            full.loc[cutoff, column], rel=1e-12, abs=1e-12
+        )
+
+
+def test_future_bars_do_not_change_past_signals():
+    frame = make_frame()
+    full_signals = signal_series(prepare_frame(frame, PARAMS), PARAMS)
+    cutoff = 300
+    past_signals = signal_series(prepare_frame(frame.iloc[: cutoff + 1].copy(), PARAMS), PARAMS)
+    assert past_signals == full_signals[: cutoff + 1]
+
+
+def test_warmup_bars_are_hold_and_actions_are_known():
+    frame = make_frame()
+    prepared = prepare_frame(frame, PARAMS)
+    actions = signal_series(prepared, PARAMS)
+    warmup = warmup_bars(PARAMS)
+    assert set(actions) <= {"BUY", "SELL", "HOLD"}
+    assert all(action == "HOLD" for action in actions[:warmup])
+    assert any(action != "HOLD" for action in actions[warmup:])
+
+
+def test_signal_series_matches_the_live_ensemble_contract():
+    frame = make_frame()
+    prepared = prepare_frame(frame, PARAMS)
+    actions = signal_series(prepared, PARAMS)
+    strategy = EnsembleStrategy(config=PARAMS)
+    warmup = warmup_bars(PARAMS)
+    for index in range(warmup, len(prepared)):
+        action, _ = strategy.generate_signal(prepared.iloc[index])
+        expected = action if action in {"BUY", "SELL"} else "HOLD"
+        assert actions[index] == expected
+
+
+def test_prepare_requires_ohlcv_and_preserves_utc():
+    frame = make_frame(60)
+    prepared = prepare_frame(frame, PARAMS)
+    assert isinstance(prepared["ts"].dtype, pd.DatetimeTZDtype)
+    with pytest.raises(ValueError, match="missing columns"):
+        prepare_frame(frame.drop(columns=["volume"]), PARAMS)

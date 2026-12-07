@@ -1,0 +1,245 @@
+{
+  "avg_bars_held": 9.36,
+  "avg_loss": -14.10905,
+  "avg_win": 17.71373,
+  "best_trade": 96.090263,
+  "calendar": "fx",
+  "commission": 0.0,
+  "data_end": "2026-01-13 11:45:00",
+  "data_start": "2025-01-13 12:00:00",
+  "expectancy": -6.021856,
+  "exposure_pct": 12.9541,
+  "final_balance": 99.840064,
+  "final_equity": 10000.0,
+  "gross_loss": 5093.367105,
+  "gross_profit": 2178.788774,
+  "initial_balance": 10000.0,
+  "losing_streaks": [
+    {
+      "end": "2025-07-29 16:30:00",
+      "net_pnl": -74.170425,
+      "start": "2025-07-18 07:00:00",
+      "trades": 16
+    },
+    {
+      "end": "2025-04-02 12:15:00",
+      "net_pnl": -234.47879,
+      "start": "2025-03-27 12:45:00",
+      "trades": 12
+    },
+    {
+      "end": "2025-02-17 14:45:00",
+      "net_pnl": -475.164373,
+      "start": "2025-02-09 22:15:00",
+      "trades": 11
+    },
+    {
+      "end": "2025-05-21 05:00:00",
+      "net_pnl": -160.541427,
+      "start": "2025-05-14 17:00:00",
+      "trades": 11
+    },
+    {
+      "end": "2025-03-17 15:30:00",
+      "net_pnl": -293.246456,
+      "start": "2025-03-10 11:15:00",
+      "trades": 10
+    }
+  ],
+  "losses": 361,
+  "max_drawdown": 0.0,
+  "max_drawdown_pct": 0.0,
+  "max_drawdown_peak": null,
+  "max_drawdown_trough": null,
+  "max_losing_streak": 16,
+  "max_losing_streak_pnl": -74.170425,
+  "max_winning_streak": 4,
+  "monthly": [
+    {
+      "end_balance": null,
+      "losses": 23,
+      "month": "2025-01",
+      "net_pnl": -800.182873,
+      "profit_factor": 0.2901,
+      "return_pct": 0.0,
+      "start_balance": null,
+      "trades": 29,
+      "win_rate": 20.69,
+      "wins": 6
+    },
+    {
+      "end_balance": null,
+      "losses": 30,
+      "month": "2025-02",
+      "net_pnl": -566.08558,
+      "profit_factor": 0.4791,
+      "return_pct": 0.0,
+      "start_balance": null,
+      "trades": 43,
+      "win_rate": 30.23,
+      "wins": 13
+    },
+    {
+      "end_balance": null,
+      "losses": 31,
+      "month": "2025-03",
+      "net_pnl": -623.835593,
+      "profit_factor": 0.2348,
+      "return_pct": 0.0,
+      "start_balance": null,
+      "trades": 37,
+      "win_rate": 16.22,
+      "wins": 6
+    },
+    {
+      "end_balance": null,
+      "losses": 30,
+      "month": "2025-04",
+      "net_pnl": -25.997705,
+      "profit_factor": 0.9485,
+      "return_pct": 0.0,
+      "start_balance": null,
+      "trades": 46,
+      "win_rate": 34.78,
+      "wins": 16
+    },
+    {
+      "end_balance": null,
+      "losses": 43,
+      "month": "2025-05",
+      "net_pnl": -369.627719,
+      "profit_factor": 0.3184,
+      "return_pct": 0.0,
+      "start_balance": null,
+      "trades": 53,
+      "win_rate": 18.87,
+      "wins": 10
+    },
+    {
+      "end_balance": null,
+      "losses": 30,
+      "month": "2025-06",
+      "net_pnl": -122.112057,
+      "profit_factor": 0.5164,
+      "return_pct": 0.0,
+      "start_balance": null,
+      "trades": 40,
+      "win_rate": 25.0,
+      "wins": 10
+    },
+    {
+      "end_balance": null,
+      "losses": 34,
+      "month": "2025-07",
+      "net_pnl": -144.566942,
+      "profit_factor": 0.296,
+      "return_pct": 0.0,
+      "start_balance": null,
+      "trades": 42,
+      "win_rate": 19.05,
+      "wins": 8
+    },
+    {
+      "end_balance": null,
+      "losses": 31,
+      "month": "2025-08",
+      "net_pnl": -74.305382,
+      "profit_factor": 0.5089,
+      "return_pct": 0.0,
+      "start_balance": null,
+      "trades": 45,
+      "win_rate": 31.11,
+      "wins": 14
+    },
+    {
+      "end_balance": null,
+      "losses": 21,
+      "month": "2025-09",
+      "net_pnl": -16.614284,
+      "profit_factor": 0.7658,
+      "return_pct": 0.0,
+      "start_balance": null,
+      "trades": 34,
+      "win_rate": 38.24,
+      "wins": 13
+    },
+    {
+      "end_balance": null,
+      "losses": 37,
+      "month": "2025-10",
+      "net_pnl": -55.04933,
+      "profit_factor": 0.6132,
+      "return_pct": 0.0,
+      "start_balance": null,
+      "trades": 51,
+      "win_rate": 27.45,
+      "wins": 14
+    },
+    {
+      "end_balance": null,
+      "losses": 44,
+      "month": "2025-11",
+      "net_pnl": -94.753013,
+      "profit_factor": 0.434,
+      "return_pct": 0.0,
+      "start_balance": null,
+      "trades": 55,
+      "win_rate": 20.0,
+      "wins": 11
+    },
+    {
+      "end_balance": null,
+      "losses": 7,
+      "month": "2025-12",
+      "net_pnl": -21.447855,
+      "profit_factor": 0.2197,
+      "return_pct": 0.0,
+      "start_balance": null,
+      "trades": 9,
+      "win_rate": 22.22,
+      "wins": 2
+    }
+  ],
+  "monthly_note": "net_pnl is realized PnL by exit month; return_pct = net_pnl / month-start balance",
+  "net_profit": -9900.159936,
+  "positive_months": 0,
+  "preset": "trend_vol",
+  "profit_factor": 0.4278,
+  "return_pct": -99.001599,
+  "rows": 34985,
+  "sharpe": 0.0,
+  "signals": {
+    "bars_in_market": 4532,
+    "buy": 283,
+    "sell": 241
+  },
+  "skipped": 40,
+  "symbol": "BTCUSD",
+  "timeframe": "15min",
+  "total_months": 12,
+  "total_r": -154.768169,
+  "total_trades": 484,
+  "win_rate": 25.41,
+  "winning_streaks": [
+    {
+      "end": "2025-02-28 03:45:00",
+      "net_pnl": 178.533387,
+      "start": "2025-02-26 15:45:00",
+      "trades": 4
+    },
+    {
+      "end": "2025-04-29 04:15:00",
+      "net_pnl": 77.735204,
+      "start": "2025-04-27 02:30:00",
+      "trades": 4
+    },
+    {
+      "end": "2025-02-18 18:30:00",
+      "net_pnl": 28.603742,
+      "start": "2025-02-18 08:00:00",
+      "trades": 2
+    }
+  ],
+  "wins": 123,
+  "worst_trade": -64.592468
+}

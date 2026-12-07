@@ -12,7 +12,16 @@ from shared.persistence.state import write_state
 
 KINDS = [
     f"research:{kind}"
-    for kind in ["backtest", "optimize", "master", "portfolio", "ma_atr", "train_lstm", "train_rl"]
+    for kind in [
+        "backtest",
+        "optimize",
+        "master",
+        "portfolio",
+        "ma_atr",
+        "strategy_backtest",
+        "train_lstm",
+        "train_rl",
+    ]
 ]
 
 

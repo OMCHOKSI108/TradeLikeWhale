@@ -1,0 +1,585 @@
+//+------------------------------------------------------------------+
+//| TrendlineBreakEA.mq5  —  trend_vol preset                        |
+//| EA port of "Trendlines with Breaks [LuxAlgo]"                    |
+//| Original: (c) LuxAlgo, CC BY-NC-SA 4.0                           |
+//| https://creativecommons.org/licenses/by-nc-sa/4.0/               |
+//| This derivative must keep attribution, stay non-commercial and   |
+//| be shared under the same licence.                                |
+//|                                                                  |
+//| Logic (same as the Pine indicator, non-repainting):              |
+//|  - Pivot high/low confirmed after 'length' bars                  |
+//|  - Slope = ATR / Stdev / Linreg based, times multiplier          |
+//|  - Upper trendline slopes down from last pivot high              |
+//|  - Lower trendline slopes up from last pivot low                 |
+//|  - BUY  when close breaks above the down-sloping upper line      |
+//|  - SELL when close breaks below the up-sloping lower line        |
+//|  - Signal fires once per pivot (0 -> 1 transition)               |
+//|  - Entry on the open of the bar after the breakout bar closes    |
+//|  - TP = RR x SL distance (default 1:2.5)                         |
+//|  - Breakeven + ATR trailing stop once in profit                   |
+//|                                                                  |
+//| trend_vol preset (XAUUSD M15, backtested 2023-2026):             |
+//|  - trend_filter = TF_HTF_EMA  (H4 EMA50 replaces ADX+EMA gate)  |
+//|  - rr            = 4.0        (wider target, same stop sizing)   |
+//|  - min_atr_pct   = 0.12 %     (volatility floor: skip low-vol    |
+//|                                 entries where ATR/close < 0.12%) |
+//|  Result: 754 trades, PF 1.21, +186% return, Sharpe 1.31,         |
+//|          max DD -18%, 32.9% win rate  (in-sample, forward-test   |
+//|          before trading real money).                              |
+//+------------------------------------------------------------------+
+#property copyright "Port of LuxAlgo Trendlines with Breaks (CC BY-NC-SA 4.0)"
+#property version   "1.10"
+#property strict
+
+#include <Trade/Trade.mqh>
+
+enum ENUM_SLOPE_METHOD { SLOPE_ATR = 0, SLOPE_STDEV = 1, SLOPE_LINREG = 2 };
+enum ENUM_SL_MODE      { SL_ATR = 0, SL_SWING = 1, SL_CANDLE = 2 };
+enum ENUM_TREND_FILTER { TF_OFF = 0, TF_ADX = 1, TF_EMA = 2, TF_ADX_EMA = 3, TF_HTF_EMA = 4 };
+
+input group "=== Trendline settings (LuxAlgo) ==="
+input int                InpLength       = 14;          // Swing Detection Lookback
+input double             InpSlopeMult    = 1.0;         // Slope multiplier
+input ENUM_SLOPE_METHOD  InpSlopeMethod  = SLOPE_ATR;   // Slope calculation method
+
+input group "=== Stop loss / Take profit ==="
+input ENUM_SL_MODE       InpSLMode       = SL_ATR;      // SL placement
+input int                InpSLAtrPeriod  = 14;          // ATR period (for SL_ATR)
+input double             InpSLAtrMult    = 1.5;         // ATR multiplier (for SL_ATR)
+input double             InpSLBufferPts  = 0;           // Extra buffer in points (swing/candle SL)
+input double             InpRR           = 4.0;         // Risk:Reward — trend_vol preset (was 2.5)
+input double             InpMaxRiskAtr   = 0;           // Skip trade if SL > X*ATR (0 = off)
+
+input group "=== Trend filter (only trade when market is trending) ==="
+// trend_vol: TF_HTF_EMA replaces the default TF_ADX_EMA.
+// The H4 EMA50 filter removed the deep 2024 drawdown hole that the ADX gate
+// was creating and roughly doubled R across the full sample.
+input ENUM_TREND_FILTER  InpTrendFilter   = TF_HTF_EMA; // Filter mode — trend_vol preset (was TF_ADX_EMA)
+input int                InpAdxPeriod     = 14;         // ADX period (unused in TF_HTF_EMA mode)
+input double             InpAdxMin        = 22.0;       // Min ADX (unused in TF_HTF_EMA mode)
+input bool               InpAdxDirection  = true;       // DI direction (unused in TF_HTF_EMA mode)
+input int                InpEmaPeriod     = 50;         // Trend EMA period (unused in TF_HTF_EMA mode)
+input int                InpEmaSlopeBars  = 5;          // EMA slope lookback bars
+input ENUM_TIMEFRAMES    InpHtf           = PERIOD_H4;  // Higher timeframe for HTF EMA filter
+input int                InpHtfEmaPeriod  = 50;         // HTF EMA period
+
+input group "=== Volatility floor (trend_vol) ==="
+// Skip entries when ATR/close < InpMinAtrPct.  Eliminates low-volatility
+// noise trades.  Set to 0.0 to disable.  trend_vol uses 0.12 (%).
+input double             InpMinAtrPct    = 0.12;        // Min ATR as % of close (0 = off)
+
+input group "=== Breakeven & trailing stop ==="
+input bool               InpUseBreakEven   = true;      // Move SL to breakeven
+input double             InpBreakEvenR     = 1.0;       // Breakeven trigger (in R)
+input double             InpBreakEvenPts   = 0;         // Breakeven lock-in (points beyond entry)
+input bool               InpUseTrailing    = true;      // Use ATR trailing stop
+input double             InpTrailStartR    = 1.5;       // Start trailing at X R profit
+input int                InpTrailAtrPeriod = 14;        // Trailing ATR period
+input double             InpTrailAtrMult   = 1.5;       // Trail distance = ATR x this
+input double             InpTrailStepPts   = 10;        // Min SL improvement per modify (points)
+
+input group "=== Money management ==="
+input bool               InpUseRisk      = true;        // Use risk % position sizing
+input double             InpRiskPercent  = 1.0;         // Risk % of balance per trade
+input double             InpFixedLot     = 0.10;        // Fixed lot (if risk % is off)
+
+input group "=== Trade handling ==="
+input bool               InpAllowBuy         = true;    // Allow buys
+input bool               InpAllowSell        = true;    // Allow sells
+input bool               InpCloseOnOpposite  = false;   // Close open trade on opposite signal
+input int                InpMaxSpreadPts     = 0;       // Max spread in points (0 = off)
+input int                InpDeviation        = 20;      // Slippage (points)
+input long               InpMagic            = 20260607;// Magic number
+input string             InpComment          = "TLBreak";// Order comment
+input int                InpReplayBars       = 1500;    // Bars replayed to rebuild indicator state
+
+CTrade trade;
+datetime g_lastBar = 0;
+int      g_trailAtr = INVALID_HANDLE;
+int      g_adx      = INVALID_HANDLE;
+int      g_ema      = INVALID_HANDLE;
+int      g_htfEma   = INVALID_HANDLE;
+
+struct SignalState
+{
+   bool   buy;
+   bool   sell;
+   double lastPivotHigh;
+   double lastPivotLow;
+   double atrSL;
+   double candleHigh;
+   double candleLow;
+};
+
+//+------------------------------------------------------------------+
+int OnInit()
+{
+   if(InpLength < 2 || InpRR <= 0 || InpReplayBars < 4 * InpLength + 20)
+   {
+      Print("Invalid inputs.");
+      return INIT_PARAMETERS_INCORRECT;
+   }
+   trade.SetExpertMagicNumber(InpMagic);
+   trade.SetDeviationInPoints(InpDeviation);
+   trade.SetTypeFillingBySymbol(_Symbol);
+
+   g_trailAtr = iATR(_Symbol, _Period, InpTrailAtrPeriod);
+   if(g_trailAtr == INVALID_HANDLE)
+   {
+      Print("Failed to create ATR handle for trailing.");
+      return INIT_FAILED;
+   }
+
+   g_adx    = iADX(_Symbol, _Period, InpAdxPeriod);
+   g_ema    = iMA(_Symbol, _Period, InpEmaPeriod, 0, MODE_EMA, PRICE_CLOSE);
+   g_htfEma = iMA(_Symbol, InpHtf, InpHtfEmaPeriod, 0, MODE_EMA, PRICE_CLOSE);
+   if(g_adx == INVALID_HANDLE || g_ema == INVALID_HANDLE || g_htfEma == INVALID_HANDLE)
+   {
+      Print("Failed to create trend filter indicator handles.");
+      return INIT_FAILED;
+   }
+   return INIT_SUCCEEDED;
+}
+
+void OnDeinit(const int reason)
+{
+   if(g_trailAtr != INVALID_HANDLE) IndicatorRelease(g_trailAtr);
+   if(g_adx      != INVALID_HANDLE) IndicatorRelease(g_adx);
+   if(g_ema      != INVALID_HANDLE) IndicatorRelease(g_ema);
+   if(g_htfEma   != INVALID_HANDLE) IndicatorRelease(g_htfEma);
+}
+
+//+------------------------------------------------------------------+
+//| Wilder RMA ATR (matches Pine ta.atr)                             |
+//+------------------------------------------------------------------+
+void CalcATR(const MqlRates &r[], int n, int period, double &out[])
+{
+   ArrayResize(out, n);
+   ArrayInitialize(out, EMPTY_VALUE);
+   double sum = 0.0, rma = 0.0;
+   for(int i = 0; i < n; i++)
+   {
+      double tr;
+      if(i == 0)
+         tr = r[i].high - r[i].low;
+      else
+         tr = MathMax(r[i].high - r[i].low,
+              MathMax(MathAbs(r[i].high - r[i - 1].close),
+                      MathAbs(r[i].low  - r[i - 1].close)));
+      if(i < period - 1)
+         sum += tr;
+      else if(i == period - 1)
+      {
+         sum += tr;
+         rma = sum / period;
+         out[i] = rma;
+      }
+      else
+      {
+         rma = (rma * (period - 1) + tr) / period;
+         out[i] = rma;
+      }
+   }
+}
+
+//+------------------------------------------------------------------+
+//| Slope at bar i (chronological index)                             |
+//+------------------------------------------------------------------+
+double SlopeAt(const MqlRates &r[], int i, const double &atr[])
+{
+   int L = InpLength;
+   if(i < L - 1) return EMPTY_VALUE;
+
+   if(InpSlopeMethod == SLOPE_ATR)
+   {
+      if(atr[i] == EMPTY_VALUE) return EMPTY_VALUE;
+      return atr[i] / L * InpSlopeMult;
+   }
+
+   if(InpSlopeMethod == SLOPE_STDEV)
+   {
+      double mean = 0.0;
+      for(int k = i - L + 1; k <= i; k++) mean += r[k].close;
+      mean /= L;
+      double var = 0.0;
+      for(int k = i - L + 1; k <= i; k++) var += MathPow(r[k].close - mean, 2);
+      var /= L; // population stdev, like Pine
+      return MathSqrt(var) / L * InpSlopeMult;
+   }
+
+   // Linreg
+   double sc = 0.0, sci = 0.0, si = 0.0;
+   for(int k = i - L + 1; k <= i; k++)
+   {
+      sc  += r[k].close;
+      sci += r[k].close * k;
+      si  += k;
+   }
+   double cov = sci / L - (sc / L) * (si / L);
+   double varN = ((double)L * L - 1.0) / 12.0;
+   return MathAbs(cov) / varN / 2.0 * InpSlopeMult;
+}
+
+//+------------------------------------------------------------------+
+//| Replays history to rebuild the Pine state, returns signal on the |
+//| last closed bar                                                  |
+//+------------------------------------------------------------------+
+bool Evaluate(SignalState &s)
+{
+   s.buy = false; s.sell = false;
+
+   MqlRates r[];
+   ArraySetAsSeries(r, false);                       // r[0] oldest ... r[n-1] last closed bar
+   int n = CopyRates(_Symbol, _Period, 1, InpReplayBars, r);
+   if(n < 4 * InpLength + 10) return false;
+
+   double atrSlope[], atrSL[];
+   CalcATR(r, n, InpLength, atrSlope);
+   CalcATR(r, n, InpSLAtrPeriod, atrSL);
+
+   double upper = 0.0, lower = 0.0, slopePH = 0.0, slopePL = 0.0;
+   int    upos = 0, dnos = 0;
+   bool   havePH = false, havePL = false;
+   double lastPH = 0.0, lastPL = 0.0;
+
+   for(int i = 0; i < n; i++)
+   {
+      int prevUpos = upos, prevDnos = dnos;
+
+      double slope = SlopeAt(r, i, atrSlope);
+      if(slope == EMPTY_VALUE) continue;
+
+      // Pivot detection: candidate bar p, confirmed at bar i
+      bool isH = false, isL = false;
+      int  p = i - InpLength;
+      if(p >= InpLength)
+      {
+         isH = true; isL = true;
+         for(int k = p - InpLength; k <= i; k++)
+         {
+            if(k == p) continue;
+            if(r[k].high > r[p].high) isH = false;
+            if(r[k].low  < r[p].low)  isL = false;
+         }
+      }
+
+      // upper = ph ? ph : upper - slope_ph
+      if(isH)
+      {
+         slopePH = slope; upper = r[p].high; upos = 0; havePH = true; lastPH = upper;
+      }
+      else if(havePH)
+         upper -= slopePH;
+
+      // lower = pl ? pl : lower + slope_pl
+      if(isL)
+      {
+         slopePL = slope; lower = r[p].low; dnos = 0; havePL = true; lastPL = lower;
+      }
+      else if(havePL)
+         lower += slopePL;
+
+      // Breakouts (same thresholds as Pine)
+      if(havePH && !isH && r[i].close > upper - slopePH * InpLength) upos = 1;
+      if(havePL && !isL && r[i].close < lower + slopePL * InpLength) dnos = 1;
+
+      if(i == n - 1)
+      {
+         s.buy  = (upos == 1 && prevUpos == 0);
+         s.sell = (dnos == 1 && prevDnos == 0);
+      }
+   }
+
+   s.lastPivotHigh = lastPH;
+   s.lastPivotLow  = lastPL;
+   s.atrSL         = (atrSL[n - 1] == EMPTY_VALUE) ? 0.0 : atrSL[n - 1];
+   s.candleHigh    = r[n - 1].high;
+   s.candleLow     = r[n - 1].low;
+
+   // Volatility floor (trend_vol preset: InpMinAtrPct = 0.12 %).
+   // Skip entries when ATR/close is below the threshold.  Low-volatility bars
+   // produce narrow stops that magnify the per-point execution cost relative to
+   // expected R and generate most of the noise trades in the ea_default results.
+   if(InpMinAtrPct > 0.0 && s.atrSL > 0.0 && r[n - 1].close > 0.0)
+   {
+      double atrPct = (s.atrSL / r[n - 1].close) * 100.0;
+      if(atrPct < InpMinAtrPct)
+      {
+         s.buy  = false;
+         s.sell = false;
+      }
+   }
+
+   return true;
+}
+
+//+------------------------------------------------------------------+
+double NormalizeLots(double lots)
+{
+   double step = SymbolInfoDouble(_Symbol, SYMBOL_VOLUME_STEP);
+   double vmin = SymbolInfoDouble(_Symbol, SYMBOL_VOLUME_MIN);
+   double vmax = SymbolInfoDouble(_Symbol, SYMBOL_VOLUME_MAX);
+   if(step <= 0) step = 0.01;
+   lots = MathFloor(lots / step) * step;
+   lots = MathMax(vmin, MathMin(vmax, lots));
+   return NormalizeDouble(lots, 2);
+}
+
+double CalcLots(double slDistance)
+{
+   if(!InpUseRisk) return NormalizeLots(InpFixedLot);
+
+   double tickVal  = SymbolInfoDouble(_Symbol, SYMBOL_TRADE_TICK_VALUE);
+   double tickSize = SymbolInfoDouble(_Symbol, SYMBOL_TRADE_TICK_SIZE);
+   if(tickVal <= 0 || tickSize <= 0 || slDistance <= 0) return NormalizeLots(InpFixedLot);
+
+   double riskMoney  = AccountInfoDouble(ACCOUNT_BALANCE) * InpRiskPercent / 100.0;
+   double lossPerLot = slDistance / tickSize * tickVal;
+   return NormalizeLots(riskMoney / lossPerLot);
+}
+
+//+------------------------------------------------------------------+
+bool HasPosition(long &type)
+{
+   for(int i = PositionsTotal() - 1; i >= 0; i--)
+   {
+      ulong t = PositionGetTicket(i);
+      if(t == 0) continue;
+      if(PositionGetString(POSITION_SYMBOL) != _Symbol) continue;
+      if(PositionGetInteger(POSITION_MAGIC) != InpMagic) continue;
+      type = PositionGetInteger(POSITION_TYPE);
+      return true;
+   }
+   return false;
+}
+
+void CloseMine()
+{
+   for(int i = PositionsTotal() - 1; i >= 0; i--)
+   {
+      ulong t = PositionGetTicket(i);
+      if(t == 0) continue;
+      if(PositionGetString(POSITION_SYMBOL) != _Symbol) continue;
+      if(PositionGetInteger(POSITION_MAGIC) != InpMagic) continue;
+      trade.PositionClose(t);
+   }
+}
+
+//+------------------------------------------------------------------+
+//| Open a trade with SL and TP = RR x risk                          |
+//+------------------------------------------------------------------+
+void OpenTrade(bool isBuy, const SignalState &s)
+{
+   double ask = SymbolInfoDouble(_Symbol, SYMBOL_ASK);
+   double bid = SymbolInfoDouble(_Symbol, SYMBOL_BID);
+   double entry = isBuy ? ask : bid;
+   double buf = InpSLBufferPts * _Point;
+   double sl = 0.0;
+
+   if(InpSLMode == SL_SWING)
+      sl = isBuy ? s.lastPivotLow - buf : s.lastPivotHigh + buf;
+   else if(InpSLMode == SL_CANDLE)
+      sl = isBuy ? s.candleLow - buf : s.candleHigh + buf;
+
+   bool invalid = (sl <= 0.0) || (isBuy ? sl >= entry : sl <= entry);
+   if(InpSLMode == SL_ATR || invalid)
+   {
+      if(s.atrSL <= 0) return;
+      sl = isBuy ? entry - InpSLAtrMult * s.atrSL : entry + InpSLAtrMult * s.atrSL;
+   }
+
+   double risk = MathAbs(entry - sl);
+
+   // Respect broker minimum stop distance
+   double minDist = SymbolInfoInteger(_Symbol, SYMBOL_TRADE_STOPS_LEVEL) * _Point;
+   minDist = MathMax(minDist, (ask - bid));
+   if(risk < minDist)
+   {
+      risk = minDist;
+      sl = isBuy ? entry - risk : entry + risk;
+   }
+
+   if(InpMaxRiskAtr > 0 && s.atrSL > 0 && risk > InpMaxRiskAtr * s.atrSL)
+   {
+      Print("Skipped: SL distance larger than max allowed.");
+      return;
+   }
+
+   double tp = isBuy ? entry + InpRR * risk : entry - InpRR * risk;
+
+   int dg = (int)SymbolInfoInteger(_Symbol, SYMBOL_DIGITS);
+   sl = NormalizeDouble(sl, dg);
+   tp = NormalizeDouble(tp, dg);
+
+   double lots = CalcLots(risk);
+   if(lots <= 0) return;
+
+   bool ok = isBuy ? trade.Buy(lots, _Symbol, 0.0, sl, tp, InpComment)
+                   : trade.Sell(lots, _Symbol, 0.0, sl, tp, InpComment);
+   if(!ok)
+      PrintFormat("Order failed: %d %s", trade.ResultRetcode(), trade.ResultRetcodeDescription());
+}
+
+//+------------------------------------------------------------------+
+//| Breakeven + ATR trailing. Initial risk (1R) is derived from the  |
+//| TP distance (TP is never modified): R = |TP - open| / InpRR      |
+//+------------------------------------------------------------------+
+void ManageTrailing()
+{
+   if(!InpUseBreakEven && !InpUseTrailing) return;
+
+   double atr = 0.0;
+   if(InpUseTrailing)
+   {
+      double buf[];
+      if(CopyBuffer(g_trailAtr, 0, 1, 1, buf) == 1) atr = buf[0];
+   }
+
+   double minDist = SymbolInfoInteger(_Symbol, SYMBOL_TRADE_STOPS_LEVEL) * _Point;
+   int    dg      = (int)SymbolInfoInteger(_Symbol, SYMBOL_DIGITS);
+   double bid = SymbolInfoDouble(_Symbol, SYMBOL_BID);
+   double ask = SymbolInfoDouble(_Symbol, SYMBOL_ASK);
+
+   for(int i = PositionsTotal() - 1; i >= 0; i--)
+   {
+      ulong ticket = PositionGetTicket(i);
+      if(ticket == 0) continue;
+      if(PositionGetString(POSITION_SYMBOL) != _Symbol) continue;
+      if(PositionGetInteger(POSITION_MAGIC) != InpMagic) continue;
+
+      long   type = PositionGetInteger(POSITION_TYPE);
+      double open = PositionGetDouble(POSITION_PRICE_OPEN);
+      double sl   = PositionGetDouble(POSITION_SL);
+      double tp   = PositionGetDouble(POSITION_TP);
+      if(tp <= 0.0) continue;
+
+      double R = MathAbs(tp - open) / InpRR;
+      if(R <= 0.0) continue;
+
+      bool   isBuy  = (type == POSITION_TYPE_BUY);
+      double profit = isBuy ? bid - open : open - ask;
+      double newSL  = sl;
+
+      // 1) Breakeven
+      if(InpUseBreakEven && profit >= InpBreakEvenR * R)
+      {
+         double be = isBuy ? open + InpBreakEvenPts * _Point
+                           : open - InpBreakEvenPts * _Point;
+         if(isBuy  && (newSL == 0.0 || be > newSL)) newSL = be;
+         if(!isBuy && (newSL == 0.0 || be < newSL)) newSL = be;
+      }
+
+      // 2) ATR trailing
+      if(InpUseTrailing && atr > 0.0 && profit >= InpTrailStartR * R)
+      {
+         double ts = isBuy ? bid - InpTrailAtrMult * atr
+                           : ask + InpTrailAtrMult * atr;
+         if(isBuy  && ts > newSL) newSL = ts;
+         if(!isBuy && (newSL == 0.0 || ts < newSL)) newSL = ts;
+      }
+
+      newSL = NormalizeDouble(newSL, dg);
+      if(newSL == sl || newSL <= 0.0) continue;
+
+      // Only move in the favourable direction, by at least the step
+      double step = InpTrailStepPts * _Point;
+      if(isBuy)
+      {
+         if(newSL < sl + step && sl != 0.0) continue;
+         if(bid - newSL < minDist) continue;
+      }
+      else
+      {
+         if(sl != 0.0 && newSL > sl - step) continue;
+         if(newSL - ask < minDist) continue;
+      }
+
+      if(!trade.PositionModify(ticket, newSL, tp))
+         PrintFormat("Modify failed: %d %s", trade.ResultRetcode(), trade.ResultRetcodeDescription());
+   }
+}
+
+//+------------------------------------------------------------------+
+//| Trend filter. Uses closed bars only (shift 1) -> no repainting.  |
+//|  ADX    : ADX >= min (and +DI/-DI agrees with trade direction)   |
+//|  EMA    : close on the right side of EMA and EMA sloping with it |
+//|  HTF    : same EMA test on a higher timeframe                    |
+//+------------------------------------------------------------------+
+bool EmaTrendOK(int handle, ENUM_TIMEFRAMES tf, bool isBuy)
+{
+   int need = InpEmaSlopeBars + 1;
+   double ema[];
+   ArraySetAsSeries(ema, false);               // ema[need-1] = last closed bar
+   if(CopyBuffer(handle, 0, 1, need, ema) != need) return false;
+
+   double cl   = iClose(_Symbol, tf, 1);
+   double last = ema[need - 1];
+   double old  = ema[0];
+   return isBuy ? (cl > last && last > old)
+                : (cl < last && last < old);
+}
+
+bool TrendOK(bool isBuy)
+{
+   if(InpTrendFilter == TF_OFF) return true;
+
+   bool useAdx = (InpTrendFilter == TF_ADX || InpTrendFilter == TF_ADX_EMA);
+   bool useEma = (InpTrendFilter == TF_EMA || InpTrendFilter == TF_ADX_EMA);
+   bool useHtf = (InpTrendFilter == TF_HTF_EMA);
+
+   if(useAdx)
+   {
+      double adx[], pdi[], mdi[];
+      if(CopyBuffer(g_adx, 0, 1, 1, adx) != 1) return false;
+      if(CopyBuffer(g_adx, 1, 1, 1, pdi) != 1) return false;
+      if(CopyBuffer(g_adx, 2, 1, 1, mdi) != 1) return false;
+      if(adx[0] < InpAdxMin) return false;
+      if(InpAdxDirection && (isBuy ? pdi[0] <= mdi[0] : mdi[0] <= pdi[0])) return false;
+   }
+   if(useEma && !EmaTrendOK(g_ema, _Period, isBuy))   return false;
+   if(useHtf && !EmaTrendOK(g_htfEma, InpHtf, isBuy)) return false;
+   return true;
+}
+
+//+------------------------------------------------------------------+
+void OnTick()
+{
+   ManageTrailing(); // every tick
+
+   // Evaluate once per new bar, on the closed bar (no repainting)
+   datetime t0 = iTime(_Symbol, _Period, 0);
+   if(t0 == g_lastBar) return;
+   g_lastBar = t0;
+
+   SignalState s;
+   if(!Evaluate(s)) return;
+
+   // Trend filter: only keep breakouts that agree with the market trend
+   if(s.buy  && !TrendOK(true))  s.buy  = false;
+   if(s.sell && !TrendOK(false)) s.sell = false;
+   if(!s.buy && !s.sell) return;
+
+   if(InpMaxSpreadPts > 0 &&
+      SymbolInfoInteger(_Symbol, SYMBOL_SPREAD) > InpMaxSpreadPts) return;
+
+   long posType;
+   bool has = HasPosition(posType);
+
+   if(has)
+   {
+      bool opposite = (s.buy && posType == POSITION_TYPE_SELL) ||
+                      (s.sell && posType == POSITION_TYPE_BUY);
+      if(opposite && InpCloseOnOpposite)
+      {
+         CloseMine();
+         has = false;
+      }
+   }
+   if(has) return; // one trade at a time
+
+   if(s.buy && InpAllowBuy)
+      OpenTrade(true, s);
+   else if(s.sell && InpAllowSell)
+      OpenTrade(false, s);
+}
+//+------------------------------------------------------------------+

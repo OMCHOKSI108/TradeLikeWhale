@@ -1,0 +1,30 @@
+{
+  "symbol": "BTCUSD",
+  "timeframe": "1hr",
+  "start": "2025-06-01",
+  "end": "2025-09-01",
+  "initial_balance": 10000.0,
+  "strategy": "EnsembleBestStrategy",
+  "parameters": {},
+  "sizing": {
+    "mode": "fixed",
+    "lot": 0.01,
+    "risk_percent": 1.0
+  },
+  "costs": {
+    "spread": null,
+    "spread_bps": 3.0,
+    "slippage_bps": 1.0,
+    "commission_per_lot": 0.0,
+    "delay_bars": 1
+  },
+  "risk": {
+    "sl_atr": 1.5,
+    "tp_atr": 2.0
+  },
+  "max_positions": 5,
+  "max_positions_per_symbol": 1,
+  "max_margin_usage": 0.5,
+  "seed": 42,
+  "output_dir": "reports"
+}

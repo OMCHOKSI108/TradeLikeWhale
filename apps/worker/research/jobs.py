@@ -11,6 +11,10 @@ from core.market_data.replay import load_candles
 
 def execute(job):
     body = job["payload"]
+    if body["kind"] == "strategy_backtest":
+        from research.backtesting.workflow.job import run_job
+
+        return run_job(job)
     random.seed(body["seed"])
     np.random.seed(body["seed"])
     symbol, timeframe = body["symbol"], body["timeframe"]

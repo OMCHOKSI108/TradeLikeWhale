@@ -15,7 +15,16 @@ router = APIRouter()
 
 
 class ResearchJob(BaseModel):
-    kind: Literal["backtest", "optimize", "master", "portfolio", "ma_atr", "train_lstm", "train_rl"]
+    kind: Literal[
+        "backtest",
+        "optimize",
+        "master",
+        "portfolio",
+        "ma_atr",
+        "strategy_backtest",
+        "train_lstm",
+        "train_rl",
+    ]
     symbol: str = Field("EURUSD", pattern=r"^[A-Za-z0-9#._+-]{1,40}$")
     timeframe: Literal["1min", "5min", "15min", "30min", "1hr", "4hr", "1day"] = "15min"
     parameters: dict = Field(default_factory=dict)
@@ -23,6 +32,21 @@ class ResearchJob(BaseModel):
     trials: int = Field(20, ge=1, le=200)
     monte_carlo_runs: int = Field(100, ge=10, le=1000)
     seed: int = Field(42, ge=0, le=2147483647)
+    strategy: str = Field("EnsembleBestStrategy", pattern=r"^[A-Za-z0-9_-]{1,60}$")
+    start: str | None = Field(None, max_length=40)
+    end: str | None = Field(None, max_length=40)
+    initial_balance: float = Field(10000.0, gt=0, le=1_000_000_000)
+    sizing_mode: Literal["fixed", "risk_percent"] = "fixed"
+    lot: float = Field(0.01, gt=0, le=100)
+    risk_percent: float = Field(1.0, gt=0, le=100)
+    spread: float | None = Field(None, ge=0)
+    spread_bps: float | None = Field(None, ge=0)
+    slippage_bps: float = Field(1.0, ge=0)
+    commission_per_lot: float | None = Field(None, ge=0)
+    delay_bars: int = Field(1, ge=1, le=10)
+    sl_atr: float = Field(1.5, gt=0)
+    tp_atr: float = Field(2.0, gt=0)
+    max_positions: int = Field(5, ge=1, le=100)
 
 
 @router.post("/research/jobs", status_code=202)

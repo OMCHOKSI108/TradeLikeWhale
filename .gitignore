@@ -25,3 +25,18 @@ logs/
 .ipynb_checkpoints/
 ALL_TIME_DATA/
 split_commits.ps1
+
+# Raw price data (large CSVs, fetched from MT5/broker)
+data/15min_time/*.csv
+data/1day_time/*.csv
+data/1hr_time/*.csv
+data/1min_time/*.csv
+data/30min_time/*.csv
+data/4hr_time/*.csv
+data/5min_time/*.csv
+
+# Backtest equity/drawdown curves (large, reproducible by running the CLI)
+reports/*/equity.csv
+reports/*/drawdown.csv
+reports/portfolio_*/portfolio_equity.csv
+reports/portfolio_*/portfolio_drawdown.csv

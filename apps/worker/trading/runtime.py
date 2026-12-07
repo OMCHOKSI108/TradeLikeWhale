@@ -4,6 +4,7 @@ from dataclasses import replace
 from uuid import uuid4
 
 from apps.worker.monitoring.snapshot import publish, synchronize
+from apps.worker.monitoring.watchlist import publish_watchlist
 from apps.worker.trading.commands import KINDS, dispatch
 from apps.worker.trading.evaluate import evaluate
 from core.execution.activation import ActivationGate
@@ -50,6 +51,7 @@ class TradingRuntime:
         config.is_running = False
         save_config(config)
         self.last_sync = 0.0
+        self.last_watchlist_sync = 0.0
 
     def tick(self):
         if not renew_lease(self.account, self.owner):
@@ -125,4 +127,5 @@ class TradingRuntime:
         if time.monotonic() - self.last_sync >= 30:
             synchronize(self)
             self.last_sync = time.monotonic()
+        publish_watchlist(self)
         publish(self)

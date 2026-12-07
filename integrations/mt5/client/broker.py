@@ -47,6 +47,9 @@ class GatewayBroker:
     def candles(self, symbol, timeframe):
         return self.read("candles", symbol=symbol, timeframe=timeframe)
 
+    def quotes(self, symbols):
+        return self.read("quotes", symbols=",".join(symbols))
+
     def submit(self, intent):
         payload = {key: str(value) for key, value in asdict(intent).items()}
         try:

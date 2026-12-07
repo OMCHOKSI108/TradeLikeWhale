@@ -24,6 +24,8 @@ class OrderIntent:
     volume: Decimal
     stop_loss: Decimal
     take_profit: Decimal
+    stop_loss_points: Decimal = Decimal("0")
+    take_profit_points: Decimal = Decimal("0")
 
 
 @dataclass(frozen=True, slots=True)

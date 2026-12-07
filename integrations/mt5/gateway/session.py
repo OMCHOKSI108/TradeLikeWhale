@@ -11,6 +11,13 @@ _terminal = None
 class _BridgeModule:
     """Proxy the MetaTrader5 module exposed by mt5linux's RPyC server."""
 
+    # This bridged build's order_send/order_check silently ignore a single
+    # request=<dict> argument: it binds to nothing, so the call proceeds
+    # with an empty default request and returns retcode=10013 "Invalid
+    # request" no matter what the dict contains. It only reads the request
+    # fields as individual keyword arguments, so spread the dict here.
+    _REQUEST_DICT_CALLS = {"order_send", "order_check"}
+
     def __init__(self, host: str, port: int):
         import rpyc
 
@@ -19,7 +26,13 @@ class _BridgeModule:
         self._module = self._connection.modules.MetaTrader5
 
     def __getattr__(self, name):
-        return getattr(self._module, name)
+        attr = getattr(self._module, name)
+        if name in self._REQUEST_DICT_CALLS:
+            def call(request):
+                return attr(**request)
+
+            return call
+        return attr
 
 
 def terminal():

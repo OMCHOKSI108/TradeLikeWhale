@@ -4,7 +4,7 @@ import os
 import secrets
 
 from fastapi import APIRouter, Depends, FastAPI, Header, HTTPException
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from integrations.mt5.gateway import orders, reads
 from integrations.mt5.gateway.session import lock
@@ -25,6 +25,16 @@ class Order(BaseModel):
     volume: str
     stop_loss: str
     take_profit: str
+    stop_loss_points: str = "0"
+    take_profit_points: str = "0"
+
+    # orders.py float()-parses these regardless of whether they arrive as a
+    # string or a number; only the stricter str type was rejecting a bare
+    # JSON number such as {"volume": 0.01} with a 422 before any MT5 call.
+    @field_validator("volume", "stop_loss", "take_profit", mode="before")
+    @classmethod
+    def _numbers_as_strings(cls, value):
+        return str(value) if isinstance(value, (int, float)) else value
 
 
 def create_app():
@@ -57,7 +67,13 @@ def create_app():
     protected = APIRouter(dependencies=[Depends(authenticate)])
 
     @protected.get("/v1/{operation}")
-    def read(operation: str, symbol: str = "", timeframe: str = "1hr", request_id: str = ""):
+    def read(
+        operation: str,
+        symbol: str = "",
+        timeframe: str = "1hr",
+        request_id: str = "",
+        symbols: str = "",
+    ):
         try:
             with lock:
                 if operation in {"account", "positions", "history", "symbols"}:
@@ -66,6 +82,8 @@ def create_app():
                     return reads.metadata(symbol)
                 if operation == "candles" and timeframe in reads.TIMEFRAMES:
                     return reads.candles(symbol, timeframe)
+                if operation == "quotes":
+                    return reads.quotes([s for s in symbols.split(",") if s.strip()])
                 if operation == "reconcile":
                     return orders.reconcile(request_id)
             raise HTTPException(404, "Unknown operation")

@@ -13,25 +13,33 @@ const [selectedTrade, setSelectedTrade] = useState<Trade | null>(null);
 const [modifyMode, setModifyMode] = useState(false);
 const [newSL, setNewSL] = useState('');
 const [newTP, setNewTP] = useState('');
+const [actionError, setActionError] = useState<string | null>(null);
 const queryClient = useQueryClient();
 const { data: tradesData, isLoading: tradesLoading, refetch: refetchTrades } = useQuery({
     queryKey: ['trades'],
-    queryFn: () => api.get('/api/trades').then(res => res.data),
-    refetchInterval: 5000, // Refresh every 5 seconds
+    queryFn: () => api.get('/api/trades', { params: { _ts: Date.now() } }).then(res => res.data),
+    refetchInterval: 1000,
+    refetchIntervalInBackground: true,
+    refetchOnWindowFocus: true,
+    staleTime: 0,
   });
 const { data: riskData, isLoading: riskLoading } = useQuery({
     queryKey: ['risk-status'],
-    queryFn: () => api.get('/api/risk-status').then(res => res.data),
-    refetchInterval: 10000, // Refresh every 10 seconds
+    queryFn: () => api.get('/api/risk-status', { params: { _ts: Date.now() } }).then(res => res.data),
+    refetchInterval: 1000,
+    refetchIntervalInBackground: true,
+    refetchOnWindowFocus: true,
+    staleTime: 0,
   });
 const handleError = (error: unknown) => {
     console.error('Action failed:', error);
-    alert(`Action failed: ${errorMessage(error)}`);
+    setActionError(errorMessage(error));
   };
 const closeTradeMutation = useMutation({
     mutationFn: (ticket: number) =>
       api.post(`/api/trades/${ticket}/close`).then(res => res.data),
     onSuccess: () => {
+      setActionError(null);
       queryClient.invalidateQueries({ queryKey: ['trades'] });
       queryClient.invalidateQueries({ queryKey: ['stats'] });
     },
@@ -41,6 +49,7 @@ const closeAllTradesMutation = useMutation({
     mutationFn: () =>
       api.post('/api/trades/close-all').then(res => res.data),
     onSuccess: () => {
+      setActionError(null);
       queryClient.invalidateQueries({ queryKey: ['trades'] });
       queryClient.invalidateQueries({ queryKey: ['stats'] });
     },
@@ -50,6 +59,7 @@ const modifyTradeMutation = useMutation({
     mutationFn: ({ ticket, sl, tp }: { ticket: number; sl?: number; tp?: number }) =>
       api.post(`/api/trades/${ticket}/modify`, { sl, tp }).then(res => res.data),
     onSuccess: () => {
+      setActionError(null);
       queryClient.invalidateQueries({ queryKey: ['trades'] });
       setModifyMode(false);
       setSelectedTrade(null);
@@ -62,6 +72,7 @@ const emergencyStopMutation = useMutation({
     mutationFn: () =>
       api.post('/api/emergency-stop').then(res => res.data),
     onSuccess: () => {
+      setActionError(null);
       queryClient.invalidateQueries({ queryKey: ['trades'] });
       queryClient.invalidateQueries({ queryKey: ['config'] });
     },
@@ -128,5 +139,5 @@ const getRiskBg = (level: string) => {
       default: return 'bg-[var(--muted)] border-[var(--border)]';
     }
   };
-return { selectedTrade, setSelectedTrade, modifyMode, setModifyMode, newSL, setNewSL, newTP, setNewTP, queryClient, tradesData, tradesLoading, refetchTrades, riskData, riskLoading, handleError, closeTradeMutation, closeAllTradesMutation, modifyTradeMutation, emergencyStopMutation, trades, riskStatus, handleCloseTrade, handleCloseAllTrades, handleEmergencyStop, handleModifyTrade, submitModifyTrade, getRiskColor, getRiskBg };
+return { selectedTrade, setSelectedTrade, modifyMode, setModifyMode, newSL, setNewSL, newTP, setNewTP, actionError, queryClient, tradesData, tradesLoading, refetchTrades, riskData, riskLoading, handleError, closeTradeMutation, closeAllTradesMutation, modifyTradeMutation, emergencyStopMutation, trades, riskStatus, handleCloseTrade, handleCloseAllTrades, handleEmergencyStop, handleModifyTrade, submitModifyTrade, getRiskColor, getRiskBg };
 }

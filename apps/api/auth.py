@@ -1,3 +1,4 @@
+import os
 from datetime import UTC, datetime, timedelta
 
 import bcrypt
@@ -45,7 +46,8 @@ def login(request: Request, form: OAuth2PasswordRequestForm = Depends()):
             or not bcrypt.checkpw(password, user.hashed_password.encode())
         ):
             raise HTTPException(401, "Incorrect username or password")
-    expiry = datetime.now(UTC) + timedelta(minutes=30)
+    token_minutes = int(os.getenv("JWT_ACCESS_TOKEN_MINUTES", "1440"))
+    expiry = datetime.now(UTC) + timedelta(minutes=token_minutes)
     token = jwt.encode(
         {"sub": form.username, "exp": expiry}, request.app.state.jwt_secret, algorithm="HS256"
     )

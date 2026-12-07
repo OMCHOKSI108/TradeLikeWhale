@@ -1,4 +1,6 @@
-from fastapi import APIRouter, Body, Depends, Header
+from uuid import uuid4
+
+from fastapi import APIRouter, Body, Depends, Header, Response
 from pydantic import BaseModel, ConfigDict, Field
 
 from apps.api.auth import verify_token
@@ -18,8 +20,25 @@ class Stops(BaseModel):
     tp: float | None = Field(None, gt=0)
 
 
+class ManualOrder(BaseModel):
+    symbol: str = Field(min_length=1, max_length=80)
+    action: str = Field(pattern="^(BUY|SELL)$")
+    volume: float = Field(gt=0, le=100)
+    stop_loss: float = Field(default=0, ge=0)
+    take_profit: float = Field(default=0, ge=0)
+    stop_loss_points: float = Field(default=0, ge=0)
+    take_profit_points: float = Field(default=0, ge=0)
+    risk_percent: float = Field(default=1.0, ge=0, le=100)
+
+
+@router.post("/api/trades/order", status_code=202)
+def manual_order(body: ManualOrder, email=Depends(verify_token)):
+    return command("manual-submit", {**body.model_dump(), "request_id": str(uuid4())}, email)
+
+
 @router.get("/api/trades")
-def positions(email=Depends(verify_token)):
+def positions(response: Response, email=Depends(verify_token)):
+    response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
     snapshot = read_state("worker", {})
     return {"trades": [dict(p, type=p["type"].lower()) for p in snapshot.get("open_positions", [])]}
 

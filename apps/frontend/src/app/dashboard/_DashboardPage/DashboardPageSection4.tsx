@@ -12,6 +12,7 @@ import type { useDashboardPageState } from "./useDashboardPageState";
 import { DashboardPageSection1 } from "./DashboardPageSection1";
 import { DashboardPageSection2 } from "./DashboardPageSection2";
 import { DashboardPageSection3 } from "./DashboardPageSection3";
+import { WatchlistSummaryCard } from "./WatchlistSummaryCard";
 type Context = ReturnType<typeof useDashboardPageState>;
 export function DashboardPageSection4({context}: {context: Context}) {
 const { refreshing, toggleEngineMutation, stats, handleToggleEngine, handleRefresh } = context;
@@ -66,6 +67,9 @@ return (<motion.div
         <div className="px-6 pb-6">
           {/* Status Overview */}
           <DashboardPageSection1 context={context} />
+
+          {/* Live Market Watchlist Summary */}
+          <WatchlistSummaryCard />
 
           {/* Risk Status & Strategy Overview */}
           <DashboardPageSection2 context={context} />

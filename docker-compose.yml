@@ -5,6 +5,7 @@ x-database: &database
   REDIS_URL: redis://redis:6379/0
   ENVIRONMENT: ${ENVIRONMENT:-development}
   JWT_SECRET: ${JWT_SECRET:-}
+  JWT_ACCESS_TOKEN_MINUTES: ${JWT_ACCESS_TOKEN_MINUTES:-1440}
   DATA_DIR: /app/data
   REPORTS_DIR: /app/reports
 
@@ -90,8 +91,6 @@ services:
       target: worker
     environment:
       <<: *database
-      TRADING_MODE: ${TRADING_MODE:-paper}
-      ALLOW_LIVE_TRADING: ${ALLOW_LIVE_TRADING:-false}
       MT5_ACCOUNT_ID: ${MT5_ACCOUNT_ID:-}
       MT5_GATEWAY_URL: ${MT5_GATEWAY_URL:-http://mt5-gateway:8010}
       MT5_GATEWAY_TOKEN: ${MT5_GATEWAY_TOKEN:-}
@@ -106,6 +105,7 @@ services:
     init: true
 
   mt5-terminal:
+    profiles: [container-mt5]
     build:
       context: .
       dockerfile: infrastructure/docker/mt5-terminal.Dockerfile
@@ -117,7 +117,7 @@ services:
       NOVNC_HOST: 127.0.0.1
       VNC_PASSWORD: ${MT5_VNC_PASSWORD:-}
     entrypoint: [/bin/sh, -c]
-    command: ["rm -f /opt/wineprefix/drive_c/server && ln -sf /usr/bin/wine /usr/local/bin/wine64 && wineboot -u >/tmp/wineboot.log 2>&1 && exec /app/src/main.sh"]
+    command: ["rm -f /opt/wineprefix/drive_c/server && ln -sf /usr/bin/wine /usr/local/bin/wine64 && exec /app/src/main.sh"]
     expose:
       - '18812'
     volumes:
@@ -130,7 +130,7 @@ services:
       context: .
       dockerfile: infrastructure/docker/gateway.Dockerfile
     environment:
-      MT5_BRIDGE_HOST: mt5-terminal
+      MT5_BRIDGE_HOST: ${MT5_BRIDGE_HOST:-172.21.0.1}
       MT5_BRIDGE_PORT: 18812
       MT5_ACCOUNT_ID: ${MT5_ACCOUNT_ID:-}
       MT5_LOGIN: ${MT5_LOGIN:-}
@@ -141,8 +141,8 @@ services:
       MT5_JOURNAL: /var/lib/tradelikewhale/mt5-gateway.sqlite3
     expose:
       - '8010'
-    depends_on:
-      - mt5-terminal
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8010/healthz', timeout=5)"]
       interval: 15s

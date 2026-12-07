@@ -37,6 +37,10 @@ def publish(runtime):
 
 
 def synchronize(runtime):
+    try:
+        write_state("symbols", runtime.broker.symbols())
+    except Exception:
+        pass
     for deal in runtime.broker.history():
         when = datetime.fromisoformat(deal.get("close_time", deal.get("time")))
         sync_trade_db(

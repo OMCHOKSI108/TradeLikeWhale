@@ -12,7 +12,7 @@
   --primary: var(--text-primary); --primary-foreground: #ffffff; --secondary: var(--bg-hover); --secondary-foreground: var(--text-primary);
   --muted: var(--bg-hover); --muted-foreground: var(--text-secondary); --accent: var(--bg-hover); --accent-foreground: var(--text-primary);
   --destructive: var(--trade-short); --destructive-foreground: #ffffff; --success: var(--trade-long); --success-foreground: #ffffff; --warning: var(--trade-warn); --warning-foreground: #ffffff;
-  --terminal-orange: var(--text-primary); --terminal-dark-blue: var(--bg-canvas); --terminal-light-blue: var(--text-secondary);
+  --terminal-orange: var(--text-primary); --terminal-orange-hover: #27272a; --terminal-dark-blue: var(--bg-canvas); --terminal-light-blue: var(--text-secondary);
   --terminal-gray-50: var(--bg-canvas); --terminal-gray-100: var(--bg-surface); --terminal-gray-200: var(--border-subtle); --terminal-gray-300: var(--border-subtle);
   --terminal-gray-400: var(--text-muted); --terminal-gray-500: var(--text-muted); --terminal-gray-600: var(--text-secondary); --terminal-gray-700: var(--text-secondary); --terminal-gray-800: var(--text-primary); --terminal-gray-900: var(--text-primary);
   --terminal-red: var(--trade-short); --terminal-green: var(--trade-long); --terminal-yellow: var(--trade-warn);

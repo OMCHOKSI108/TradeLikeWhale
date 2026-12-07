@@ -7,6 +7,29 @@ from integrations.mt5.gateway import journal
 from integrations.mt5.gateway.session import MAGIC, lock, terminal
 
 
+def _step_round(value, step, minimum, maximum):
+    """Normalize broker volume to its min/max/step constraints."""
+    step = float(step or 0.01)
+    minimum = float(minimum or step)
+    maximum = float(maximum or value)
+    value = max(minimum, min(maximum, float(value)))
+    normalized = math.floor((value - minimum) / step + 1e-9) * step + minimum
+    return round(max(minimum, min(maximum, normalized)), 8)
+
+
+def _filling_mode(mt5, info):
+    """Select the first supported broker filling mode from the symbol bitmask."""
+    mask = int(info.filling_mode or 0)
+    # symbol_info().filling_mode is a bitmask: FOK=1, IOC=2.
+    # The request enum values are FOK=0, IOC=1, RETURN=2, so do not
+    # use the enum values as bit positions.
+    if mask & 1:
+        return mt5.ORDER_FILLING_FOK
+    if mask & 2:
+        return mt5.ORDER_FILLING_IOC
+    return mt5.ORDER_FILLING_RETURN
+
+
 def authorized():
     if os.getenv("ALLOW_LIVE_TRADING", "false").lower() != "true":
         raise PermissionError("Gateway order execution is disabled")
@@ -15,43 +38,77 @@ def authorized():
     verify_connection()
 
 
+def authorized_close():
+    """Allow protective closing of verified demo positions without opening trades."""
+    from integrations.mt5.gateway.verification import verify_connection
+
+    account = verify_connection()
+    if account["trade_mode"] != "DEMO":
+        raise PermissionError("Position closing is restricted to the verified demo account")
+
+
 def submit(payload):
-    authorized()
+    from integrations.mt5.gateway.verification import verify_connection
+
+    account = verify_connection()
+    if account["trade_mode"] != "DEMO" and os.getenv("ALLOW_LIVE_TRADING", "false").lower() != "true":
+        raise PermissionError("Live order execution is disabled")
     with lock:
         mt5 = terminal()
         symbol = payload["symbol"]
         info = mt5.symbol_info(symbol)
+        if info is None:
+            raise ValueError("Missing broker symbol or quote")
+        # order_check/order_send reject a symbol that isn't selected into
+        # Market Watch with retcode=10013 "Invalid request", even when
+        # symbol_info/symbol_info_tick already return data for it.
+        mt5.symbol_select(symbol, True)
         tick = mt5.symbol_info_tick(symbol)
-        if info is None or tick is None:
+        if tick is None:
             raise ValueError("Missing broker symbol or quote")
         side = payload["action"]
-        price = tick.ask if side == "BUY" else tick.bid
-        volume, sl, tp = (float(payload[key]) for key in ["volume", "stop_loss", "take_profit"])
+        digits = int(info.digits)
+        price = round(float(tick.ask if side == "BUY" else tick.bid), digits)
+        volume = _step_round(payload["volume"], info.volume_step, info.volume_min, info.volume_max)
+        sl, tp = (float(payload[key]) for key in ["stop_loss", "take_profit"])
+        point = float(info.point)
+        minimum_distance = max(int(getattr(info, "trade_stops_level", 0) or 0), 0) * point
+        requested_sl_distance = float(payload.get("stop_loss_points", 0)) * point
+        requested_tp_distance = float(payload.get("take_profit_points", 0)) * point
+        minimum_distance = max(minimum_distance, point)
+        if float(payload.get("stop_loss_points", 0)) > 0:
+            distance = max(requested_sl_distance, minimum_distance + point)
+            sl = price - distance if side == "BUY" else price + distance
+        if float(payload.get("take_profit_points", 0)) > 0:
+            distance = max(requested_tp_distance, minimum_distance + point)
+            tp = price + distance if side == "BUY" else price - distance
+        sl = round(sl, digits) if sl > 0 else 0.0
+        tp = round(tp, digits) if tp > 0 else 0.0
         validate_order(
             side, price, sl, tp, volume, info.volume_min, info.volume_max, info.volume_step
         )
         tag, previous = journal.reserve(payload)
         if previous:
             return previous
-        filling = mt5.ORDER_FILLING_IOC if info.filling_mode & 2 else mt5.ORDER_FILLING_FOK
+        filling = _filling_mode(mt5, info)
         request = {
             "action": mt5.TRADE_ACTION_DEAL,
             "symbol": symbol,
             "volume": volume,
             "type": mt5.ORDER_TYPE_BUY if side == "BUY" else mt5.ORDER_TYPE_SELL,
             "price": price,
-            "sl": round(sl, info.digits),
-            "tp": round(tp, info.digits),
+            "sl": sl,
+            "tp": tp,
             "deviation": 20,
             "magic": MAGIC,
             "comment": tag,
             "type_time": mt5.ORDER_TIME_GTC,
             "type_filling": filling,
         }
-        check = mt5.order_check(request)
+        check = mt5.order_check(request=request)
         if check is None or check.retcode != 0:
             return journal.finish(payload["request_id"], "rejected")
-        result = mt5.order_send(request)
+        result = mt5.order_send(request=request)
         if result is None:
             return journal.finish(payload["request_id"], "unknown")
         # Partial fills require reconciliation, never blind resubmission.
@@ -80,7 +137,7 @@ def reconcile(request_id):
 
 
 def position_action(payload, modify=False):
-    authorized()
+    authorized() if modify else authorized_close()
     with lock:
         mt5 = terminal()
         positions = mt5.positions_get(ticket=int(payload["ticket"]))
@@ -88,6 +145,7 @@ def position_action(payload, modify=False):
             return {"status": "already_closed"}
         position = positions[0]
         info = mt5.symbol_info(position.symbol)
+        mt5.symbol_select(position.symbol, True)
         tick = mt5.symbol_info_tick(position.symbol)
         if info is None or tick is None:
             raise ValueError("Quote unavailable")
@@ -118,7 +176,7 @@ def position_action(payload, modify=False):
                 if info.filling_mode & 2
                 else mt5.ORDER_FILLING_FOK,
             }
-        result = mt5.order_send(request)
+        result = mt5.order_send(request=request)
         if result is None or result.retcode != mt5.TRADE_RETCODE_DONE:
             raise RuntimeError(
                 "Broker mutation failed or has uncertain outcome; reconcile before retry"

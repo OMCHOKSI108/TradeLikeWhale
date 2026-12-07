@@ -9,10 +9,12 @@ def test_gateway_unknown_outcome_is_not_sent_twice(tmp_path, monkeypatch):
     monkeypatch.setenv("MT5_JOURNAL", str(tmp_path / "gateway.sqlite3"))
     monkeypatch.setenv("ALLOW_LIVE_TRADING", "true")
     sent = []
+    selected = []
     fake = SimpleNamespace(
         symbol_info=lambda symbol: SimpleNamespace(
             volume_min=0.01, volume_max=100, volume_step=0.01, filling_mode=2, digits=5
         ),
+        symbol_select=lambda symbol, enable: selected.append((symbol, enable)),
         symbol_info_tick=lambda symbol: SimpleNamespace(ask=1.1, bid=1.0999),
         order_check=lambda request: SimpleNamespace(retcode=0),
         order_send=lambda request: sent.append(request),
@@ -37,6 +39,7 @@ def test_gateway_unknown_outcome_is_not_sent_twice(tmp_path, monkeypatch):
     assert orders.submit(payload)["status"] == "unknown"
     assert orders.submit(payload)["status"] == "unknown"
     assert len(sent) == 1
+    assert selected == [("EURUSD", True), ("EURUSD", True)]
     with pytest.raises(ValueError):
         orders.submit({**payload, "volume": ".02"})
 

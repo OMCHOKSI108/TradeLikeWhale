@@ -20,10 +20,10 @@ def create_app(database_url=None):
         CORSMiddleware,
         allow_origins=origins,
         allow_credentials=False,
-        allow_methods=["GET", "POST", "PATCH", "DELETE"],
+        allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
         allow_headers=["Authorization", "Content-Type", "Idempotency-Key"],
     )
-    from apps.api.routes import control, positions, research, status, strategies, symbols
+    from apps.api.routes import control, positions, research, status, strategies, symbols, watchlist
     from apps.api.routes.history import router as history
     from apps.api.routes.notifications import router as notifications
 
@@ -31,6 +31,13 @@ def create_app(database_url=None):
     app.include_router(symbols.router)
     for module in [control, positions, status]:
         app.include_router(module.router)
-    for router in [history, notifications, strategies.router, research.router, symbols.router]:
+    for router in [
+        history,
+        notifications,
+        strategies.router,
+        research.router,
+        symbols.router,
+        watchlist.router,
+    ]:
         app.include_router(router, prefix="/api")
     return app

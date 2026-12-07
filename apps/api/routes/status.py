@@ -1,6 +1,6 @@
 from datetime import UTC, datetime
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import BaseModel, Field
 
 from apps.api.auth import verify_token
@@ -48,7 +48,8 @@ def stats(email=Depends(verify_token)):
 
 @router.get("/risk/status")
 @router.get("/api/risk-status")
-def risk(email=Depends(verify_token)):
+def risk(response: Response, email=Depends(verify_token)):
+    response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
     snapshot = stats(email)
     config = load_config()
     loss = abs(min(0, snapshot["daily_pnl"]))

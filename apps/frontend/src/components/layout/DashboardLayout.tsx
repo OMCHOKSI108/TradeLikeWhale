@@ -4,13 +4,14 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Activity, BarChart3, Bell, Briefcase, FlaskConical, History, LogOut, Menu, Settings, Target, X } from 'lucide-react';
+import { Activity, BarChart3, Bell, Briefcase, Eye, FlaskConical, History, LogOut, Menu, Settings, Target, X } from 'lucide-react';
 import { logout } from '@/lib/auth';
 import { useBotStats } from '@/hooks/useTradeData';
 import TimeDisplay from '@/components/TimeDisplay';
 
 const navigation = [
   { name: 'Overview', href: '/dashboard', icon: Activity },
+  { name: 'Watchlist', href: '/dashboard/watchlist', icon: Eye },
   { name: 'Strategies', href: '/dashboard/strategies', icon: Target },
   { name: 'Positions', href: '/dashboard/trades', icon: Briefcase },
   { name: 'Trade history', href: '/dashboard/trades/history', icon: History },

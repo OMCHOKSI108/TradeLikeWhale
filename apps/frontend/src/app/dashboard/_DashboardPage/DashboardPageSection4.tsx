@@ -12,6 +12,7 @@ import type { useDashboardPageState } from "./useDashboardPageState";
 import { DashboardPageSection1 } from "./DashboardPageSection1";
 import { DashboardPageSection2 } from "./DashboardPageSection2";
 import { DashboardPageSection3 } from "./DashboardPageSection3";
+import { DashboardPageSection5 } from "./DashboardPageSection5";
 import { WatchlistSummaryCard } from "./WatchlistSummaryCard";
 type Context = ReturnType<typeof useDashboardPageState>;
 export function DashboardPageSection4({context}: {context: Context}) {
@@ -73,6 +74,9 @@ return (<motion.div
 
           {/* Risk Status & Strategy Overview */}
           <DashboardPageSection2 context={context} />
+
+          {/* Stored backtests */}
+          <DashboardPageSection5 />
 
           {/* Quick Actions */}
           <DashboardPageSection3 />

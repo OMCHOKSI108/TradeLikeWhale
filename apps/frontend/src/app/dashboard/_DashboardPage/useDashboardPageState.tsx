@@ -47,10 +47,12 @@ const handleToggleEngine = () => {
   };
 const handleRefresh = async () => {
     setRefreshing(true);
+    window.dispatchEvent(new Event('tlw:refresh'));
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: ['stats'] }),
       queryClient.invalidateQueries({ queryKey: ['risk-status'] }),
       queryClient.invalidateQueries({ queryKey: ['config'] }),
+      queryClient.invalidateQueries({ queryKey: ['watchlist'] }),
     ]);
     setRefreshing(false);
   };

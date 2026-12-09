@@ -11,10 +11,18 @@ from core.market_data.replay import load_candles
 
 def execute(job):
     body = job["payload"]
-    if body["kind"] == "strategy_backtest":
-        from research.backtesting.workflow.job import run_job
+    if body["kind"] == "trendline":
+        from research.backtesting.trendline.job import run_job as run_trendline
 
-        return run_job(job)
+        return run_trendline(job)
+    if body["kind"] == "pdhl":
+        from research.backtesting.pdhl.job import run_job as run_pdhl
+
+        return run_pdhl(job)
+    if body["kind"] == "strategy_backtest":
+        from research.backtesting.workflow.job import run_job as run_workflow
+
+        return run_workflow(job)
     random.seed(body["seed"])
     np.random.seed(body["seed"])
     symbol, timeframe = body["symbol"], body["timeframe"]

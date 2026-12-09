@@ -1,5 +1,5 @@
 //+------------------------------------------------------------------+
-//| TrendlineBreakEA.mq5  —  trend_vol preset                        |
+//| TrendlineBreakEA.mq5  -  trend_vol preset                        |
 //| EA port of "Trendlines with Breaks [LuxAlgo]"                    |
 //| Original: (c) LuxAlgo, CC BY-NC-SA 4.0                           |
 //| https://creativecommons.org/licenses/by-nc-sa/4.0/               |
@@ -15,7 +15,7 @@
 //|  - SELL when close breaks below the up-sloping lower line        |
 //|  - Signal fires once per pivot (0 -> 1 transition)               |
 //|  - Entry on the open of the bar after the breakout bar closes    |
-//|  - TP = RR x SL distance (default 1:2.5)                         |
+//|  - TP = RR x SL distance (default 1:4.0)                         |
 //|  - Breakeven + ATR trailing stop once in profit                   |
 //|                                                                  |
 //| trend_vol preset (XAUUSD M15, backtested 2023-2026):             |
@@ -47,14 +47,14 @@ input ENUM_SL_MODE       InpSLMode       = SL_ATR;      // SL placement
 input int                InpSLAtrPeriod  = 14;          // ATR period (for SL_ATR)
 input double             InpSLAtrMult    = 1.5;         // ATR multiplier (for SL_ATR)
 input double             InpSLBufferPts  = 0;           // Extra buffer in points (swing/candle SL)
-input double             InpRR           = 4.0;         // Risk:Reward — trend_vol preset (was 2.5)
+input double             InpRR           = 4.0;         // Risk:Reward - trend_vol preset (was 2.5)
 input double             InpMaxRiskAtr   = 0;           // Skip trade if SL > X*ATR (0 = off)
 
 input group "=== Trend filter (only trade when market is trending) ==="
 // trend_vol: TF_HTF_EMA replaces the default TF_ADX_EMA.
 // The H4 EMA50 filter removed the deep 2024 drawdown hole that the ADX gate
 // was creating and roughly doubled R across the full sample.
-input ENUM_TREND_FILTER  InpTrendFilter   = TF_HTF_EMA; // Filter mode — trend_vol preset (was TF_ADX_EMA)
+input ENUM_TREND_FILTER  InpTrendFilter   = TF_HTF_EMA; // Filter mode - trend_vol preset (was TF_ADX_EMA)
 input int                InpAdxPeriod     = 14;         // ADX period (unused in TF_HTF_EMA mode)
 input double             InpAdxMin        = 22.0;       // Min ADX (unused in TF_HTF_EMA mode)
 input bool               InpAdxDirection  = true;       // DI direction (unused in TF_HTF_EMA mode)
@@ -114,10 +114,21 @@ struct SignalState
 //+------------------------------------------------------------------+
 int OnInit()
 {
-   if(InpLength < 2 || InpRR <= 0 || InpReplayBars < 4 * InpLength + 20)
+   if(InpLength < 2 || InpRR <= 0 || InpReplayBars < 4 * InpLength + 20
+      || InpMinAtrPct < 0.0 || InpSLAtrPeriod < 1 || InpTrailAtrPeriod < 1)
    {
       Print("Invalid inputs.");
       return INIT_PARAMETERS_INCORRECT;
+   }
+   if(InpTrendFilter == TF_HTF_EMA)
+   {
+      // PeriodSeconds(PERIOD_CURRENT) resolves to the chart period, so this also
+      // rejects the "higher" timeframe being the chart itself.
+      if(InpHtfEmaPeriod < 1 || PeriodSeconds(InpHtf) <= PeriodSeconds(_Period))
+      {
+         Print("TF_HTF_EMA needs InpHtf above the chart timeframe and InpHtfEmaPeriod >= 1.");
+         return INIT_PARAMETERS_INCORRECT;
+      }
    }
    trade.SetExpertMagicNumber(InpMagic);
    trade.SetDeviationInPoints(InpDeviation);
@@ -300,10 +311,14 @@ bool Evaluate(SignalState &s)
    // Skip entries when ATR/close is below the threshold.  Low-volatility bars
    // produce narrow stops that magnify the per-point execution cost relative to
    // expected R and generate most of the noise trades in the ea_default results.
-   if(InpMinAtrPct > 0.0 && s.atrSL > 0.0 && r[n - 1].close > 0.0)
+   // An unreadable ATR blocks the bar too: the backtest treats a non-finite ATR
+   // as a failed filter, not as a pass.
+   if(InpMinAtrPct > 0.0)
    {
-      double atrPct = (s.atrSL / r[n - 1].close) * 100.0;
-      if(atrPct < InpMinAtrPct)
+      bool volOK = (s.atrSL > 0.0 && r[n - 1].close > 0.0);
+      if(volOK)
+         volOK = ((s.atrSL / r[n - 1].close) * 100.0) >= InpMinAtrPct;
+      if(!volOK)
       {
          s.buy  = false;
          s.sell = false;

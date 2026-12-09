@@ -1,9 +1,9 @@
 'use client';
 
 
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Wifi, WifiOff, AlertCircle } from 'lucide-react';
-import { checkApiHealth } from '@/lib/api';
+import { apiCall } from '@/lib/api';
 
 interface ConnectionStatus {
   status: 'connected' | 'disconnected' | 'checking';
@@ -17,32 +17,43 @@ export default function ConnectionStatus() {
     lastCheck: new Date(),
   });
 
-  useEffect(() => {
-    const checkConnection = async () => {
-      try {
-        setConnection(prev => ({ ...prev, status: 'checking' }));
-        await checkApiHealth();
-        setConnection({
-          status: 'connected',
-          lastCheck: new Date(),
-        });
-      } catch (error) {
+  const checkConnection = useCallback(async () => {
+    try {
+      setConnection(prev => ({ ...prev, status: 'checking' }));
+      const data = await apiCall('GET', '/stats');
+      if (data?.stale) {
         setConnection({
           status: 'disconnected',
           lastCheck: new Date(),
-          error: error instanceof Error ? error.message : 'Unknown error',
+          error: 'MT5 worker offline or stale',
         });
+        return;
       }
-    };
-
-    // Initial check
-    checkConnection();
-
-    // Set up periodic health checks
-    const interval = setInterval(checkConnection, 30000); // Check every 30 seconds
-
-    return () => clearInterval(interval);
+      setConnection({
+        status: 'connected',
+        lastCheck: new Date(),
+      });
+    } catch (error) {
+      setConnection({
+        status: 'disconnected',
+        lastCheck: new Date(),
+        error: error instanceof Error ? error.message : 'Unknown error',
+      });
+    }
   }, []);
+
+  useEffect(() => {
+    checkConnection();
+    const interval = setInterval(checkConnection, 10000);
+    const onRefresh = () => {
+      void checkConnection();
+    };
+    window.addEventListener('tlw:refresh', onRefresh);
+    return () => {
+      clearInterval(interval);
+      window.removeEventListener('tlw:refresh', onRefresh);
+    };
+  }, [checkConnection]);
 
   const getStatusIcon = () => {
     switch (connection.status) {
@@ -62,7 +73,7 @@ export default function ConnectionStatus() {
       case 'connected':
         return 'Connected';
       case 'disconnected':
-        return 'Disconnected';
+        return 'Not Connected';
       case 'checking':
         return 'Checking...';
       default:

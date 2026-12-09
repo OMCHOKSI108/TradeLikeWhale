@@ -1,0 +1,50 @@
+{
+  "id": "xauusd-m15-trend-vol-2026-ytd",
+  "engine": "trendline",
+  "strategy": "Trendline Break (LuxAlgo port)",
+  "preset": "trend_vol",
+  "symbol": "XAUUSD",
+  "timeframe": "15min",
+  "start": "2026-01-01",
+  "end": "2026-12-08",
+  "created_at": "2026-12-09T17:56:56+00:00",
+  "window": {
+    "start": "2026-01-01 00:00:00",
+    "end": "2026-12-07 18:15:00",
+    "rows": 20927
+  },
+  "metrics": {
+    "net_profit": 2059.76,
+    "return_pct": 20.5976,
+    "profit_factor": 1.1012,
+    "max_drawdown": -1625.92,
+    "max_drawdown_pct": -13.353033,
+    "total_trades": 345,
+    "win_rate": 30.14,
+    "expectancy": 5.970319,
+    "total_r": 22.875026,
+    "sharpe": 0.7904,
+    "exposure_pct": 14.7752,
+    "positive_months": 7,
+    "total_months": 12,
+    "max_losing_streak": 11,
+    "best_trade": 547.19,
+    "worst_trade": -131.0
+  },
+  "costs": {
+    "slippage_points": 2.0,
+    "commission_per_lot": 0.0,
+    "spread": "real ask columns from the source CSV",
+    "contract_size": 100.0,
+    "point": 0.01
+  },
+  "files": {
+    "manifest": "manifest.json",
+    "summary": "summary.json",
+    "detail": "detail.json",
+    "trades": "trades.csv",
+    "equity": "equity.csv",
+    "config": "job.json",
+    "reproduce": "reproduce.sh"
+  }
+}

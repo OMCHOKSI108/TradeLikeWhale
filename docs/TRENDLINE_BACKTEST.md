@@ -108,6 +108,22 @@ See `research/backtesting/trendline/params.py` for every field.
 | `trend_vol` | `trend_filter=htf_ema`, `rr=4.0`, `min_atr_pct=0.12` | measured adaptation, see below |
 | `swing` | `trend_filter=htf_ema`, `sl_mode=swing` | low-frequency structural-stop variant |
 
+### The EA now ships `trend_vol`
+
+`mql5_scripts/Luxalgo.mql5` (version 1.10) defaults to `InpTrendFilter=TF_HTF_EMA`,
+`InpRR=4.0` and `InpMinAtrPct=0.12`. That is behaviourally the same as
+`--preset trend_vol`:
+
+- H4 EMA50 with a 5-bar slope check, read from the last *closed* HTF bar.
+- `ATR(14) / close * 100 >= 0.12`, evaluated on the signal bar.
+- An unreadable ATR blocks the entry, matching the backtest's non-finite-ATR
+  handling.
+- `OnInit` rejects an HTF timeframe that is not actually above the chart.
+
+To recover the original 1.00 behaviour: `TF_ADX_EMA`, `InpRR=2.5`,
+`InpMinAtrPct=0`. Only the entry/exit defaults changed; the signal state
+machine, sizing, and trade handling are untouched.
+
 ## Run
 
 ```bash
@@ -157,6 +173,59 @@ Definitions:
 - **Max drawdown** uses the per-bar mark-to-market equity curve, not only closed
   trades.
 - **Max losing streak** is the longest run of consecutive negative net trades.
+
+## Stored runs and the dashboard
+
+The same engine is exposed through the dashboard so a run can be launched and
+inspected without the CLI. `research/backtesting/trendline/job.py` runs one
+simulation and writes a self-contained folder:
+
+```text
+reports/trendline/<run_id>/
+  manifest.json    id, strategy, symbol, timeframe, preset, created_at, metrics, costs
+  summary.json     full stats, monthly table, streaks
+  detail.json      summary + down-sampled equity + yearly/daily buckets + extremes + all trades
+  trades.csv       every trade
+  equity.csv       per-bar balance/equity/drawdown
+  job.json         the submitted payload and every resolved parameter
+  reproduce.sh     exact CLI command that regenerates the run
+```
+
+Flow:
+
+1. `POST /api/research/jobs` with `kind=trendline`, `symbol`, `timeframe`,
+   `preset`, `start`, `end`, `initial_balance` queues a worker command.
+2. `apps/worker/research/jobs.py` dispatches it to
+   `research.backtesting.trendline.job.run_job`, which reads the local CSV and
+   writes the folder above.
+3. `GET /api/research/backtests` lists stored manifests (newest first),
+   `GET /api/research/backtests/{id}` returns the detail payload, and
+   `GET /api/research/backtests/{id}/files/{name}` serves whitelisted artefacts.
+4. `/dashboard/backtests` shows the run dropdown, the launch form, the equity
+   + drawdown chart, the whole-result metrics, year/month/day tables, every
+   trade (200 at a time, "Show all" to expand), the extremes, and the
+   reproducible files. `/dashboard/backtests?run=<id>` opens one run
+   directly, and the dashboard home carries a compact dropdown of recent runs
+   that links to the same page.
+
+The same stored-run format is shared with the **BoomingBulls PDHL** engine
+(`reports/pdhl/`, see `docs/BOOMINGBULLS_PDHL.md`): the API lists both roots and
+the dashboard shows either strategy in the same dropdown, because the run id is
+unique across engines. `trendline` runs keep their own root and reproduce
+script; nothing about an existing trendline run changes.
+
+Symbols are gated on `research/backtesting/contract_specs.py`. Only XAUUSD,
+BTCUSD and ETHUSD have a verified contract size/point/leverage there; the API
+rejects anything else rather than guessing a contract size and silently
+producing wrong PnL. BTCUSD and ETHUSD feeds are bid-only, so their ask is
+rebuilt from the documented fractional spread and the manifest records that.
+
+`reports/trendline/` is run output, not source: each run is self-contained
+(including `job.json` and `reproduce.sh`), so deleting a folder only loses that
+run's stored numbers, never the code needed to regenerate them.
+
+Nothing in this path touches the broker, the MT5 gateway or
+`ALLOW_LIVE_TRADING`; it is simulation over local CSVs only.
 
 ## Results through 2026-12-07 (defaults, MT5 feed)
 
@@ -310,6 +379,7 @@ python -m pytest -p no:faulthandler \
   tests/unit/test_trendline_sim.py \
   tests/unit/test_trendline_data.py \
   tests/unit/test_trendline_presets.py \
+  tests/unit/test_trendline_job.py \
   tests/unit/test_architecture.py -q
 ```
 

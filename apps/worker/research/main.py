@@ -19,6 +19,8 @@ KINDS = [
         "portfolio",
         "ma_atr",
         "strategy_backtest",
+        "trendline",
+        "pdhl",
         "train_lstm",
         "train_rl",
     ]

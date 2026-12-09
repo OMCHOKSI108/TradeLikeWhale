@@ -30,7 +30,15 @@ COPY --from=mt5-runtime /opt /opt
 # The upstream script uses `wineboot -init`, which can leave a Wine 11+
 # prefix without the CryptoAPI provider registry. Use the normal update path
 # for both new and existing prefixes so the bundled Python can obtain entropy.
-RUN sed -i 's/wineboot -init/wineboot -u/' /app/src/automation.sh
+# Also fix Ubuntu 24.04 xdotool (`Return` instead of `Enter`, no `getwindowclassname`),
+# dash `[[` syntax, and ensure .env credentials/server are applied on every start.
+RUN sed -i 's/wineboot -init/wineboot -u/' /app/src/automation.sh \
+    && sed -i 's/xdotool key Enter/xdotool key Return/g' /app/src/automation.sh \
+    && sed -i 's/\[\[ "\$SEARCHED_SERVERS" == \*"\$SERVER_NAME"\* \]\]/case " $SEARCHED_SERVERS " in *" $SERVER_NAME "*) true ;; *) false ;; esac/' /app/src/automation.sh \
+    && sed -i '/LOGIN_WINDOW_CLASSNAME=/d; /\[ "\$LOGIN_WINDOW_CLASSNAME" != "terminal64.exe" \]/d' /app/src/automation.sh \
+    && sed -i 's/test \$FIRST_RUN || return/# always sync common.ini from .env/' /app/src/config.sh \
+    && sed -i 's/search_server_window$/echo "\$SERVER" > "\$WIN_ROOT\/server"/' /app/src/mt5.sh \
+    && sed -i 's/test \$FIRST_RUN || return/SERVER="${MT5_SERVER:-$SERVER}"/' /app/src/mt5.sh
 
 RUN wine --version | awk -F- '{split($2,v,"."); if (v[1] < 11) exit 1}'
 

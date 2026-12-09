@@ -52,48 +52,14 @@ from research.backtesting.trendline.params import TrendlineParams
 from research.backtesting.trendline.presets import build as build_preset
 from research.backtesting.trendline.report import write_reports
 from research.backtesting.trendline.signals import prepare
+from research.backtesting.trendline.specs import SYMBOL_SPECS
 from research.backtesting.trendline.stats import summarize
 from research.backtesting.trendline.stops import resolve_exit, update_trailing
 
 # ---------------------------------------------------------------------------
-# Per-symbol contract specs (override TrendlineParams defaults which target
-# XAUUSD 100 oz).
+# Per-symbol contract specs live in specs.py and are shared with the stored-run
+# job and the API, so a backtest launched from the UI uses the same sizing.
 # ---------------------------------------------------------------------------
-SYMBOL_SPECS: dict[str, dict] = {
-    "XAUUSD": {
-        # 100 oz/lot, point 0.01 — matches existing reports exactly
-        "contract_size": 100.0,
-        "point": 0.01,
-        "lot_min": 0.01,
-        "lot_step": 0.01,
-        "lot_max": 100.0,
-        "leverage": 100.0,
-        # Synthetic spread for bid-only: use real ask cols from the MT5 file
-        "synthetic_spread_pct": 0.0,  # ask cols already in file
-    },
-    "BTCUSD": {
-        # 1 BTC/lot — standard CFD sizing on most brokers
-        "contract_size": 1.0,
-        "point": 0.01,
-        "lot_min": 0.01,
-        "lot_step": 0.01,
-        "lot_max": 10.0,
-        "leverage": 10.0,
-        # Synthetic spread: 0.01% of close (~$10 on $100k BTC)
-        "synthetic_spread_pct": 0.01,
-    },
-    "ETHUSD": {
-        # 1 ETH/lot
-        "contract_size": 1.0,
-        "point": 0.01,
-        "lot_min": 0.01,
-        "lot_step": 0.01,
-        "lot_max": 100.0,
-        "leverage": 10.0,
-        # Synthetic spread: 0.03% of close (~$0.9 on $3k ETH)
-        "synthetic_spread_pct": 0.03,
-    },
-}
 
 # trend_vol preset parameters
 TREND_VOL_OVERRIDES = {

@@ -22,7 +22,12 @@ class ActivationGate:
         if self._settings.trading_mode == "live":
             if not self._settings.allow_live_trading:
                 raise PermissionError("Live execution is not authorized")
-            if not self._settings.mt5_account_id or account_id != self._settings.mt5_account_id:
+            configured_account = (
+                self._settings.delta_account_id
+                if self._settings.trading_provider == "delta"
+                else self._settings.mt5_account_id
+            )
+            if not configured_account or account_id != configured_account:
                 raise PermissionError("Broker account does not match the configured account")
         self._active = True
 

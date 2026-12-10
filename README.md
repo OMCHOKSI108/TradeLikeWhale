@@ -1,10 +1,10 @@
 # TradeLikeWhale
 
 TradeLikeWhale is a trading workspace with a Next.js dashboard, FastAPI API,
-account-owned trading worker, research worker, PostgreSQL, Redis, and an MT5
-terminal gateway.
+account-owned trading worker, research worker, PostgreSQL, Redis, and broker
+integrations for MT5 and Delta Exchange.
 
-This deployment is configured for real MT5 account execution. Trading is stopped
+This deployment supports paper trading, MT5 execution, and Delta Exchange execution. Trading is stopped
 by default and requires all of these actions:
 
 1. Configure and connect the MT5 gateway to the intended account.
@@ -35,6 +35,16 @@ plain Linux container can replace the terminal.
 The API never submits orders. The worker owns execution leases, activation state,
 risk limits, idempotency, and reconciliation. Unknown broker outcomes are not
 blindly retried. The gateway journal must be backed up with the database.
+
+## Delta Exchange
+
+Set `TRADING_MODE=live`, `TRADING_PROVIDER=delta`, and configure
+`DELTA_API_URL`, `DELTA_API_KEY`, `DELTA_API_SECRET`, and `DELTA_ACCOUNT_ID`.
+Delta symbols are product symbols such as `BTCUSD`; order volume is an integer
+number of contracts, so configure the strategy lot size accordingly. Delta API
+keys must have Trading permission and an IP whitelist. Keep
+`ALLOW_LIVE_TRADING=false` until the account, product, contract size, and
+protective-order behavior have been verified on Delta's demo environment.
 
 ## Requirements
 

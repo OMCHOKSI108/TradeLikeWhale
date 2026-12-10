@@ -9,6 +9,7 @@ from apps.worker.trading.commands import KINDS, dispatch
 from apps.worker.trading.evaluate import evaluate
 from core.execution.activation import ActivationGate
 from core.market_data.replay import ReplayFeed
+from integrations.delta.broker import DeltaBroker
 from integrations.mt5.client.broker import GatewayBroker
 from integrations.paper.broker import PaperBroker
 from shared.persistence.commands import claim
@@ -21,6 +22,21 @@ logger = logging.getLogger(__name__)
 
 
 class TradingRuntime:
+    def _broker(self):
+        if self.settings.trading_mode == "paper":
+            return PaperBroker(state=read_state("paper"))
+        if self.settings.trading_provider == "delta":
+            return DeltaBroker(
+                self.settings.delta_api_url, self.settings.delta_api_key,
+                self.settings.delta_api_secret, self.settings.delta_account_id,
+            )
+        return GatewayBroker(self.settings.mt5_gateway_url, self.settings.mt5_gateway_token)
+
+    def _account_id(self):
+        if self.settings.trading_mode == "paper":
+            return "paper"
+        return self.settings.delta_account_id if self.settings.trading_provider == "delta" else self.settings.mt5_account_id
+
     def __init__(self, settings):
         config = load_config()
         self.settings = replace(
@@ -33,18 +49,14 @@ class TradingRuntime:
             max_drawdown=config.max_drawdown_percent / 100,
         )
         self.gate = ActivationGate(self.settings)
-        self.broker = (
-            PaperBroker(state=read_state("paper"))
-            if self.settings.trading_mode == "paper"
-            else GatewayBroker(self.settings.mt5_gateway_url, self.settings.mt5_gateway_token)
-        )
+        self.broker = self._broker()
         self.feed = ReplayFeed()
         self.owner = str(uuid4())
         self.last_bars, self.metadata = {}, {}
         self.daily_pnl, self.last_error = 0.0, None
         self.max_positions = self.settings.max_positions
         self.max_drawdown = self.settings.max_drawdown
-        self.account = "paper" if self.settings.trading_mode == "paper" else self.settings.mt5_account_id
+        self.account = self._account_id()
         if not self.account or not renew_lease(self.account, self.owner):
             raise RuntimeError("Account execution lease is already owned or unconfigured")
         write_state("symbols", self.broker.symbols())
@@ -92,12 +104,8 @@ class TradingRuntime:
             if hasattr(self.broker, "close_connection"):
                 self.broker.close_connection()
             self.settings = requested_settings
-            self.broker = (
-                PaperBroker(state=read_state("paper"))
-                if self.settings.trading_mode == "paper"
-                else GatewayBroker(self.settings.mt5_gateway_url, self.settings.mt5_gateway_token)
-            )
-            self.account = "paper" if self.settings.trading_mode == "paper" else self.settings.mt5_account_id
+            self.broker = self._broker()
+            self.account = self._account_id()
             if not self.account or not renew_lease(self.account, self.owner):
                 raise RuntimeError("Account execution lease is already owned or unconfigured")
             write_state("symbols", self.broker.symbols())

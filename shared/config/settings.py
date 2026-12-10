@@ -29,6 +29,11 @@ class Settings:
     redis_url: str = field(default="redis://localhost:6379/0", repr=False)
     mt5_gateway_url: str = ""
     mt5_gateway_token: str = field(default="", repr=False)
+    trading_provider: Literal["mt5", "delta"] = "mt5"
+    delta_api_url: str = "https://api.india.delta.exchange"
+    delta_api_key: str = field(default="", repr=False)
+    delta_api_secret: str = field(default="", repr=False)
+    delta_account_id: str = ""
 
     @classmethod
     def from_env(cls, env: Mapping[str, str] | None = None) -> "Settings":
@@ -36,6 +41,9 @@ class Settings:
         mode = values.get("TRADING_MODE", "paper")
         if mode not in {"paper", "live"}:
             raise ValueError("TRADING_MODE must be paper or live")
+        provider = values.get("TRADING_PROVIDER", "mt5").lower()
+        if provider not in {"mt5", "delta"}:
+            raise ValueError("TRADING_PROVIDER must be mt5 or delta")
         risk = float(values.get("RISK_PER_TRADE", "0.01"))
         if not math.isfinite(risk) or not 0 < risk <= 1:
             raise ValueError("RISK_PER_TRADE must be finite and in (0, 1]")
@@ -63,4 +71,9 @@ class Settings:
             redis_url=values.get("REDIS_URL", "redis://localhost:6379/0"),
             mt5_gateway_url=values.get("MT5_GATEWAY_URL", ""),
             mt5_gateway_token=values.get("MT5_GATEWAY_TOKEN", ""),
+            trading_provider=cast(Literal["mt5", "delta"], provider),
+            delta_api_url=values.get("DELTA_API_URL", "https://api.india.delta.exchange"),
+            delta_api_key=values.get("DELTA_API_KEY", ""),
+            delta_api_secret=values.get("DELTA_API_SECRET", ""),
+            delta_account_id=values.get("DELTA_ACCOUNT_ID", ""),
         )

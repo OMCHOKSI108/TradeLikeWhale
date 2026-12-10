@@ -6,7 +6,28 @@ from core.risk.orders import validate_order
 from shared.persistence.state import read_state, write_state
 
 
-def execute(broker, gate, symbol, action, bar_time, parameters, config, quote, atr, metadata):
+def execute(
+    broker,
+    gate,
+    symbol,
+    action,
+    bar_time,
+    parameters,
+    config,
+    quote,
+    atr,
+    metadata,
+    sl_distance=None,
+    tp_distance=None,
+    volume=None,
+):
+    """Submit one closed-bar signal with its stop and target attached.
+
+    ``sl_distance``/``tp_distance`` are absolute price distances. They default
+    to the legacy ``atr * sl_atr``/``atr * tp_atr`` model so stored calls and
+    tests keep working. ``volume`` defaults to the configured fixed lot and is
+    only overridden by the strategy's risk-based sizing.
+    """
     gate.require_active()
     identifier = f"{config.active_strategy_name}:{symbol}:{bar_time}"
     import hashlib
@@ -25,14 +46,23 @@ def execute(broker, gate, symbol, action, bar_time, parameters, config, quote, a
         return
     price = quote["ask"] if action == "BUY" else quote["bid"]
     direction = 1 if action == "BUY" else -1
-    sl = price - direction * atr * parameters.get("sl_atr", 1.5)
-    tp = price + direction * atr * parameters.get("tp_atr", 2)
+    sl_distance = (
+        float(sl_distance)
+        if sl_distance is not None
+        else atr * float(parameters.get("sl_atr", 1.5))
+    )
+    tp_distance = (
+        float(tp_distance) if tp_distance is not None else atr * float(parameters.get("tp_atr", 2))
+    )
+    sl = price - direction * sl_distance
+    tp = price + direction * tp_distance
+    volume = float(config.lot_size if volume is None else volume)
     validate_order(
         action,
         price,
         sl,
         tp,
-        config.lot_size,
+        volume,
         metadata["volume_min"],
         metadata["volume_max"],
         metadata["volume_step"],
@@ -42,7 +72,7 @@ def execute(broker, gate, symbol, action, bar_time, parameters, config, quote, a
         config.active_strategy_name or "Technical_Ensemble",
         symbol,
         action,
-        Decimal(str(config.lot_size)),
+        Decimal(str(volume)),
         Decimal(str(sl)),
         Decimal(str(tp)),
     )

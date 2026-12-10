@@ -28,6 +28,7 @@ class Order(BaseModel):
     stop_loss_points: str = "0"
     take_profit_points: str = "0"
     price: str = "0"
+    deviation: str = "0"
 
     # orders.py float()-parses these regardless of whether they arrive as a
     # string or a number; only the stricter str type was rejecting a bare

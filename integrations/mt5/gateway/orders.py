@@ -31,6 +31,7 @@ def _filling_mode(mt5, info):
 
 
 def authorized():
+    """Infra-gated mutation kill switch (kept for callers that require it)."""
     if os.getenv("ALLOW_LIVE_TRADING", "false").lower() != "true":
         raise PermissionError("Gateway order execution is disabled")
     from integrations.mt5.gateway.verification import verify_connection
@@ -39,20 +40,29 @@ def authorized():
 
 
 def authorized_close():
-    """Allow protective closing of verified demo positions without opening trades."""
+    """Protective closing: allowed on a verified demo account, and on a real
+    account only when the gateway's ``ALLOW_LIVE_TRADING`` switch is on.
+
+    ``verify_connection`` already enforces that policy, so this is the single
+    place the decision lives.
+    """
     from integrations.mt5.gateway.verification import verify_connection
 
-    account = verify_connection()
-    if account["trade_mode"] != "DEMO":
-        raise PermissionError("Position closing is restricted to the verified demo account")
+    return verify_connection()
+
+
+def authorized_modify():
+    """Moving a stop/target is a protective action, so it follows the same
+    policy as closing rather than the stricter new-entry switch."""
+    return authorized_close()
 
 
 def submit(payload):
     from integrations.mt5.gateway.verification import verify_connection
 
-    account = verify_connection()
-    if account["trade_mode"] != "DEMO" and os.getenv("ALLOW_LIVE_TRADING", "false").lower() != "true":
-        raise PermissionError("Live order execution is disabled")
+    # verify_connection permits DEMO always and REAL only when the gateway
+    # switch is on, so a disabled live account fails here before any MT5 call.
+    verify_connection()
     with lock:
         mt5 = terminal()
         symbol = payload["symbol"]
@@ -115,7 +125,7 @@ def submit(payload):
             "type_filling": filling,
         }
         if not pending:
-            request["deviation"] = 20
+            request["deviation"] = int(float(payload.get("deviation", 0)) or 20)
         check = mt5.order_check(request=request)
         if check is None or check.retcode != 0:
             return journal.finish(payload["request_id"], "rejected")
@@ -157,7 +167,7 @@ def reconcile(request_id):
 
 
 def position_action(payload, modify=False):
-    authorized() if modify else authorized_close()
+    authorized_modify() if modify else authorized_close()
     with lock:
         mt5 = terminal()
         positions = mt5.positions_get(ticket=int(payload["ticket"]))

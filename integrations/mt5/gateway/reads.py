@@ -48,9 +48,13 @@ def metadata(symbol):
         "symbol": candidate,
         "tick_size": info.trade_tick_size,
         "tick_value": info.trade_tick_value,
+        "contract_size": info.trade_contract_size,
+        "point": info.point,
+        "digits": int(info.digits),
         "volume_min": info.volume_min,
         "volume_max": info.volume_max,
         "volume_step": info.volume_step,
+        "stops_level_points": int(getattr(info, "trade_stops_level", 0) or 0),
     }
 
 

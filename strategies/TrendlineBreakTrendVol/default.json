@@ -1,21 +1,26 @@
 {
   "strategy_name": "TrendlineBreakTrendVol",
   "status": "research",
-  "description": "Fitted LuxAlgo trendline-break strategy for XAUUSD. H4 EMA(50) trend filter, ATR(14)/close >= 0.12% volatility floor, 1.5xATR(14) stop, 5R target, breakeven at 1R, ATR trailing from 1.5R, 1% risk sizing, no new entries Sat/Sun (UTC). Measured best return fit: M15 +5R (749 trades, +228.5%, PF 1.24, max DD -21.2%, 2023-01..2026-12). Lower-risk fit: M30 +3.5R (591 trades, +163.6%, PF 1.32, max DD -14.3%).",
+  "description": "LuxAlgo trendline-break strategy, walk-forward survivors only. XAUUSD H1 RR 5.0 with breakeven at +1R; BTCUSD H1 RR 3.5 with a 1.5x ATR(14) trail from +1R. No ADX/range/volume gate: the monthly-consistency study in docs/TRENDLINE_BACKTEST.md shows the gate loses out of sample on both symbols. Signals are evaluated on closed bars only, and every order carries its stop loss and take profit atomically.",
   "engine": "research/backtesting/trendline",
   "authoritative_implementation": {
     "signals": "research/backtesting/trendline/signals.py",
     "simulator": "research/backtesting/trendline/simulate.py",
-    "presets": "research/backtesting/trendline/presets.py"
+    "presets": "research/backtesting/trendline/presets.py",
+    "live_adapter": "core/strategies/trendline/implementation.py"
   },
-  "live_execution": false,
+  "live_execution": true,
+  "walk_forward": {
+    "train": "2022-05-01..2024-12-31",
+    "validate": "2025-01-01..2026-12-10",
+    "xauusd_h1": {"train_return_pct": 116.4, "train_pf": 1.51, "oos_return_pct": 101.5, "oos_pf": 1.47},
+    "btcusd_h1": {"train_return_pct": 6.6, "train_pf": 1.19, "oos_return_pct": 32.7, "oos_pf": 1.37}
+  },
   "symbols": {
     "XAUUSD": {
       "enabled": true,
-      "timeframe": "15min",
-      "alternate_timeframe": "30min",
+      "timeframe": "1hr",
       "hyperparameters": {
-        "preset": "trend_vol",
         "length": 14,
         "slope_mult": 1.0,
         "slope_method": "atr",
@@ -23,23 +28,67 @@
         "sl_atr_period": 14,
         "sl_atr_mult": 1.5,
         "rr": 5.0,
-        "trend_filter": "htf_ema",
+        "confirm_atr": 0.0,
+        "min_atr_pct": 0.0,
+        "chop_filter": false,
+        "min_range_atr": 0.0,
+        "volume_mult": 0.0,
+        "trend_filter": "off",
+        "adx_period": 14,
+        "adx_min": 22.0,
+        "adx_direction": true,
+        "ema_period": 50,
+        "ema_slope_bars": 5,
         "htf_minutes": 240,
         "htf_ema_period": 50,
-        "ema_slope_bars": 5,
-        "min_atr_pct": 0.12,
-        "no_trade_weekdays": [5, 6],
-        "weekend_hold": true,
         "use_breakeven": true,
         "breakeven_r": 1.0,
-        "use_trailing": true,
+        "breakeven_points": 0.0,
+        "use_trailing": false,
         "trail_start_r": 1.5,
         "trail_atr_period": 14,
         "trail_atr_mult": 1.5,
-        "replay_bars": 1500,
+        "trail_step_points": 10.0,
         "risk_percent": 1.0,
-        "slippage_points": 2.0,
-        "commission_per_lot": 0.0
+        "no_trade_weekdays": [5, 6],
+        "max_risk_atr": 0.0
+      }
+    },
+    "BTCUSD": {
+      "enabled": true,
+      "timeframe": "1hr",
+      "hyperparameters": {
+        "length": 14,
+        "slope_mult": 1.0,
+        "slope_method": "atr",
+        "sl_mode": "atr",
+        "sl_atr_period": 14,
+        "sl_atr_mult": 1.5,
+        "rr": 3.5,
+        "confirm_atr": 0.0,
+        "min_atr_pct": 0.0,
+        "chop_filter": false,
+        "min_range_atr": 0.0,
+        "volume_mult": 0.0,
+        "trend_filter": "off",
+        "adx_period": 14,
+        "adx_min": 22.0,
+        "adx_direction": true,
+        "ema_period": 50,
+        "ema_slope_bars": 5,
+        "htf_minutes": 240,
+        "htf_ema_period": 50,
+        "use_breakeven": false,
+        "breakeven_r": 1.0,
+        "breakeven_points": 0.0,
+        "use_trailing": true,
+        "trail_start_r": 1.0,
+        "trail_atr_period": 14,
+        "trail_atr_mult": 1.5,
+        "trail_step_points": 10.0,
+        "risk_percent": 1.0,
+        "no_trade_weekdays": [5, 6],
+        "max_risk_atr": 0.0
       }
     }
   },
@@ -50,14 +99,14 @@
     "weekend_policy": "no new entries Sat/Sun UTC; open trades held to SL/TP"
   },
   "performance_metrics": {
-    "sample": "XAUUSD M15 2023-01-01..2026-12-08, $10,000 start, 1% risk",
-    "total_trades": 749,
-    "expected_win_rate": 32.98,
-    "profit_factor": 1.242,
-    "net_profit": 22850.0,
-    "return_pct": 228.5,
-    "max_drawdown_pct": -21.2,
-    "total_r": 134.5,
-    "in_sample": true
+    "sample": "XAUUSD H1 2022-05-01..2026-12-10, $1,000 start, 1% risk, live costs",
+    "total_trades": 346,
+    "expected_win_rate": 32.7,
+    "profit_factor": 1.55,
+    "return_pct": 239.6,
+    "max_drawdown_pct": -13.9,
+    "positive_months_pct": 62.5,
+    "worst_month_pct": -11.44,
+    "in_sample": false
   }
 }

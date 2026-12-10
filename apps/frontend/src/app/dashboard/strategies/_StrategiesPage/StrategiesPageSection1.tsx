@@ -5,18 +5,23 @@ import type { StrategySummary } from '@/lib/domain';
 import { motion } from 'framer-motion';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
-import { Button } from '@/components/ui/button';
-import { Play, Square, CheckCircle, Activity } from 'lucide-react';
+import { Square, Activity } from 'lucide-react';
 
+import { StrategyDeployControls } from './StrategyDeployControls';
 import type { useStrategiesPageState } from "./useStrategiesPageState";
 
 type Context = ReturnType<typeof useStrategiesPageState>;
 export function StrategiesPageSection1({context}: {context: Context}) {
-const { selectedStrategy, activateStrategyMutation, strategies, handleActivateStrategy } = context;
+const { selectedStrategy, activateStrategyMutation, strategies, handleActivateStrategy, deployment, deployMutation, stopMutation, flattenMutation, symbolsFor, toggleSymbol, handleDeploy } = context;
 return (<div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
           {strategies.map((strategy: StrategySummary) => {
             const isActive = strategy.is_active;
             const isRealData = strategy.real_performance && strategy.real_performance.total_trades > 0;
+            const isDeployed = deployment?.strategy === strategy.name && deployment?.trading_enabled === true;
+            const isRunning = isDeployed && deployment?.is_running === true;
+            const isAnotherRunning = Boolean(deployment?.is_running && deployment?.strategy !== strategy.name);
+            const busy = (deployMutation.isPending || stopMutation.isPending) && selectedStrategy === strategy.name;
+            const selectedSymbols = symbolsFor(strategy);
 
             return (
               <motion.div key={strategy.name} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
@@ -29,6 +34,11 @@ return (<div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
                           {isActive && (
                             <span className="px-2 py-0.5 rounded-full bg-[var(--terminal-green)]/10 text-[var(--terminal-green)] text-xs font-bold uppercase tracking-wide border border-[var(--terminal-green)]/20">
                               Active
+                            </span>
+                          )}
+                          {isDeployed && (
+                            <span className={`px-2 py-0.5 rounded-full text-xs font-bold uppercase tracking-wide border ${isRunning ? 'bg-[var(--terminal-red)]/10 text-[var(--terminal-red)] border-[var(--terminal-red)]/20' : 'bg-[var(--terminal-light-blue)]/10 text-[var(--terminal-light-blue)] border-[var(--terminal-light-blue)]/20'}`}>
+                              {isRunning ? 'Live' : 'Arming'}
                             </span>
                           )}
                         </CardTitle>
@@ -107,28 +117,27 @@ return (<div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
                       </div>
                     </div>
 
-                    <div className="mt-auto pt-2">
-                      <Button
-                        variant={isActive ? "outline" : "terminal-primary"}
-                        onClick={() => handleActivateStrategy(strategy.name)}
-                        disabled={isActive || activateStrategyMutation.isPending}
-                        className={`w-full ${isActive ? 'border-[var(--terminal-green)] text-[var(--terminal-green)] hover:bg-[var(--terminal-green)]/5 hover:text-[var(--terminal-green)]' : ''}`}
-                      >
-                        {activateStrategyMutation.isPending && selectedStrategy === strategy.name ? (
-                          <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                        ) : isActive ? (
-                          <>
-                            <CheckCircle className="w-4 h-4 mr-2" />
-                            Active Strategy
-                          </>
-                        ) : (
-                          <>
-                            <Play className="w-4 h-4 mr-2" />
-                            Activate Strategy
-                          </>
-                        )}
-                      </Button>
-                    </div>
+                    <StrategyDeployControls
+                      strategy={strategy}
+                      symbols={selectedSymbols}
+                      isActive={isActive}
+                      isDeployed={isDeployed}
+                      isRunning={isRunning}
+                      isAnotherRunning={isAnotherRunning}
+                      busy={busy}
+                      selected={selectedStrategy === strategy.name}
+                      showFlatten={isDeployed || deployment?.strategy === strategy.name}
+                      flattenPending={flattenMutation.isPending}
+                      activatePending={activateStrategyMutation.isPending}
+                      onToggleSymbol={(symbol) => toggleSymbol(strategy, symbol)}
+                      onDeploy={(enabled) => handleDeploy(strategy, enabled)}
+                      onFlatten={() => {
+                        if (confirm('Close every open position and stop trading?')) {
+                          flattenMutation.mutate();
+                        }
+                      }}
+                      onSelect={() => handleActivateStrategy(strategy.name)}
+                    />
                   </CardContent>
                 </Card>
               </motion.div>

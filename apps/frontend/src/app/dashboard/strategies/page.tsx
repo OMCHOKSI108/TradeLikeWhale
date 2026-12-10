@@ -4,7 +4,7 @@
 import { motion } from 'framer-motion';
 import { Card, CardContent } from '@/components/ui/card';
 
-import { Target, TrendingUp, Settings } from 'lucide-react';
+import { LoaderCircle, Target, TrendingUp, Settings } from 'lucide-react';
 
 import { useStrategiesPageState } from "./_StrategiesPage/useStrategiesPageState";
 import { StrategiesPageSection1 } from "./_StrategiesPage/StrategiesPageSection1";
@@ -13,8 +13,11 @@ const context = useStrategiesPageState();
 const { isLoading, bestStrategyData }=context;
 if (isLoading) {
     return (
-      <div className="flex items-center justify-center w-full h-full bg-[var(--terminal-gray-50)] overflow-x-hidden">
-        <div className="animate-spin rounded-full h-12 w-12 border-2 border-[var(--terminal-orange)] border-t-transparent"></div>
+      <div className="flex min-h-[360px] w-full items-center justify-center bg-[var(--terminal-gray-50)] overflow-x-hidden">
+        <div className="flex flex-col items-center gap-3 text-[var(--terminal-gray-600)]" role="status" aria-live="polite">
+          <LoaderCircle className="h-8 w-8 animate-spin text-[var(--terminal-orange)]" strokeWidth={2} />
+          <span className="text-sm">Loading strategies…</span>
+        </div>
       </div>
     );
   }

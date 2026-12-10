@@ -23,7 +23,16 @@ def create_app(database_url=None):
         allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
         allow_headers=["Authorization", "Content-Type", "Idempotency-Key"],
     )
-    from apps.api.routes import control, positions, research, status, strategies, symbols, watchlist
+    from apps.api.routes import (
+        control,
+        deployment,
+        positions,
+        research,
+        status,
+        strategies,
+        symbols,
+        watchlist,
+    )
     from apps.api.routes.history import router as history
     from apps.api.routes.notifications import router as notifications
 
@@ -35,6 +44,7 @@ def create_app(database_url=None):
         history,
         notifications,
         strategies.router,
+        deployment.router,
         research.router,
         symbols.router,
         watchlist.router,

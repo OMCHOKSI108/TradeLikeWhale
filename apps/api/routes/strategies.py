@@ -33,6 +33,10 @@ def list_strategies(email=Depends(verify_token)):
                 "enabled_symbols": sum(
                     bool(s.get("enabled")) for s in document["symbols"].values()
                 ),
+                "symbols": list(document["symbols"]),
+                "enabled_symbol_names": [
+                    symbol for symbol, entry in document["symbols"].items() if entry.get("enabled")
+                ],
                 "performance": document.get("performance_metrics", {}),
                 "real_performance": {},
                 "is_active": active == name,
@@ -85,6 +89,9 @@ def select_strategy(name: str, email=Depends(verify_token)):
         symbol for symbol, entry in document["symbols"].items() if entry.get("enabled")
     ]
     config.strategy_params = {}
+    # Selection is never deployment: keep the worker disarmed until the
+    # operator explicitly switches the strategy on.
+    config.trading_enabled = False
     save_config(config)
     return {
         "status": "selected",

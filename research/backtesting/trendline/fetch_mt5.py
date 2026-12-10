@@ -32,7 +32,12 @@ FIELDS = [
     "ask_low",
     "ask_close",
 ]
-TIMEFRAMES = {"1min": "TIMEFRAME_M1", "15min": "TIMEFRAME_M15", "1hr": "TIMEFRAME_H1"}
+TIMEFRAMES = {
+    "1min": "TIMEFRAME_M1",
+    "5min": "TIMEFRAME_M5",
+    "15min": "TIMEFRAME_M15",
+    "1hr": "TIMEFRAME_H1",
+}
 
 
 def _connect():

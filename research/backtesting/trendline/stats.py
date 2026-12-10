@@ -1,7 +1,9 @@
 """Performance, monthly, drawdown and streak statistics."""
 
+import math
+
 from research.backtesting.trendline import curves, streaks
-from research.backtesting.trendline.models import BacktestResult
+from research.backtesting.trendline.models import BacktestResult, PortfolioResult
 
 
 def _safe_div(a: float, b: float) -> float:
@@ -138,3 +140,103 @@ def summarize(result: BacktestResult, calendar: str = "fx") -> dict:
         "calendar": calendar,
     }
     return summary
+
+
+def _daily_returns(curve) -> list[float]:
+    daily: dict[str, float] = {}
+    for point in curve:
+        daily[point["time"][:10]] = point["equity"]
+    values = list(daily.values())
+    return [values[i] / values[i - 1] - 1.0 for i in range(1, len(values)) if values[i - 1] > 0]
+
+
+def _sortino(returns: list[float], periods: float) -> float:
+    if len(returns) < 2:
+        return 0.0
+    mean = sum(returns) / len(returns)
+    downside = [r for r in returns if r < 0]
+    if not downside:
+        return 0.0
+    dd = math.sqrt(sum(r * r for r in downside) / len(downside))
+    if dd == 0:
+        return 0.0
+    return mean / dd * math.sqrt(periods)
+
+
+def summarize_portfolio(result: PortfolioResult) -> dict:
+    """Metrics that matter for monthly consistency, not headline return."""
+    monthly = result.monthly
+    curve = result.equity_curve
+    entries = [t for t in result.trades if t.exit_reason != "PARTIAL"]
+    partials = [t for t in result.trades if t.exit_reason == "PARTIAL"]
+    net = [t.net_pnl for t in entries]
+    wins = [x for x in net if x > 0]
+    losses = [x for x in net if x < 0]
+    gross_profit = sum(wins)
+    gross_loss = -sum(losses)
+    if result.reset_balance:
+        initial = float(result.reset_balance)
+    elif curve:
+        initial = float(curve[0]["balance"])
+    else:
+        initial = float(entries[0].balance_after) if entries else 0.0
+    final_balance = curve[-1]["balance"] if curve else initial
+    final_equity = curve[-1]["equity"] if curve else initial
+    _series, dd, dd_pct, peak_time, trough_time = curves.drawdown(curve)
+    returns = _daily_returns(curve)
+    monthly_returns = [row["return_pct"] for row in monthly]
+    positive = sum(1 for row in monthly if row["net_pnl"] > 0)
+    skipped_by_reason: dict[str, int] = {}
+    for row in result.skipped:
+        skipped_by_reason[row["reason"]] = skipped_by_reason.get(row["reason"], 0) + 1
+    traded_months = len(monthly)
+    mean_month = sum(monthly_returns) / traded_months if traded_months else 0.0
+    worst_month = min(monthly_returns) if monthly_returns else 0.0
+    best_month = max(monthly_returns) if monthly_returns else 0.0
+    # Monthly-return Calmar: annualised mean month over the worst peak-to-trough.
+    calmar = (mean_month * 12.0) / abs(dd_pct) if dd_pct < 0 else 0.0
+    if result.mode == "fixed_monthly":
+        total_return_pct = 100.0 * (result.cash_flow + final_balance - initial) / initial
+    else:
+        total_return_pct = 100.0 * (final_equity / initial - 1.0)
+    return {
+        "mode": result.mode,
+        "symbols": sorted(result.params),
+        "data_start": result.data_start,
+        "data_end": result.data_end,
+        "rows": result.rows,
+        "initial_balance": round(result.reset_balance or initial, 4),
+        "final_balance": round(final_balance, 4),
+        "final_equity": round(final_equity, 4),
+        "cash_flow": round(result.cash_flow, 4),
+        "total_return_pct": round(total_return_pct, 4),
+        "total_trades": len(entries),
+        "partial_legs": len(partials),
+        "wins": len(wins),
+        "losses": len(losses),
+        "win_rate": round(100.0 * len(wins) / len(entries), 2) if entries else 0.0,
+        "gross_profit": round(gross_profit, 4),
+        "gross_loss": round(gross_loss, 4),
+        "profit_factor": round(gross_profit / gross_loss, 4) if gross_loss else 0.0,
+        "expectancy": round(sum(net) / len(entries), 6) if entries else 0.0,
+        "max_drawdown": round(dd, 4),
+        "max_drawdown_pct": round(dd_pct, 4),
+        "max_drawdown_peak": peak_time,
+        "max_drawdown_trough": trough_time,
+        "sharpe": round(curves.sharpe(curve, 252.0), 4),
+        "sortino": round(_sortino(returns, 252.0), 4),
+        "calmar_monthly": round(calmar, 4),
+        "positive_months": positive,
+        "total_months": traded_months,
+        "positive_months_pct": round(100.0 * positive / traded_months, 2) if traded_months else 0.0,
+        "worst_month_pct": round(worst_month, 4),
+        "best_month_pct": round(best_month, 4),
+        "mean_month_pct": round(mean_month, 4),
+        "skipped": len(result.skipped),
+        "skipped_by_reason": skipped_by_reason,
+        "signals": result.signals,
+        "monthly": monthly,
+    }
+
+
+__all__ = ["summarize", "summarize_portfolio"]

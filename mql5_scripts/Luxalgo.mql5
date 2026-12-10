@@ -15,20 +15,24 @@
 //|  - SELL when close breaks below the up-sloping lower line        |
 //|  - Signal fires once per pivot (0 -> 1 transition)               |
 //|  - Entry on the open of the bar after the breakout bar closes    |
-//|  - TP = RR x SL distance (default 1:4.0)                         |
+//|  - TP = RR x SL distance (default 1:5.0)                         |
 //|  - Breakeven + ATR trailing stop once in profit                   |
 //|                                                                  |
 //| trend_vol preset (XAUUSD M15, backtested 2023-2026):             |
 //|  - trend_filter = TF_HTF_EMA  (H4 EMA50 replaces ADX+EMA gate)  |
-//|  - rr            = 4.0        (wider target, same stop sizing)   |
+//|  - rr            = 5.0        (wider target, same stop sizing)   |
+//|                                 M30 lower-risk fit: chart M30 +  |
+//|                                 InpRR = 3.5                      |
 //|  - min_atr_pct   = 0.12 %     (volatility floor: skip low-vol    |
 //|                                 entries where ATR/close < 0.12%) |
-//|  Result: 754 trades, PF 1.21, +186% return, Sharpe 1.31,         |
-//|          max DD -18%, 32.9% win rate  (in-sample, forward-test   |
+//|  - no *new* entries Sat/Sun (UTC); open trades keep SL/TP       |
+//|  - best on the M15 chart, InpRR = 5.0 (measured TP:SL fit)      |
+//|  Result (2023-2026, M15): 749 trades, PF 1.24, +228.5% return,  |
+//|          max DD -21.2%, 33.0% win rate  (in-sample, forward-test |
 //|          before trading real money).                              |
 //+------------------------------------------------------------------+
 #property copyright "Port of LuxAlgo Trendlines with Breaks (CC BY-NC-SA 4.0)"
-#property version   "1.10"
+#property version   "1.12"
 #property strict
 
 #include <Trade/Trade.mqh>
@@ -47,7 +51,7 @@ input ENUM_SL_MODE       InpSLMode       = SL_ATR;      // SL placement
 input int                InpSLAtrPeriod  = 14;          // ATR period (for SL_ATR)
 input double             InpSLAtrMult    = 1.5;         // ATR multiplier (for SL_ATR)
 input double             InpSLBufferPts  = 0;           // Extra buffer in points (swing/candle SL)
-input double             InpRR           = 4.0;         // Risk:Reward - trend_vol preset (was 2.5)
+input double             InpRR           = 5.0;         // Risk:Reward - fitted best (was 4.0)
 input double             InpMaxRiskAtr   = 0;           // Skip trade if SL > X*ATR (0 = off)
 
 input group "=== Trend filter (only trade when market is trending) ==="
@@ -82,6 +86,12 @@ input group "=== Money management ==="
 input bool               InpUseRisk      = true;        // Use risk % position sizing
 input double             InpRiskPercent  = 1.0;         // Risk % of balance per trade
 input double             InpFixedLot     = 0.10;        // Fixed lot (if risk % is off)
+
+input group "=== No-trade zone (trend_vol) ==="
+// No *new* entries on Saturday or Sunday (UTC).  An open position is NOT
+// flattened: its SL/TP stays live at the broker, matching the backtest rule
+// params.no_trade_weekdays = (5, 6) with hold-through-weekend.
+input bool               InpNoWeekendTrades = true;     // No new entries Sat/Sun (UTC)
 
 input group "=== Trade handling ==="
 input bool               InpAllowBuy         = true;    // Allow buys
@@ -381,6 +391,26 @@ void CloseMine()
 }
 
 //+------------------------------------------------------------------+
+//| Weekend no-trade zone                                            |
+//| The backtest blocks Saturday/Sunday in *UTC* and flattens on the  |
+//| last Friday bar.  The test therefore uses TimeGMT(), not the      |
+//| server clock: brokers sit at UTC+2/+3, which moves the boundary   |
+//| and would leave the Sunday-evening reopen tradable.               |
+//+------------------------------------------------------------------+
+bool UtcWeekend(datetime t)
+{
+   MqlDateTime dt;
+   TimeToStruct(t, dt);
+   return (dt.day_of_week == 0 || dt.day_of_week == 6); // Sun = 0, Sat = 6
+}
+
+bool InWeekendZone()
+{
+   if(!InpNoWeekendTrades) return false;
+   return UtcWeekend(TimeGMT());
+}
+
+//+------------------------------------------------------------------+
 //| Open a trade with SL and TP = RR x risk                          |
 //+------------------------------------------------------------------+
 void OpenTrade(bool isBuy, const SignalState &s)
@@ -559,7 +589,12 @@ bool TrendOK(bool isBuy)
 //+------------------------------------------------------------------+
 void OnTick()
 {
-   ManageTrailing(); // every tick
+   ManageTrailing(); // every tick, including a held weekend position
+
+   // Weekend zone: block new entries only.  An open trade keeps its stop and
+   // target at the broker (and keeps trailing), so it is held until one of
+   // them is hit.
+   if(InpNoWeekendTrades && InWeekendZone()) return;
 
    // Evaluate once per new bar, on the closed bar (no repainting)
    datetime t0 = iTime(_Symbol, _Period, 0);

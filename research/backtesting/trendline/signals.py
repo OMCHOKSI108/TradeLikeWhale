@@ -69,6 +69,45 @@ def prepare(frame: pd.DataFrame, params: TrendlineParams) -> pd.DataFrame:
         buy_ok = buy_ok & vol_ok
         sell_ok = sell_ok & vol_ok
 
+    # Chop filter: the trend filter above may already look at ADX, but the
+    # monthly preset wants ADX *and* HTF alignment at the same time, which no
+    # single mode expresses. This ANDs Wilder ADX onto whatever mode is active.
+    if params.chop_filter:
+        chop_ok = adx_ok & (di_bull | di_bear) if params.adx_direction else adx_ok
+        buy_ok = buy_ok & chop_ok
+        sell_ok = sell_ok & chop_ok
+
+    # Breakout-bar confirmation. A trendline break on a quiet inside bar or on
+    # a wick is where most false positives come from.
+    confirm_ok = np.ones(len(out), dtype=bool)
+    if params.min_range_atr > 0 or params.volume_mult > 0:
+        range_ok = np.ones(len(out), dtype=bool)
+        if params.min_range_atr > 0:
+            bar_range = high - low
+            range_ok = np.isfinite(out["atr_sl"].to_numpy()) & (
+                bar_range >= params.min_range_atr * out["atr_sl"].to_numpy()
+            )
+        volume_ok = np.ones(len(out), dtype=bool)
+        if params.volume_mult > 0 and "volume" in out.columns:
+            avg_volume = (
+                pd.Series(out["volume"].to_numpy(), dtype=float)
+                .rolling(20, min_periods=20)
+                .mean()
+                .to_numpy()
+            )
+            volume_ok = np.isfinite(avg_volume) & (
+                out["volume"].to_numpy() > params.volume_mult * avg_volume
+            )
+        if params.min_range_atr > 0 and params.volume_mult > 0:
+            confirm_ok = range_ok | volume_ok if params.confirm_logic == "or" else range_ok & volume_ok
+        elif params.min_range_atr > 0:
+            confirm_ok = range_ok
+        else:
+            confirm_ok = volume_ok
+
+    buy_ok = buy_ok & confirm_ok
+    sell_ok = sell_ok & confirm_ok
+
     out["buy_ok"] = buy_ok
     out["sell_ok"] = sell_ok
     out["signal_buy"] = out["breakout_buy"].to_numpy() & buy_ok

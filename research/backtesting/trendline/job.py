@@ -12,7 +12,7 @@ from pathlib import Path
 from research.backtesting.artefacts import safe_run_id, store_run
 from research.backtesting.contract_specs import spec_for
 from research.backtesting.feed import load_bid_ask
-from research.backtesting.trendline.presets import build
+from research.backtesting.trendline.presets import build, build_monthly
 from research.backtesting.trendline.simulate import run
 from research.backtesting.trendline.stats import summarize
 
@@ -41,7 +41,12 @@ def run_root() -> Path:
 
 def _params(payload: dict):
     overrides = {key: payload[key] for key in PARAM_FIELDS if payload.get(key) is not None}
-    params = build(payload.get("preset", "ea_default"), **overrides)
+    preset = payload.get("preset", "ea_default")
+    if preset == "trend_vol_monthly":
+        # The live-account preset pins its own contract specs, 50x leverage and
+        # per-symbol cost model; do not overwrite them with research specs.
+        return build_monthly(payload["symbol"], **overrides)
+    params = build(preset, **overrides)
     spec = spec_for(payload["symbol"])
     return replace(
         params,
@@ -94,6 +99,13 @@ def run_job(job: dict, output_dir: str | Path | None = None) -> dict:
     summary = summarize(result)
     summary["timeframe"] = timeframe
     summary["strategy"] = STRATEGY
+    if params.no_trade_weekdays:
+        summary["rules"] = {
+            "no_trade_weekdays": list(params.no_trade_weekdays),
+            "weekend_handling": (
+                "no new entries Sat/Sun; open trades are held until SL/TP"
+            ),
+        }
 
     spec = spec_for(payload["symbol"])
     spread_note = (

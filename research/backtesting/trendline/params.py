@@ -22,6 +22,12 @@ class TrendlineParams:
     # Entry quality
     confirm_atr: float = 0.0  # require close to clear the line by k*ATR
     min_atr_pct: float = 0.0  # skip bars whose ATR/close is below this percent
+    # Monthly-consistency filters. All are off by default so the historical
+    # presets keep their exact behaviour.
+    chop_filter: bool = False  # require ADX >= adx_min and DI agreement
+    min_range_atr: float = 0.0  # breakout bar range >= k * ATR(14)
+    volume_mult: float = 0.0  # breakout volume > k * SMA(volume, 20)
+    confirm_logic: str = "or"  # or | and  (range vs volume confirmation)
 
     # Trend filter
     trend_filter: str = "adx_ema"  # off | adx | ema | adx_ema | htf_ema
@@ -47,12 +53,32 @@ class TrendlineParams:
     use_risk: bool = True
     risk_percent: float = 1.0
     fixed_lot: float = 0.10
+    # Exact broker sizing. When enabled, lots are floored to lot_step and a
+    # min-lot trade is only allowed if its risk is inside min_lot_risk_cap_pct.
+    exact_lot_sizing: bool = False
+    min_lot_risk_cap_pct: float = 3.0
+    margin_level_min: float = 150.0
+    portfolio_risk_cap_pct: float = 3.0
+    commission_pct: float = 0.0  # round-turn fraction of notional (0.0005 = 5 bp)
+    commission_per_lot_round_turn: float = 0.0  # explicit ECN commission, both sides
+    slippage_pct: float = 0.0  # adverse fraction of price, applied each side
+
+    # Partial close at +1R (0 disables). Min-lot accounts cannot split 0.01.
+    partial_close_r: float = 0.0
+    partial_close_fraction: float = 0.5
+
+    # Equity circuit breaker: pause new entries after a rolling drawdown.
+    drawdown_pause_pct: float = 0.0  # 0.06 = 6%
+    drawdown_window_days: int = 5
 
     # Trade handling
     allow_buy: bool = True
     allow_sell: bool = True
     close_on_opposite: bool = False
     max_spread_points: float = 0.0
+    # UTC weekday numbers (Mon=0 .. Sun=6) on which no *new entries* are
+    # allowed. An open trade keeps its stop/target through the zone.
+    no_trade_weekdays: tuple[int, ...] = ()
 
     # Simulation-only contract assumptions
     symbol: str = "XAUUSD"
@@ -84,15 +110,35 @@ class TrendlineParams:
             raise ValueError(f"trend_filter must be one of {sorted(allowed)}")
         if self.rr <= 0 or self.sl_atr_mult <= 0 or self.sl_atr_period < 1:
             raise ValueError("rr and ATR stop settings must be positive")
+        if any(day < 0 or day > 6 for day in self.no_trade_weekdays):
+            raise ValueError("no_trade_weekdays must be weekday numbers 0-6")
         if self.confirm_atr < 0 or self.min_atr_pct < 0:
             raise ValueError("entry-quality filters cannot be negative")
+        if self.min_range_atr < 0 or self.volume_mult < 0:
+            raise ValueError("confirmation filters cannot be negative")
+        if self.confirm_logic not in {"or", "and"}:
+            raise ValueError("confirm_logic must be 'or' or 'and'")
+        if not 0 <= self.commission_pct < 0.1 or not 0 <= self.slippage_pct < 0.1:
+            raise ValueError("commission_pct/slippage_pct must be fractions in [0, 0.1)")
+        if not 0 < self.min_lot_risk_cap_pct <= 100:
+            raise ValueError("min_lot_risk_cap_pct must be in (0, 100]")
+        if self.margin_level_min <= 0 or not 0 < self.portfolio_risk_cap_pct <= 100:
+            raise ValueError("invalid margin/portfolio risk limits")
+        if not 0 <= self.partial_close_r or not 0 < self.partial_close_fraction < 1:
+            raise ValueError("invalid partial-close settings")
+        if not 0 <= self.drawdown_pause_pct < 1 or self.drawdown_window_days < 1:
+            raise ValueError("invalid drawdown circuit breaker")
         if not 0 < self.risk_percent <= 100 or not 0 < self.fixed_lot <= self.lot_max:
             raise ValueError("invalid risk or fixed lot")
         if self.point <= 0 or self.contract_size <= 0 or self.leverage <= 0:
             raise ValueError("point, contract_size and leverage must be positive")
         if not 0 < self.lot_min <= self.lot_max or self.lot_step <= 0:
             raise ValueError("invalid lot limits")
-        if self.slippage_points < 0 or self.commission_per_lot < 0:
+        if (
+            self.slippage_points < 0
+            or self.commission_per_lot < 0
+            or self.commission_per_lot_round_turn < 0
+        ):
             raise ValueError("costs cannot be negative")
         if self.initial_balance <= 0 or not 0 < self.max_margin_usage <= 1:
             raise ValueError("invalid balance or margin usage")

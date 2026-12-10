@@ -87,6 +87,7 @@ def test_trend_vol_preset_matches_the_shipped_ea() -> None:
     assert params.sl_mode == enum_map[ea["InpSLMode"]]
     assert params.use_breakeven is (ea["InpUseBreakEven"] == "true")
     assert params.use_trailing is (ea["InpUseTrailing"] == "true")
+    assert params.no_trade_weekdays == ((5, 6) if ea["InpNoWeekendTrades"] == "true" else ())
 
     htf_minutes = {"PERIOD_H1": 60, "PERIOD_H2": 120, "PERIOD_H4": 240, "PERIOD_D1": 1440}
     assert params.htf_minutes == htf_minutes[ea["InpHtf"]]

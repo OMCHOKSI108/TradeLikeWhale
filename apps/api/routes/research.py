@@ -45,7 +45,14 @@ class ResearchJob(BaseModel):
     ]
     symbol: str = Field("EURUSD", pattern=r"^[A-Za-z0-9#._+-]{1,40}$")
     timeframe: Literal["1min", "5min", "15min", "30min", "1hr", "4hr", "1day"] = "15min"
-    preset: Literal["ea_default", "trend_vol", "swing", "pdhl"] = "trend_vol"
+    preset: Literal[
+        "ea_default",
+        "trend_vol",
+        "trend_vol_balanced",
+        "raw_pine",
+        "swing",
+        "pdhl",
+    ] = "trend_vol"
     parameters: dict = Field(default_factory=dict)
     candles: int = Field(1000, ge=320, le=10000)
     trials: int = Field(20, ge=1, le=200)
@@ -173,7 +180,32 @@ def backtest_datasets(email=Depends(verify_token)):
                 "ask_source": spec["ask_source"] if spec else None,
             }
     datasets = [found[key] for key in sorted(found)]
-    return {"datasets": datasets, "presets": ["pdhl", "ea_default", "trend_vol", "swing"]}
+    # Higher traded timeframes are built on demand from the M15 feed (see
+    # research/backtesting/feed.py), so advertise them wherever a supported M15
+    # file exists and no native file shadows it.
+    present = {(row["symbol"].rstrip("#"), row["timeframe"]) for row in datasets}
+    derived = []
+    for row in datasets:
+        base = row["symbol"].rstrip("#")
+        if row["timeframe"] != "15min" or not row["supported"]:
+            continue
+        for timeframe in ("30min", "1hr", "4hr"):
+            if (base, timeframe) in present:
+                continue
+            derived.append({**row, "timeframe": timeframe, "derived_from": "15min"})
+            present.add((base, timeframe))
+    datasets = sorted(datasets + derived, key=lambda row: (row["symbol"], row["timeframe"]))
+    return {
+        "datasets": datasets,
+        "presets": [
+            "pdhl",
+            "trend_vol",
+            "trend_vol_balanced",
+            "raw_pine",
+            "ea_default",
+            "swing",
+        ],
+    }
 
 
 @router.get("/research/backtests")

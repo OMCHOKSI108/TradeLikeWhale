@@ -5,38 +5,38 @@
   "data_end": "2026-12-07 18:15:00",
   "rows": 20927,
   "initial_balance": 10000.0,
-  "final_balance": 12059.76,
-  "final_equity": 12059.76,
-  "net_profit": 2059.76,
-  "return_pct": 20.5976,
-  "gross_profit": 22415.72,
-  "gross_loss": 20355.96,
+  "final_balance": 13494.66,
+  "final_equity": 13494.66,
+  "net_profit": 3494.66,
+  "return_pct": 34.9466,
+  "gross_profit": 25007.45,
+  "gross_loss": 21512.79,
   "commission": 0.0,
-  "profit_factor": 1.1012,
-  "total_trades": 345,
-  "wins": 104,
-  "losses": 241,
-  "win_rate": 30.14,
-  "expectancy": 5.970319,
-  "avg_win": 215.535769,
-  "avg_loss": -84.464564,
-  "best_trade": 547.19,
-  "worst_trade": -131.0,
-  "total_r": 22.875026,
-  "avg_bars_held": 8.96,
-  "max_drawdown": -1625.92,
-  "max_drawdown_pct": -13.353033,
-  "max_drawdown_peak": "2026-09-28 16:00:00",
+  "profit_factor": 1.1624,
+  "total_trades": 340,
+  "wins": 103,
+  "losses": 237,
+  "win_rate": 30.29,
+  "expectancy": 10.278412,
+  "avg_win": 242.790777,
+  "avg_loss": -90.771266,
+  "best_trade": 633.93,
+  "worst_trade": -139.68,
+  "total_r": 37.481307,
+  "avg_bars_held": 9.43,
+  "max_drawdown": -1838.99,
+  "max_drawdown_pct": -13.366968,
+  "max_drawdown_peak": "2026-09-24 10:15:00",
   "max_drawdown_trough": "2026-10-30 00:30:00",
-  "max_losing_streak": 11,
-  "max_losing_streak_pnl": -975.33,
+  "max_losing_streak": 10,
+  "max_losing_streak_pnl": -983.06,
   "max_winning_streak": 4,
   "losing_streaks": [
     {
-      "trades": 11,
+      "trades": 10,
       "start": "2026-10-13 13:30:00",
       "end": "2026-10-22 12:00:00",
-      "net_pnl": -975.33
+      "net_pnl": -983.06
     },
     {
       "trades": 8,
@@ -54,13 +54,13 @@
       "trades": 7,
       "start": "2026-03-24 17:15:00",
       "end": "2026-03-30 03:15:00",
-      "net_pnl": -544.23
+      "net_pnl": -565.9
     },
     {
       "trades": 7,
       "start": "2026-05-20 02:30:00",
       "end": "2026-05-27 06:15:00",
-      "net_pnl": -671.42
+      "net_pnl": -693.6
     }
   ],
   "winning_streaks": [
@@ -68,27 +68,27 @@
       "trades": 4,
       "start": "2026-04-14 04:45:00",
       "end": "2026-04-16 04:30:00",
-      "net_pnl": 644.77
+      "net_pnl": 606.56
     },
     {
       "trades": 3,
-      "start": "2026-03-18 14:30:00",
+      "start": "2026-03-18 14:45:00",
       "end": "2026-03-19 09:45:00",
-      "net_pnl": 791.32
+      "net_pnl": 972.92
     },
     {
       "trades": 3,
       "start": "2026-06-16 14:00:00",
       "end": "2026-06-17 17:30:00",
-      "net_pnl": 366.86
+      "net_pnl": 399.5
     }
   ],
-  "sharpe": 0.7904,
-  "exposure_pct": 14.7752,
+  "sharpe": 1.1503,
+  "exposure_pct": 15.3199,
   "signals": {
     "buy": 162,
     "sell": 201,
-    "bars_in_market": 3092
+    "bars_in_market": 3206
   },
   "skipped": 0,
   "positive_months": 7,
@@ -97,149 +97,156 @@
     {
       "month": "2026-01",
       "start_balance": 10000.0,
-      "end_balance": 10125.949999999837,
-      "return_pct": 1.2595,
-      "net_pnl": 125.95,
+      "end_balance": 10559.479999999836,
+      "return_pct": 5.5948,
+      "net_pnl": 559.48,
       "trades": 30,
       "wins": 8,
       "losses": 22,
       "win_rate": 26.67,
-      "profit_factor": 1.0738
+      "profit_factor": 1.328
     },
     {
       "month": "2026-02",
-      "start_balance": 10125.949999999837,
-      "end_balance": 10035.9999999997,
-      "return_pct": -0.8883,
-      "net_pnl": -89.95,
+      "start_balance": 10559.479999999836,
+      "end_balance": 10033.159999999703,
+      "return_pct": -4.9843,
+      "net_pnl": -526.32,
       "trades": 31,
       "wins": 5,
       "losses": 26,
       "win_rate": 16.13,
-      "profit_factor": 0.9505
+      "profit_factor": 0.7192
     },
     {
       "month": "2026-03",
-      "start_balance": 10035.9999999997,
-      "end_balance": 10197.51999999959,
-      "return_pct": 1.6094,
-      "net_pnl": 161.52,
+      "start_balance": 10033.159999999703,
+      "end_balance": 10493.279999999591,
+      "return_pct": 4.586,
+      "net_pnl": 460.12,
       "trades": 29,
       "wins": 8,
       "losses": 21,
       "win_rate": 27.59,
-      "profit_factor": 1.1001
+      "profit_factor": 1.2781
     },
     {
       "month": "2026-04",
-      "start_balance": 10197.51999999959,
-      "end_balance": 10420.15999999935,
-      "return_pct": 2.1833,
-      "net_pnl": 222.64,
+      "start_balance": 10493.279999999591,
+      "end_balance": 10821.109999999346,
+      "return_pct": 3.1242,
+      "net_pnl": 327.83,
       "trades": 33,
       "wins": 11,
       "losses": 22,
       "win_rate": 33.33,
-      "profit_factor": 1.125
+      "profit_factor": 1.1771
     },
     {
       "month": "2026-05",
-      "start_balance": 10420.15999999935,
-      "end_balance": 9737.569999999174,
-      "return_pct": -6.5507,
-      "net_pnl": -682.59,
+      "start_balance": 10821.109999999346,
+      "end_balance": 10033.349999999165,
+      "return_pct": -7.2798,
+      "net_pnl": -787.76,
       "trades": 29,
       "wins": 6,
       "losses": 23,
       "win_rate": 20.69,
-      "profit_factor": 0.6809
+      "profit_factor": 0.6485
     },
     {
       "month": "2026-06",
-      "start_balance": 9737.569999999174,
-      "end_balance": 10856.449999999053,
-      "return_pct": 11.4903,
-      "net_pnl": 1118.88,
+      "start_balance": 10033.349999999165,
+      "end_balance": 11538.829999999032,
+      "return_pct": 15.0048,
+      "net_pnl": 1505.48,
       "trades": 31,
       "wins": 13,
       "losses": 18,
       "win_rate": 41.94,
-      "profit_factor": 1.8193
+      "profit_factor": 2.0197
     },
     {
       "month": "2026-07",
-      "start_balance": 10856.449999999053,
-      "end_balance": 10288.77999999898,
-      "return_pct": -5.2289,
-      "net_pnl": -567.67,
+      "start_balance": 11538.829999999032,
+      "end_balance": 11137.519999998945,
+      "return_pct": -3.4779,
+      "net_pnl": -401.31,
       "trades": 29,
       "wins": 7,
       "losses": 22,
       "win_rate": 24.14,
-      "profit_factor": 0.7311
+      "profit_factor": 0.8237
     },
     {
       "month": "2026-08",
-      "start_balance": 10288.77999999898,
-      "end_balance": 11113.509999998743,
-      "return_pct": 8.0158,
-      "net_pnl": 824.73,
-      "trades": 35,
+      "start_balance": 11137.519999998945,
+      "end_balance": 12688.449999998691,
+      "return_pct": 13.9253,
+      "net_pnl": 1550.93,
+      "trades": 33,
       "wins": 13,
-      "losses": 22,
-      "win_rate": 37.14,
-      "profit_factor": 1.4544
+      "losses": 20,
+      "win_rate": 39.39,
+      "profit_factor": 1.8482
     },
     {
       "month": "2026-09",
-      "start_balance": 11113.509999998743,
-      "end_balance": 11826.989999998488,
-      "return_pct": 6.4199,
-      "net_pnl": 713.48,
-      "trades": 32,
-      "wins": 12,
+      "start_balance": 12688.449999998691,
+      "end_balance": 13082.3899999984,
+      "return_pct": 3.1047,
+      "net_pnl": 393.94,
+      "trades": 31,
+      "wins": 11,
       "losses": 20,
-      "win_rate": 37.5,
-      "profit_factor": 1.3848
+      "win_rate": 35.48,
+      "profit_factor": 1.1829
     },
     {
       "month": "2026-10",
-      "start_balance": 11826.989999998488,
-      "end_balance": 11020.209999998271,
-      "return_pct": -6.8215,
-      "net_pnl": -806.78,
-      "trades": 33,
+      "start_balance": 13082.3899999984,
+      "end_balance": 12553.009999998165,
+      "return_pct": -4.0465,
+      "net_pnl": -529.38,
+      "trades": 31,
       "wins": 8,
-      "losses": 25,
-      "win_rate": 24.24,
-      "profit_factor": 0.6312
+      "losses": 23,
+      "win_rate": 25.81,
+      "profit_factor": 0.7599
     },
     {
       "month": "2026-11",
-      "start_balance": 11020.209999998271,
-      "end_balance": 12419.479999998211,
-      "return_pct": 12.6973,
-      "net_pnl": 1399.27,
+      "start_balance": 12553.009999998165,
+      "end_balance": 13908.189999998103,
+      "return_pct": 10.7957,
+      "net_pnl": 1355.18,
       "trades": 27,
       "wins": 12,
       "losses": 15,
       "win_rate": 44.44,
-      "profit_factor": 1.9373
+      "profit_factor": 1.7917
     },
     {
       "month": "2026-12",
-      "start_balance": 12419.479999998211,
-      "end_balance": 12059.759999998218,
-      "return_pct": -2.8964,
-      "net_pnl": -359.72,
+      "start_balance": 13908.189999998103,
+      "end_balance": 13494.659999998108,
+      "return_pct": -2.9733,
+      "net_pnl": -413.53,
       "trades": 6,
       "wins": 1,
       "losses": 5,
       "win_rate": 16.67,
-      "profit_factor": 0.2372
+      "profit_factor": 0.2266
     }
   ],
   "monthly_note": "net_pnl is realized PnL by exit month; return_pct = net_pnl / month-start balance",
   "calendar": "fx",
-  "strategy": "Trendline Break (LuxAlgo port)"
+  "strategy": "Trendline Break (LuxAlgo port)",
+  "rules": {
+    "no_trade_weekdays": [
+      5,
+      6
+    ],
+    "weekend_handling": "no new entries Sat/Sun; open trades are held until SL/TP"
+  }
 }

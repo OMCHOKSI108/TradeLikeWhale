@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["strategy_name", "status", "symbols"],
+  "properties": {
+    "strategy_name": {"const": "TrendlineBreakTrendVol"},
+    "status": {"const": "research"},
+    "live_execution": {"const": false},
+    "symbols": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "required": ["timeframe", "hyperparameters"],
+        "properties": {
+          "enabled": {"type": "boolean"},
+          "timeframe": {"type": "string"},
+          "hyperparameters": {
+            "type": "object",
+            "required": ["preset", "rr", "trend_filter", "no_trade_weekdays"],
+            "properties": {
+              "preset": {"enum": ["trend_vol", "trend_vol_balanced", "raw_pine"]},
+              "rr": {"type": "number", "exclusiveMinimum": 0},
+              "trend_filter": {"enum": ["off", "htf_ema"]},
+              "no_trade_weekdays": {
+                "type": "array",
+                "items": {"type": "integer", "minimum": 0, "maximum": 6}
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

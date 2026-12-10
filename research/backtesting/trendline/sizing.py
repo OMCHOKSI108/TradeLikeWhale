@@ -1,7 +1,14 @@
-"""Lot sizing used by the trendline simulator (mirrors the EA)."""
+"""Lot sizing used by the trendline simulator (mirrors the EA).
+
+``size_position`` is the legacy fractional sizer that produced the historical
+stored runs. ``size_exact`` is the live-account sizer (lot step, min-lot
+guardrail, commission in the risk). Execution picks one based on
+``params.exact_lot_sizing`` so old reports stay reproducible.
+"""
 
 import math
 
+from research.backtesting.trendline import broker
 from research.backtesting.trendline.params import TrendlineParams
 
 
@@ -21,3 +28,11 @@ def size_position(entry: float, sl: float, balance: float, params: TrendlinePara
         return 0.0
     risk_money = balance * params.risk_percent / 100.0
     return normalize_lots(risk_money / loss_per_lot, params)
+
+
+def size_exact(entry: float, sl: float, equity: float, params: TrendlineParams) -> broker.Sizing:
+    """Live-account sizer: never over-risk a $200 account with the min lot."""
+    return broker.size_lot(entry, sl, equity, params)
+
+
+__all__ = ["normalize_lots", "size_exact", "size_position"]

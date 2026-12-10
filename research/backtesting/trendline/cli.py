@@ -51,6 +51,11 @@ def _parser() -> argparse.ArgumentParser:
     p.add_argument("--use-trailing", action=argparse.BooleanOptionalAction, default=None)
     p.add_argument("--allow-buy", action=argparse.BooleanOptionalAction, default=None)
     p.add_argument("--allow-sell", action=argparse.BooleanOptionalAction, default=None)
+    p.add_argument(
+        "--no-trade-weekdays",
+        default=None,
+        help="Comma-separated UTC weekdays to block (0=Mon .. 6=Sun)",
+    )
     return p
 
 
@@ -82,6 +87,10 @@ def _params(args: argparse.Namespace) -> TrendlineParams:
         value = getattr(args, name)
         if value is not None:
             changes[name] = value
+    if args.no_trade_weekdays is not None:
+        changes["no_trade_weekdays"] = tuple(
+            sorted({int(part) for part in args.no_trade_weekdays.split(",") if part.strip()})
+        )
     return build_preset(args.preset, **changes)
 
 

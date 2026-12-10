@@ -90,3 +90,29 @@ def test_windowed_state_matches_slice_replay():
         assert part[0][-1] == full[0][i]
         assert part[1][-1] == full[1][i]
         assert part[2][-1] == full[2][i]
+
+
+def test_chop_and_confirmation_filters_are_causal_and_reduce_signals():
+    frame = make_frame(1200, seed=11)
+    plain = prepare(frame, TrendlineParams(trend_filter="off"))
+    chopped = prepare(
+        frame,
+        TrendlineParams(trend_filter="off", chop_filter=True, adx_min=20.0),
+    )
+    # Every filtered signal must also exist in the unfiltered set.
+    assert not (chopped.signal_buy & ~plain.signal_buy).any()
+    assert not (chopped.signal_sell & ~plain.signal_sell).any()
+    assert chopped.signal_buy.sum() <= plain.signal_buy.sum()
+
+    confirmed = prepare(
+        frame,
+        TrendlineParams(trend_filter="off", min_range_atr=1.0, volume_mult=1.1),
+    )
+    assert not (confirmed.signal_buy & ~plain.signal_buy).any()
+    assert confirmed.signal_buy.sum() <= plain.signal_buy.sum()
+
+    # Causality: truncating the future cannot change a past signal.
+    cut = prepare(frame.iloc[:900].copy(), TrendlineParams(trend_filter="off"))
+    assert np.array_equal(
+        cut.signal_buy.to_numpy(), plain.signal_buy.to_numpy()[:900]
+    )

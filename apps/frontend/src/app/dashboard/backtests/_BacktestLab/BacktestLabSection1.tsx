@@ -24,7 +24,9 @@ type Context = ReturnType<typeof useBacktests>;
 const PRESET_LABEL: Record<string, string> = {
   pdhl: 'BoomingBulls PDHL — PDH/PDL sweep, 1:3, 50% trail',
   ea_default: 'EA default — ADX + EMA, 2.5R',
-  trend_vol: 'Trend + volatility floor — H4 EMA, 4R',
+  trend_vol: 'Trend + volatility floor — H4 EMA, 5R, best return',
+  trend_vol_balanced: 'Trend + volatility floor — H4 EMA, 3.5R, lower risk',
+  raw_pine: 'Raw LuxAlgo breaks — no filter, 3.5R',
   swing: 'Swing stop — low frequency, long holds',
 };
 
@@ -59,7 +61,9 @@ export function BacktestLabSection1({ context }: { context: Context }) {
   const askSource = supported.find(
     row => row.symbol === symbol && row.timeframe === activeTimeframe,
   )?.ask_source;
-  const presets = context.datasets.data?.presets ?? ['pdhl', 'ea_default', 'trend_vol', 'swing'];
+  const presets =
+    context.datasets.data?.presets ??
+    ['pdhl', 'trend_vol', 'trend_vol_balanced', 'raw_pine', 'ea_default', 'swing'];
   const stored = runs.data ?? [];
   const selected = stored.find(run => run.id === selectedId) ?? null;
   const busy = status === 'queued' || status === 'running';

@@ -16,7 +16,7 @@
     "sl_atr_period": 14,
     "sl_atr_mult": 1.5,
     "sl_buffer_points": 0.0,
-    "rr": 4.0,
+    "rr": 5.0,
     "max_risk_atr": 0.0,
     "confirm_atr": 0.0,
     "min_atr_pct": 0.12,
@@ -43,6 +43,10 @@
     "allow_sell": true,
     "close_on_opposite": false,
     "max_spread_points": 0.0,
+    "no_trade_weekdays": [
+      5,
+      6
+    ],
     "symbol": "XAUUSD",
     "initial_balance": 10000.0,
     "point": 0.01,

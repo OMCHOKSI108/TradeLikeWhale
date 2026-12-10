@@ -87,6 +87,14 @@ export function BacktestLabSection2({ context }: { context: Context }) {
                 Data {stamp(summary.data_start)} → {stamp(summary.data_end)} ·{' '}
                 {summary.rows.toLocaleString()} bars · {summary.skipped} entries skipped
               </p>
+              {summary.rules?.weekend_handling ? (
+                <p className="text-xs text-[var(--text-secondary)]">
+                  Rule: {summary.rules.weekend_handling}
+                  {summary.rules.no_trade_weekdays?.length
+                    ? ` (weekdays ${summary.rules.no_trade_weekdays.join(', ')}, UTC)`
+                    : ''}
+                </p>
+              ) : null}
             </div>
             <div className="text-right">
               <div className={`numeric text-2xl font-bold ${tone(net)}`}>{money(net)}</div>

@@ -122,6 +122,10 @@ export interface BacktestSummary {
   positive_months: number;
   total_months: number;
   monthly: MonthlyRow[];
+  rules?: {
+    no_trade_weekdays?: number[];
+    weekend_handling?: string;
+  };
 }
 
 export interface BacktestExtremes {
@@ -149,6 +153,7 @@ export interface Dataset {
   bytes: number;
   supported: boolean;
   ask_source: 'feed' | 'synthetic' | null;
+  derived_from?: string;
 }
 
 export interface LaunchInput {

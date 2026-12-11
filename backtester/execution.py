@@ -43,9 +43,7 @@ def schedule_order(
     )
 
 
-def fill_order(
-    sim: Simulator, config: BacktestConfig, order: dict, candle: dict, bar: int
-) -> None:
+def fill_order(sim: Simulator, config: BacktestConfig, order: dict, candle: dict, bar: int) -> None:
     """Fill a queued order at the delayed bar, reversing any opposite position."""
     side = order["side"]
     raw = candle["open"]

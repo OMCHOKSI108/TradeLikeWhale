@@ -15,7 +15,15 @@ import pandas as pd
 from backtester.artifacts import strategy_source_path
 from backtester.assumptions import build as build_assumptions
 from backtester.engine import BacktestResult
-from backtester.report_sections import render_trade_sections
+from backtester.report_sections import render_markdown
+
+__all__ = [
+    "build_manifest",
+    "build_report",
+    "normalize",
+    "render_markdown",
+    "write_reports",
+]
 
 
 def normalize(value: Any) -> Any:
@@ -81,51 +89,6 @@ def build_report(
     return report
 
 
-def render_markdown(report: dict[str, Any]) -> str:
-    """Render the reproducible report summary without embedding trade data."""
-    lines = [
-        f"# Backtest: {report.get('strategy', 'custom')}",
-        "",
-        f"- Symbol: {report.get('symbol', '')}",
-        f"- Timeframe: {report.get('timeframe', '')}",
-        "",
-        "## Metrics",
-        "",
-        "| Metric | Value |",
-        "| --- | ---: |",
-    ]
-    if report.get("strategy_version") is not None:
-        lines[4:4] = [f"- Strategy version: {report['strategy_version']}"]
-    data = report.get("data", {})
-    if data.get("start") is not None and data.get("end") is not None:
-        lines[5:5] = [
-            f"- Data: {data['start']} -> {data['end']} ({data.get('rows', '?')} bars)",
-            f"- Cost profile: {report.get('cost_profile') or 'default'}",
-            f"- Parameters: {json.dumps(report.get('parameters', {}), sort_keys=True)}",
-            "",
-        ]
-    metrics = report.get("metrics", {})
-    for key in sorted(metrics):
-        lines.append(f"| {key} | {metrics[key]} |")
-    trades = report.get("trades", [])
-    if trades:
-        lines.extend(["", *render_trade_sections(trades)])
-    parity = report.get("parity")
-    if parity is not None:
-        lines.extend([
-            "",
-            "## Parity",
-            "",
-            "| Metric | Value |",
-            "| --- | ---: |",
-        ])
-        for key in sorted(parity):
-            if key == "matched":
-                continue
-            lines.append(f"| {key} | {parity[key]} |")
-    return "\n".join(lines) + "\n"
-
-
 def _digest(value: Any) -> str:
     encoded = json.dumps(normalize(value), sort_keys=True, separators=(",", ":")).encode()
     return "sha256:" + hashlib.sha256(encoded).hexdigest()
@@ -186,13 +149,17 @@ def write_reports(
     temporary.write_text(json.dumps(report, allow_nan=False, indent=2, sort_keys=True) + "\n")
     temporary.replace(json_path)
     markdown_path.write_text(render_markdown(report))
-    manifest_path.write_text(json.dumps(build_manifest(report), allow_nan=False, indent=2, sort_keys=True) + "\n")
+    manifest_path.write_text(
+        json.dumps(build_manifest(report), allow_nan=False, indent=2, sort_keys=True) + "\n"
+    )
     _csv(pd.DataFrame(result.snapshots), equity_path)
     _csv(pd.DataFrame(result.drawdown), drawdown_path)
     _csv(pd.DataFrame([asdict(trade) for trade in result.trades]), trades_path)
     return {
         "report": str(json_path),
-        "equity": str(equity_path), "drawdown": str(drawdown_path),
+        "equity": str(equity_path),
+        "drawdown": str(drawdown_path),
         "trades": str(trades_path),
-        "markdown": str(markdown_path), "manifest": str(manifest_path),
+        "markdown": str(markdown_path),
+        "manifest": str(manifest_path),
     }

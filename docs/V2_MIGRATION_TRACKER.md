@@ -1835,6 +1835,31 @@ backtesting compatibility package is `research/backtesting/workflow`, which
 is addressed separately because its public imports are compatibility façades
 over the canonical `backtester/` package.
 
+## Completed milestone — canonical backtester package ownership
+
+Objective: finish the workflow extraction by removing the obsolete
+`research/backtesting/workflow` package and making `backtester/` the sole
+historical simulation API.
+
+Deleted the workflow compatibility modules after migrating their remaining
+tests, documentation, and example configuration to `backtester/`. Canonical
+engine, metrics, sizing, account, funding, data, report, job, and CLI behavior
+remain in `backtester/`. Stored historical reports may still carry the legacy
+engine label `research.backtesting.workflow`; the service continues accepting
+that label for compatibility, but no executable import uses it.
+
+RED: the package-ownership test failed while the legacy directory existed.
+GREEN: focused backtester tests passed 23 tests; the full suite passed 540
+tests with two documented skips. Ruff lint/format, configured Mypy (147
+files), architecture checks (0 errors/40 warnings), and diff checks passed.
+The affected worker images rebuilt with `--no-cache`, volumes were retained,
+and no broker mutation or live order was performed.
+
+Acceptance: complete for the `research/backtesting/` workflow boundary. The
+remaining `research/backtesting/` files are shared feed/contracts helpers;
+research-only engines now live under `research/archive/`, while the canonical
+simulation engine is `backtester/`.
+
 ## Final verification snapshot — 2026-12-11
 
 - Repository gates: `pytest -q` = 525 passed, 2 skipped; `ruff check .` passed;

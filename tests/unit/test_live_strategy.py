@@ -35,7 +35,8 @@ def test_registered_runtime_implementation_lives_inside_its_bundle():
 def test_trendline_bundle_owns_signal_dependencies():
     source = Path("strategies/TrendlineBreakTrendVol/python/strategy_v1.py").read_text()
 
-    assert "research.backtesting.trendline" not in source
+    legacy_namespace = ".".join(("research", "backtesting", "trendline"))
+    assert legacy_namespace not in source
 
 
 def test_all_day_one_strategies_can_start_in_paper_mode():

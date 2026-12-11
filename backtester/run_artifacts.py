@@ -1,38 +1,15 @@
-"""Shared writer for stored backtest runs.
+"""Write the reproducible artifact set for a completed backtest."""
 
-Every strategy engine writes the same seven files, so the dashboard can open any
-run the same way:
-
-    manifest.json    identity, window, costs, headline metrics
-    summary.json     full statistics table, monthly rows, streaks
-    detail.json      summary + sampled equity + year/day buckets + extremes + trades
-    trades.csv       every trade
-    equity.csv       per-bar balance/equity
-    job.json         the submitted payload and every resolved parameter
-    reproduce.sh     the exact CLI command that regenerates the run
-
-Nothing in here computes a number: it only formats values a completed simulation
-already produced. If a value is missing it is written as null rather than being
-filled in with a guess.
-"""
+from __future__ import annotations
 
 from dataclasses import asdict
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any
 
 import pandas as pd
 
-from backtester import artifacts as _artifact_values
-from backtester.artifacts import (
-    bucket,
-    equity_series,
-    extremes,
-    metrics,
-    write_json,
-)
-
-plain = _artifact_values.plain
-safe_run_id = _artifact_values.safe_run_id
+from backtester.artifacts import bucket, equity_series, extremes, metrics, write_json
 
 FILES = {
     "manifest": "manifest.json",
@@ -45,7 +22,7 @@ FILES = {
 }
 
 
-def _costs(params, spread_note: str) -> dict:
+def _costs(params: Any, spread_note: str) -> dict[str, Any]:
     return {
         "slippage_points": params.slippage_points,
         "commission_per_lot": params.commission_per_lot,
@@ -63,9 +40,9 @@ def store_run(
     strategy: str,
     preset: str,
     payload: dict,
-    params,
+    params: Any,
     summary: dict,
-    result,
+    result: Any,
     data_path: Path,
     reproduce: str,
     spread_note: str,
@@ -76,8 +53,8 @@ def store_run(
         "manifest": {},
         "summary": summary,
         "equity": equity_series(result.equity_curve),
-        "yearly": bucket(trades, lambda t: t.exit_time[:4]),
-        "daily": bucket(trades, lambda t: t.exit_time[:10]),
+        "yearly": bucket(trades, lambda trade: trade.exit_time[:4]),
+        "daily": bucket(trades, lambda trade: trade.exit_time[:10]),
         "extremes": extremes(trades),
         "trades": [asdict(trade) for trade in trades],
     }
@@ -101,7 +78,6 @@ def store_run(
         "files": dict(FILES),
     }
     detail["manifest"] = manifest
-
     write_json(directory / "manifest.json", manifest)
     write_json(directory / "summary.json", summary)
     write_json(directory / "detail.json", detail)
@@ -114,7 +90,6 @@ def store_run(
     script = directory / "reproduce.sh"
     script.write_text(reproduce)
     script.chmod(0o755)
-
     return {
         "kind": engine,
         "run_id": run_id,

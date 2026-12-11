@@ -14,7 +14,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from research.backtesting.artefacts import bucket, equity_series, extremes
+from backtester.artifacts import bucket, equity_series, extremes
 from research.backtesting.contract_specs import spec_for
 from research.backtesting.feed import load_bid_ask
 from research.archive.pdhl.params import build, with_contract

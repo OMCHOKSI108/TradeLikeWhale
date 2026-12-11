@@ -9,7 +9,8 @@ import os
 from dataclasses import asdict, replace
 from pathlib import Path
 
-from research.backtesting.artefacts import safe_run_id, store_run
+from backtester.artifacts import safe_run_id
+from backtester.run_artifacts import store_run
 from research.backtesting.contract_specs import spec_for
 from research.backtesting.feed import load_bid_ask
 from strategies.TrendlineBreakTrendVol.python.presets import build, build_monthly
@@ -102,9 +103,7 @@ def run_job(job: dict, output_dir: str | Path | None = None) -> dict:
     if params.no_trade_weekdays:
         summary["rules"] = {
             "no_trade_weekdays": list(params.no_trade_weekdays),
-            "weekend_handling": (
-                "no new entries Sat/Sun; open trades are held until SL/TP"
-            ),
+            "weekend_handling": ("no new entries Sat/Sun; open trades are held until SL/TP"),
         }
 
     spec = spec_for(payload["symbol"])

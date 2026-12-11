@@ -1452,6 +1452,22 @@ implementation passed 10 focused tests, Ruff, and the architecture checker
 Acceptance: complete for this slice. No strategy behavior, broker boundary,
 status label, toggle, or live-order behavior changed.
 
+## Completed milestone — backtester strategy-runtime ownership
+
+Objective: make the canonical backtester obtain signal preparation and signal
+generation through the registered strategy runtime rather than importing the
+legacy ensemble implementation directly.
+
+The ensemble runtime now exposes the shared preparation operation used by
+`backtester/signals.py`. Trendline closed-bar behavior remains unchanged and
+continues to use its canonical runtime path. The RED boundary test failed while
+the direct legacy import existed; GREEN passed with 139 focused signal,
+golden-result, and parity tests, plus Ruff and Mypy. No metrics or strategy
+signals changed.
+
+Acceptance: complete for this slice. The backtester and live worker now share
+the registered strategy-runtime boundary for the active day-one bundles.
+
 ## Remaining external gates — feed, account, and operator closure
 
 Objective: close the remaining v2 requirements that cannot be completed from

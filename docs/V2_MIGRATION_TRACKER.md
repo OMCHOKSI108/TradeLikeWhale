@@ -2245,3 +2245,27 @@ checks (0 errors/40 warnings) passed. No broker or order path was invoked.
 Acceptance: complete for live strategy-resolution ownership. The remaining
 legacy strategy modules are the JSON registry compatibility loader and the
 read-only research-source adapter.
+
+## Completed milestone — JSON strategy registry backend ownership
+
+Objective: move the legacy JSON bundle loader behind the YAML-facing strategy
+registry into the backend core boundary without changing bundle discovery,
+schema validation, hyperparameter validation, or the public
+`strategies.registry` facade.
+
+Moved `core/strategies/registry.py` to
+`backend/core/strategies/registry.py`, updated the facade and regression
+consumers, and removed the old implementation. The YAML registry remains the
+public strategy-facing surface and continues to delegate to this loader.
+
+RED: the ownership test failed with the expected missing-module
+`ModuleNotFoundError`; the first focused run also exposed two stale internal
+regression imports, which were updated to the new owner. GREEN: focused
+registry/YAML/preset/catalog tests passed 16 tests; the full suite passed 556
+tests with two documented skips. Ruff lint/format, Mypy (173 source files),
+and architecture checks (0 errors/40 warnings) passed. No broker or order path
+was invoked.
+
+Acceptance: complete for JSON registry ownership. The remaining legacy
+strategy module is the read-only research-source adapter used only by archived
+catalog metadata.

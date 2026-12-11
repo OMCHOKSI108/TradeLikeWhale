@@ -1,7 +1,7 @@
 """Spread, slippage, commission, and mark-to-market pricing."""
 
+from backtester.models import Position
 from research.backtesting.workflow.config import BacktestConfig
-from research.backtesting.workflow.models import Position
 from research.backtesting.workflow.specs import SymbolSpec
 
 

@@ -1,8 +1,8 @@
 """Funding/swap accrual for simulated positions."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
-from research.backtesting.workflow.models import Position
+from backtester.models import Position
 
 
 def accrue(position: Position, time: str, rate: float) -> float:
@@ -12,8 +12,8 @@ def accrue(position: Position, time: str, rate: float) -> float:
         return 0.0
     previous = datetime.fromisoformat(position.funding_last_time.replace("Z", "+00:00"))
     current = datetime.fromisoformat(time.replace("Z", "+00:00"))
-    previous = previous.astimezone(timezone.utc)
-    current = current.astimezone(timezone.utc)
+    previous = previous.astimezone(UTC)
+    current = current.astimezone(UTC)
     days = max(0, int((current - previous).total_seconds() // 86400))
     if days == 0:
         return 0.0

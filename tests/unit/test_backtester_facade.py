@@ -24,3 +24,12 @@ def test_backtester_execution_owns_position_sizing_helpers():
     assert fixed_volume(0.019, step=0.01, minimum=0.01, maximum=100) == 0.01
     assert risk_volume(10000, 0.01, 100, 1, step=0.01, minimum=0.01, maximum=100) == 1.0
     assert stop_distance(2.0, 1.5) == 3.0
+
+
+def test_backtester_engine_owns_simulation_records():
+    source = Path("backtester/engine.py").read_text()
+    assert "research.backtesting.workflow.models" not in source
+    from backtester.models import Position, Trade
+
+    assert Position.__module__ == "backtester.models"
+    assert Trade.__module__ == "backtester.models"

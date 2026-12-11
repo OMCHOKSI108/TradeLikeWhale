@@ -33,3 +33,11 @@ def test_backtester_engine_owns_simulation_records():
 
     assert Position.__module__ == "backtester.models"
     assert Trade.__module__ == "backtester.models"
+
+
+def test_backtester_engine_owns_metrics():
+    source = Path("backtester/engine.py").read_text()
+    assert "research.backtesting.workflow.metrics" not in source
+    from backtester.metrics import periods_per_year
+
+    assert periods_per_year("1hr", "fx") == 252.0 * 24

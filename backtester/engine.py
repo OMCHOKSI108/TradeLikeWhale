@@ -11,10 +11,10 @@ import pandas as pd
 from backtester.config import BacktestConfig, resolve_parameters
 from backtester.data import History, load_history
 from backtester.execution import fill_order, memory_history, schedule_order
+from backtester.metrics import compute_metrics
 from backtester.models import Trade
 from backtester.signals import prepare_frame, signal_series, warmup_bars
 from research.backtesting.workflow.account import Simulator
-from research.backtesting.workflow.metrics import compute_metrics
 
 
 @dataclass(slots=True)

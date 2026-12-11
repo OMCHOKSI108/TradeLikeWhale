@@ -19,6 +19,10 @@ class EnsembleLiveStrategy:
     def signal(self, row) -> tuple[str, float]:
         return self.strategy.generate_signal(row)
 
+    def prepare(self, frame: pd.DataFrame) -> pd.DataFrame:
+        """Prepare indicators through the bundle's authoritative strategy."""
+        return self.strategy.prepare_data(frame)
+
     def decide(self, frame: pd.DataFrame) -> dict:
         if len(frame) < 3:
             return {"action": "HOLD"}

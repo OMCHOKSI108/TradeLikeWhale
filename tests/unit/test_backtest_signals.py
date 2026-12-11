@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import pandas as pd
 import pytest
 
@@ -99,3 +101,7 @@ def test_trendline_backtest_uses_the_registry_runtime_for_closed_bars(monkeypatc
     assert actions[-2] == "BUY"
     assert actions[-1] == "HOLD"
     assert calls == list(range(2, 9))
+def test_backtester_uses_registered_strategy_runtime_boundary():
+    source = Path("backtester/signals.py").read_text()
+    assert "from strategies.runtime import" in source
+    assert "from core.strategies.ensemble.implementation import" not in source

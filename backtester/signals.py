@@ -6,10 +6,9 @@ import math
 
 import pandas as pd
 
-from core.strategies.ensemble.implementation import EnsembleStrategy
 from core.strategies.trendline.implementation import params_from
 from research.backtesting.trendline.signals import prepare as prepare_trendline
-from strategies.runtime import EnsembleLiveStrategy, build_strategy
+from strategies.runtime import build_strategy
 
 
 def prepare_frame(
@@ -23,7 +22,8 @@ def prepare_frame(
         prepared = prepare_trendline(frame.copy(), params_from(parameters))
         prepared["atr"] = prepared["atr_sl"]
     else:
-        prepared = EnsembleStrategy(config=parameters).prepare_data(frame).copy()
+        runtime = build_strategy(strategy_name, parameters)
+        prepared = runtime.prepare(frame).copy()
     prepared["ts"] = pd.to_datetime(prepared["ts"], utc=True)
     return prepared.sort_values("ts", kind="mergesort").reset_index(drop=True)
 
@@ -59,7 +59,7 @@ def signal_series(
             action = decision.get("action")
             actions.append(action if action in {"BUY", "SELL"} else "HOLD")
         return actions
-    strategy = EnsembleLiveStrategy(parameters)
+    strategy = build_strategy(strategy_name, parameters)
     warmup = warmup_bars(parameters)
     signals: list[str] = []
     for index, row in prepared.iterrows():

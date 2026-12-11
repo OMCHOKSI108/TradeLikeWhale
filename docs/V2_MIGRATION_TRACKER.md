@@ -1618,6 +1618,21 @@ files), and architecture checks (0 errors, 40 advisory warnings).
 
 Acceptance: complete for report identity and backward-compatible reading.
 
+## Completed milestone — canonical research-worker backtest dispatch
+
+Objective: ensure queued `strategy_backtest` jobs execute through the dedicated
+v2 backtester package rather than the legacy research workflow job module.
+
+Moved the job adapter to `backtester/job.py`, updated the research worker to
+dispatch through it, and retained `research.backtesting.workflow.job` as a
+compatibility export. The RED worker-boundary test failed against the legacy
+import; GREEN passed with 533 tests, Ruff, Mypy (147 source files), and
+architecture checks (0 errors, 40 advisory warnings).
+
+Acceptance: complete for queued strategy-backtest dispatch. Trendline, PDHL,
+ensemble optimization, and MA/ATR research jobs remain intentionally separate
+research workflows and are not promoted by this slice.
+
 ## Remaining external gates — feed, account, and operator closure
 
 Objective: close the remaining v2 requirements that cannot be completed from

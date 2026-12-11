@@ -1633,6 +1633,18 @@ Acceptance: complete for queued strategy-backtest dispatch. Trendline, PDHL,
 ensemble optimization, and MA/ATR research jobs remain intentionally separate
 research workflows and are not promoted by this slice.
 
+## Verification snapshot — current head
+
+- Latest repository gates: 533 passed, 2 skipped; Ruff passed; Mypy passed for
+  147 source files; architecture checks reported 0 errors and 40 advisory
+  warnings.
+- Latest no-cache rebuild included API, trading-worker, and research-worker;
+  Compose restarted without removing volumes. API, frontend, Postgres, Redis,
+  MT5 gateway, research worker, and trading worker are running; API health is
+  `{"status":"ok","service":"api","trading_owner":"worker"}`.
+- The worker required the expected stale-lease expiry during replacement and
+  then resumed read-only MT5 gateway polling. No order was submitted.
+
 ## Remaining external gates — feed, account, and operator closure
 
 Objective: close the remaining v2 requirements that cannot be completed from

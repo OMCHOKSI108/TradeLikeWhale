@@ -2202,3 +2202,24 @@ checks (0 errors/40 warnings) passed. No broker or order path was invoked.
 Acceptance: complete for verified contract-spec ownership. The remaining
 `research/backtesting` module is the bid/ask feed, which is a separate
 strategy-data ownership milestone.
+
+## Completed milestone — bid/ask feed backtester ownership
+
+Objective: move the shared historical bid/ask loader and deterministic
+timeframe resampling out of `research/backtesting` without changing synthetic
+spread construction, source-path resolution, UTC slicing, or OHLC aggregation.
+
+Moved the implementation to `backtester/bid_ask_feed.py` and updated the
+Trendline runtime/reporting tools plus the archived PDHL job and CLI. Deleted
+`research/backtesting/feed.py`; no production imports of the retired path
+remain. The `research/backtesting` implementation directory is now retired.
+
+RED: the feed ownership test failed during collection with
+`ModuleNotFoundError`. GREEN: focused Trendline-feed, Trendline-job, and PDHL
+tests passed 23 tests; the full suite passed 554 tests with two documented
+skips. Ruff lint/format, Mypy (173 source files), and architecture checks (0
+errors/40 warnings) passed. No broker or order path was invoked.
+
+Acceptance: complete for the `research/backtesting` implementation retirement.
+Archived research modules continue to use the canonical backtester feed and
+remain read-only simulation code.

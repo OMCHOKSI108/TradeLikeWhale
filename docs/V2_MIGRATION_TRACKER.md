@@ -1688,6 +1688,35 @@ Trendline parity, provide a configured Delta base URL and explicit smoke-gate
 values if account testing is desired, and complete the dashboard walkthrough.
 No live order testing is authorized automatically.
 
+## Verification snapshot — Trendline milestone rebuild
+
+- Repository gates at current head: `pytest -q` = 534 passed, 2 skipped;
+  `ruff check .` passed; `ruff format --check .` passed for 291 files; the
+  configured `mypy` invocation passed with no issues in 147 source files; and
+  `python3 scripts/check_architecture.py` reported 0 errors and 40 advisory
+  size warnings.
+- Frontend gates passed: ESLint, TypeScript no-emit, and `next build`.
+- Docker gates passed for the affected services: trading-worker and
+  research-worker rebuilt with `--no-cache`; Compose restarted without
+  removing volumes; API/frontend/Postgres/Redis/MT5 gateway/research-worker/
+  trading-worker are running, with API health
+  `{"status":"ok","service":"api","trading_owner":"worker"}`.
+- The trading worker initially hit the expected stale execution-lease guard
+  during replacement; after the lease window elapsed it resumed read-only MT5
+  account, position, and quote polling. No order was submitted.
+- Requested local caches were removed and verified absent. `.env` remains
+  ignored and untracked.
+- The broad ad-hoc Mypy command was intentionally not treated as the project
+  gate: it includes legacy catalog/diagnostic modules outside the configured
+  147-file scope and reports pre-existing typing errors. The configured
+  command remains green.
+
+Acceptance: complete for this verification slice. The root `core/`,
+`integrations/`, and `research/` trees still contain live imports and
+compatibility/test consumers, so they are not safe deletion targets in this
+milestone. MT5 Tester exports, Delta base URL/account smoke configuration, and
+the manual dashboard walkthrough remain external gates.
+
 ## Final verification snapshot — 2026-12-11
 
 - Repository gates: `pytest -q` = 525 passed, 2 skipped; `ruff check .` passed;

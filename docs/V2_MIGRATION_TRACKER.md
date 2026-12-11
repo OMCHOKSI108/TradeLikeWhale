@@ -1400,12 +1400,16 @@ running stack has healthy API, gateway, PostgreSQL, and Redis services, with the
 frontend, trading worker, and research worker running. Docker volumes were
 retained.
 
-The approved `tlw data fetch` regeneration gate remains pending because the
-configured MT5 gateway returned HTTP 503 for candle history, while Delta has no
-configured base URL key. Therefore `data/` and generated `reports/` remain
-tracked; no `git rm --cached` operation was performed before successful
-regeneration. The dashboard walkthrough, MT5 Tester exports, and real-account
-smoke remain manual/external gates.
+The approved regeneration gate is now complete. After restarting the MT5
+terminal/gateway, the available candle window was fetched with `tlw data fetch`
+and the canonical `time_utc` export is accepted by the backtester. The full
+`tlw backtest --all --output reports/v2_regenerated` matrix completed all 16
+configurations. `git rm --cached -- data reports` then removed the historical
+datasets and generated reports from version control while retaining every file
+on disk. The ranged MT5 history endpoint still returned HTTP 503, so the
+regeneration uses the gateway's available recent window; this does not affect
+the approved untracking decision. The dashboard walkthrough, MT5 Tester
+exports, and real-account smoke remain manual/external gates.
 
 ## Completion audit — current state
 
@@ -1422,16 +1426,16 @@ treated as proof of an external broker or source-artifact requirement.
 | MT5 and Delta dashboard toggles | Persisted independent controls and provider selection are exposed and enforced; the runtime owns one selected provider/account per deployment as required by the worker lease model | Implemented for the v2 plan; simultaneous multi-account execution is an unapproved extension, not a completion gate |
 | Paper-mode development path | `/api/config` persists paper mode, unknown modes fail closed, and the dashboard exposes paper/live selection | Implemented |
 | Watchlist follows selected source | Source-scoped service state, API/search parameters, worker snapshots, and source-correct frontend labels are tested | Implemented internally |
-| Data and generated reports out of git | Future paths are ignored, but historical datasets/reports remain tracked because the approved fetch regeneration could not complete | Blocked by feed availability |
+| Data and generated reports out of git | `data/` and generated `reports/` are ignored and no longer tracked; fetched data and regenerated reports remain on disk | Implemented; ranged-history availability remains a risk |
 | Real MT5 demo and Delta smoke lifecycle | Paper lifecycle and opt-in gates pass; runtime remains paper/off and Delta has no configured base URL | Pending external broker/account gate |
-| Quality gates | 516 tests collected; full suite: 514 passed, 2 skipped; Ruff, configured Mypy, architecture hard checks, frontend lint/typecheck/build, and Docker checks pass | Implemented/verified |
+| Quality gates | Final rerun recorded below; Ruff, configured Mypy, architecture hard checks, frontend lint/typecheck/build, and Docker checks are required before closeout | In final verification |
 
 The temporary JSON cleanup requirement is separately verified: no repository
 temporary/scratch JSON or `.tmp` files remain, and the retired
 `reports/startegy.json` snapshot has been removed. Historical reports and
 datasets were intentionally preserved.
 
-## Blocked milestone — external feed and account closure
+## Remaining external gates — feed, account, and operator closure
 
 Objective: close the remaining v2 requirements that cannot be completed from
 the repository alone: MT5 parity exports, successful `tlw data fetch`
@@ -1442,17 +1446,15 @@ Dependencies: MT5 Strategy Tester exports, an available MT5 candle-history feed,
 Delta base URL plus account/smoke authorization, and the operator dashboard
 walkthrough.
 
-Acceptance: implementation is complete for the supplied decisions, but the
-fetch/untracking and real-account smoke gates remain pending. The repository has
-no safe substitute for those external inputs; inventing credentials, parity
-results, or live-order evidence would violate the trading safety invariants.
-No live order or destructive data/report deletion was performed.
+Acceptance: implementation and approved data/report untracking are complete.
+The repository has no safe substitute for MT5 Tester exports, Delta's missing
+base URL, explicit live-smoke authorization, or the operator dashboard
+walkthrough. Inventing credentials, parity results, or live-order evidence
+would violate the trading safety invariants. No real-money order was placed.
 
 ## Recommended next milestone
 
-The next required milestone is external feed/account closure: retry `tlw data
-fetch` when the MT5 gateway returns candle history, then regenerate and verify
-before using `git rm --cached` for `data/` and generated reports. Supply MT5
-Tester exports for Trendline parity, provide a configured Delta base URL and
-explicit live-smoke gate values, and complete the dashboard walkthrough. No
-live order testing is authorized automatically.
+The next required milestone is external closure: supply MT5 Tester exports for
+Trendline parity, provide a configured Delta base URL and explicit smoke-gate
+values if account testing is desired, and complete the dashboard walkthrough.
+No live order testing is authorized automatically.

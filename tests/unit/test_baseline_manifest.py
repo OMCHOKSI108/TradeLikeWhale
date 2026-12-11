@@ -15,8 +15,8 @@ def test_v2_baseline_manifest_covers_contracts_and_artifacts():
     assert manifest["api_routes_fixture"] == "tests/fixtures/api_routes.json"
     assert manifest["strategy_hash_fixture"] == "tests/fixtures/strategy_hashes.json"
     assert manifest["strategies"]
-    assert manifest["data_files"]
-    assert manifest["report_files"]
+    assert manifest["data_files"] == {}
+    assert manifest["report_files"] == {}
 
 
 def test_v2_baseline_manifest_verifies_without_drift():

@@ -29,8 +29,19 @@ def load_candles(symbol, timeframe):
     if path is None:
         raise ValueError(f"No replay data for {symbol}/{timeframe}")
     with path.open(newline="") as handle:
-        rows = [row[-6:] for row in csv.reader(handle) if len(row) >= 6]
-    frame = pd.DataFrame(rows, columns=["time", "open", "high", "low", "close", "volume"])
+        rows = list(csv.reader(handle))
+    if not rows:
+        raise ValueError(f"No replay data for {symbol}/{timeframe}")
+    header = [value.strip().lower() for value in rows[0]]
+    required = {"open", "high", "low", "close", "volume"}
+    time_column = "time_utc" if "time_utc" in header else "time"
+    if time_column in header and required.issubset(header):
+        indices = [header.index(column) for column in (time_column, *sorted(required))]
+        records = [[row[index] for index in indices] for row in rows[1:] if len(row) > max(indices)]
+        frame = pd.DataFrame(records, columns=["time", *sorted(required)])
+    else:
+        records = [row[-6:] for row in rows if len(row) >= 6]
+        frame = pd.DataFrame(records, columns=["time", "open", "high", "low", "close", "volume"])
     frame["time"] = pd.to_datetime(frame["time"], errors="coerce", utc=True, format="mixed")
     for column in ["open", "high", "low", "close", "volume"]:
         frame[column] = pd.to_numeric(frame[column], errors="coerce")

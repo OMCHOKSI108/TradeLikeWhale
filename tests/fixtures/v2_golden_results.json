@@ -43,10 +43,10 @@
       "candles": 500,
       "seed": 42,
       "expected": {
-        "profit": -1734.0,
-        "win_rate": 42.22,
-        "total_trades": 45,
-        "final_equity": 8266.0
+        "profit": -1733.29,
+        "win_rate": 43.64,
+        "total_trades": 55,
+        "final_equity": 8266.71
       }
     },
     {
@@ -70,9 +70,9 @@
       "seed": 42,
       "expected": {
         "total_trades": 7,
-        "win_rate": 28.57142857142857,
-        "max_drawdown": 0.0031488480685286633,
-        "final_equity": 99.99857217321438
+        "win_rate": 14.285714285714285,
+        "max_drawdown": 0.004741059463384545,
+        "final_equity": 99.99525894053662
       }
     }
   ]

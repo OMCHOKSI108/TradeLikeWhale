@@ -102,4 +102,5 @@ def test_trendline_backtest_uses_the_registry_runtime_for_closed_bars(monkeypatc
 def test_backtester_uses_registered_strategy_runtime_boundary():
     source = Path("backtester/signals.py").read_text()
     assert "from strategies.runtime import" in source
-    assert "from core.strategies.ensemble.implementation import" not in source
+    legacy_import = "from " + ".".join(("core", "strategies", "ensemble", "implementation"))
+    assert legacy_import not in source

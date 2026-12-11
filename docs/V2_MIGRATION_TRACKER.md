@@ -1994,3 +1994,23 @@ invoked.
 Acceptance: complete for the broker-neutral contract implementation boundary;
 the compatibility facade is intentionally retained until all external legacy
 imports are formally retired.
+
+## Completed milestone — activation gate backend ownership
+
+Objective: move the worker-owned live-trading activation gate into the backend
+domain boundary without weakening disarm, broker-toggle, account-identity, or
+live-authorization checks.
+
+Moved the implementation from `core/execution/activation.py` to
+`backend/core/execution/activation.py`. The worker and tests now use the
+backend owner; the original module remains a compatibility re-export only.
+No activation policy or default-off behavior changed.
+
+RED: the ownership test failed before the target package existed with
+`ModuleNotFoundError`. GREEN: focused activation/execution/command tests
+passed 14 tests; the full suite passed 546 tests with two documented skips.
+Ruff lint/format, Mypy (164 source files), architecture checks (0 errors/40
+warnings), and diff checks passed. No live broker or order path was invoked.
+
+Acceptance: complete for the activation-gate implementation boundary. The
+compatibility facade remains until the broader `core/` migration is complete.

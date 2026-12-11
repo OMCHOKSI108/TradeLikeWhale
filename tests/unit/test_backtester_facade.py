@@ -60,3 +60,11 @@ def test_backtester_engine_owns_simulator_accounting():
     from backtester.account import Simulator
 
     assert Simulator.__module__ == "backtester.account"
+
+
+def test_research_worker_dispatches_strategy_backtests_to_backtester():
+    source = Path("apps/worker/research/jobs.py").read_text()
+    assert "research.backtesting.workflow.job" not in source
+    from backtester.job import run_job
+
+    assert run_job.__module__ == "backtester.job"

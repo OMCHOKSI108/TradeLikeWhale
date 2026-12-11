@@ -20,7 +20,7 @@ def execute(job):
 
         return run_pdhl(job)
     if body["kind"] == "strategy_backtest":
-        from research.backtesting.workflow.job import run_job as run_workflow
+        from backtester.job import run_job as run_workflow
 
         return run_workflow(job)
     random.seed(body["seed"])

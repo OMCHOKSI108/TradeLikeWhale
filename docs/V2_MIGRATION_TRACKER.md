@@ -69,7 +69,7 @@ risks and conflicts, and establish a reproducible baseline.
 | `research/backtesting/*` | Separate workflow, ensemble, trendline, PDHL, and MA/ATR engines; data, fills, metrics, sizing, reporting, optimization | One tested `backtester/` plus strategy-local signal code | Must be extracted by engine with golden outputs; assumptions are not interchangeable. |
 | `backend/brokers/paper` | Deterministic paper broker and quote/fill state | `backend/brokers/paper` | Reusable; preserve paper-only default and restart-disarmed behavior. |
 | `backend/brokers/delta` | Independent REST/HMAC broker adapter with product lookup, bracket submission, reconciliation, and ambiguity-safe bracket modification | `backend/brokers/delta` | Reusable adapter; stop/target modification resolves exactly one open bracket order by product before editing. |
-| `integrations/mt5/client` | Linux HTTP client to gateway; no native MT5 import | `backend/brokers/mt5/client` | Reusable; keep gateway HTTP boundary. |
+| `backend/brokers/mt5/client` | Linux HTTP client to gateway; no native MT5 import | `backend/brokers/mt5/client` | Reusable; keep gateway HTTP boundary. |
 | `integrations/mt5/gateway` | Native terminal session, reads, order conversion, journal, verification, gateway API | separate MT5 gateway service | Correct ownership for production path. Diagnostics under this tree also import native MT5 and must remain explicitly non-runtime or be isolated in a later boundary milestone. |
 | `shared/persistence` | SQLAlchemy engine/models/repositories, command queue, state, leases, migration bootstrap | `backend/platform` and repositories | Reusable persistence behavior; target introduces explicit service/repository separation. |
 | `apps/frontend` | Next.js dashboard: overview, strategies, trades/history, watchlist, research/backtests, risk, config, notifications | target dashboard pages | Broad feature coverage already exists. Preserve compatibility while migrating endpoint namespaces and control semantics. |
@@ -1926,3 +1926,24 @@ invoked.
 Acceptance: complete for the Delta client boundary. The native MT5 gateway
 remains under `integrations/mt5/gateway/` as the sole allowed owner of the
 MetaTrader5 package; its separate client migration is a subsequent milestone.
+
+## Completed milestone — MT5 client backend ownership
+
+Objective: move the Linux HTTP client for the MT5 gateway to the canonical
+backend broker boundary while preserving the native-package isolation rule.
+
+Moved `integrations/mt5/client/` to `backend/brokers/mt5/client/` and updated
+the worker, data-fetch CLI, broker/gateway tests, Docker image copy path, Mypy
+configuration, and documentation. The native gateway remains at
+`integrations/mt5/gateway/`; it is still the only production boundary that
+imports or proxies the native `MetaTrader5` module.
+
+RED: the ownership test failed before the target package existed with
+`ModuleNotFoundError`. GREEN: the focused MT5 client/gateway suite passed 16
+tests; the full suite passed 543 tests with two documented skips. Ruff
+lint/format, Mypy (155 source files), architecture checks (0 errors/40
+warnings), and diff checks passed. No live broker mutation was invoked.
+
+Acceptance: complete for the MT5 client boundary. Gateway diagnostics remain
+under the gateway owner intentionally; Delta and MT5 client adapters are now
+independent under `backend/brokers/`.

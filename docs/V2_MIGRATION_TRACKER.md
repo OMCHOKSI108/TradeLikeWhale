@@ -2312,3 +2312,23 @@ broker or order path was invoked.
 Acceptance: complete for live-facade retirement. Remaining `core/` files are
 compatibility exports for contracts, activation, risk, market-data helpers,
 and strategy parameters; each requires its own import audit before removal.
+
+## Completed milestone — neutral contract facade retirement
+
+Objective: remove the obsolete `core/contracts/trading.py` export after
+confirming all broker adapters, execution services, and tests use the canonical
+backend trading contracts.
+
+Deleted `core/contracts/trading.py` and updated the boundary regression test to
+assert the backend module ownership directly. Broker adapters, normalized order
+results, and paper execution behavior were unchanged.
+
+RED: the ownership test failed because the legacy facade still existed. GREEN:
+focused broker-contract, paper-execution, and execution-integration tests
+passed 14 tests; the full suite passed 558 tests with two documented skips.
+Ruff lint/format, Mypy (170 source files), and architecture checks (0
+errors/40 warnings) passed. No real broker mutation was performed.
+
+Acceptance: complete for the neutral contract facade. Remaining `core/`
+compatibility exports are activation, risk, market-data, and strategy-parameter
+facades and remain separate audit slices.

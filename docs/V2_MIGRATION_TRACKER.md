@@ -1559,6 +1559,20 @@ funding, and trade serialization behavior remain covered by the regression and
 engine tests; the remaining workflow account/cost/report migration is tracked
 as separate slices.
 
+## Completed milestone — backtester metrics boundary
+
+Objective: move deterministic performance metrics out of the legacy research
+workflow and into the dedicated backtester package.
+
+Added `backtester/metrics.py`, switched the canonical engine to it, and kept
+timeframe annualization and report metric behavior unchanged. The RED boundary
+test failed while the engine imported workflow metrics; GREEN passed with 529
+tests, Ruff, Mypy (143 source files), and architecture checks (0 errors, 40
+advisory warnings).
+
+Acceptance: complete for the metrics boundary. The remaining simulator account,
+cost-model, and report migration will be handled as separate vertical slices.
+
 ## Remaining external gates — feed, account, and operator closure
 
 Objective: close the remaining v2 requirements that cannot be completed from

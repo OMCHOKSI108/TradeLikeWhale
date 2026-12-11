@@ -15,7 +15,7 @@
       "default_json": "strategies/EnsembleBestStrategy/default.json",
       "default_json_sha256": "5ee485f70c12bccb5fec4be5ade52b008f9c1c4693771977c834bf97671a8229",
       "implementation": "strategies/EnsembleBestStrategy/python/strategy_v1.py",
-      "implementation_sha256": "8bc91291d1f1a7d9b758f457535b9a063dabdcee5e5c0a08798c23e1f4f0d9d7"
+      "implementation_sha256": "2dbda0d22349882a131cf8a0b7f694cbebd050cc29185d4cb4bc31704a1ba97f"
     },
     "MomentumBreakoutV1": {
       "default_json": "strategies/MomentumBreakoutV1/default.json",
@@ -45,7 +45,7 @@
       "default_json": "strategies/TrendlineBreakTrendVol/default.json",
       "default_json_sha256": "ee56bf2e1647e06672380046145cc124a97265a5ec4b081212383ec76f0a67e7",
       "implementation": "strategies/TrendlineBreakTrendVol/python/strategy_v1.py",
-      "implementation_sha256": "f845698d314db2cae58d06300e6c0d76143b8e86a48b4e97143342bf724cf646"
+      "implementation_sha256": "4043923584c2b1ffb946892d52eaac32090d0f00c0bfaddced8c2d1d6d06d97a"
     }
   },
   "strategy_hash_fixture": "tests/fixtures/strategy_hashes.json"

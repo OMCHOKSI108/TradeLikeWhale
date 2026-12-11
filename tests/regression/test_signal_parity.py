@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from core.strategies.ensemble.implementation import EnsembleStrategy
+from strategies.EnsembleBestStrategy.python.strategy_v1 import EnsembleStrategy
 
 CASES = json.loads(Path("tests/fixtures/ensemble_signals.json").read_text())
 

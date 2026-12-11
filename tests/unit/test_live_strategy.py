@@ -6,7 +6,7 @@ import pytest
 
 from apps.worker.trading.evaluate import _closed_bar_start, _risk_volume
 from core.strategies.live import build_strategy
-from core.strategies.trendline.implementation import TrendlineStrategy
+from strategies.TrendlineBreakTrendVol.python.strategy_v1 import TrendlineStrategy
 
 
 def test_worker_uses_canonical_strategy_runtime_boundary():
@@ -19,7 +19,17 @@ def test_build_strategy_dispatches_by_name():
     assert isinstance(build_strategy("TrendlineBreakTrendVol", {}), TrendlineStrategy)
     ensemble = build_strategy("EnsembleBestStrategy", {})
     assert ensemble.__class__.__name__ == "EnsembleLiveStrategy"
-    assert ensemble.__class__.__module__ == "strategies.runtime"
+    assert ensemble.__class__.__module__ == "strategies.EnsembleBestStrategy.python.strategy_v1"
+
+
+def test_registered_runtime_implementation_lives_inside_its_bundle():
+    trendline = build_strategy("TrendlineBreakTrendVol", {})
+    ensemble = build_strategy("EnsembleBestStrategy", {})
+
+    assert trendline.__class__.__module__ == (
+        "strategies.TrendlineBreakTrendVol.python.strategy_v1"
+    )
+    assert ensemble.__class__.__module__ == "strategies.EnsembleBestStrategy.python.strategy_v1"
 
 
 def test_all_day_one_strategies_can_start_in_paper_mode():

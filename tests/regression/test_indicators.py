@@ -3,7 +3,7 @@ import pandas as pd
 import pytest
 
 from core.market_data.indicators import calculate_atr, calculate_ema, calculate_rsi
-from core.strategies.ensemble.implementation import EnsembleStrategy
+from strategies.EnsembleBestStrategy.python.strategy_v1 import EnsembleStrategy
 
 
 def candles(count=320):

@@ -17,7 +17,7 @@ if str(src_path) not in sys.path:
 from shared.logging import setup_logging
 from core.market_data.files import load_pair_data
 from core.market_data.indicators import add_all_indicators
-from core.strategies.ensemble.implementation import EnsembleStrategy
+from strategies.EnsembleBestStrategy.python.strategy_v1 import EnsembleStrategy
 from core.risk.position_sizing import RiskManager
 # Note: For V1 backtest, we might Mock the ML/RL models if they aren't trained yet to avoid crashes
 # or load them if present. For "Reliable" strategy simulation, we'll assume they exist or fallback.

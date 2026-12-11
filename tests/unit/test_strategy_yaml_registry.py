@@ -43,7 +43,7 @@ def test_yaml_spec_is_metadata_only_and_does_not_change_json_contract():
 def test_runtime_is_loaded_from_each_bundle_implementation():
     runtime = registry.build_runtime("EnsembleBestStrategy", {})
 
-    assert runtime.__class__.__module__ == "strategies.runtime"
+    assert runtime.__class__.__module__ == "strategies.EnsembleBestStrategy.python.strategy_v1"
     assert callable(runtime.decide)
 
 

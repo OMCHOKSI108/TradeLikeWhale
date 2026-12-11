@@ -2,7 +2,7 @@ id: TrendlineBreakTrendVol
 version: "1.0"
 status: live
 implementation: python/strategy_v1.py
-runtime: core.strategies.trendline.implementation:TrendlineStrategy
+runtime: strategies.TrendlineBreakTrendVol.python.strategy_v1:TrendlineStrategy
 artifacts:
   pinescript: pinescript/strategy_v1.pine
   mql5: mql5/strategy_v1.mq5

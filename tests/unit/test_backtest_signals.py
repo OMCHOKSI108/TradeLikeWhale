@@ -4,12 +4,12 @@ import pandas as pd
 import pytest
 
 import backtester.signals as canonical_signals
-from core.strategies.ensemble.implementation import EnsembleStrategy
 from research.backtesting.workflow.signals import (
     prepare_frame,
     signal_series,
     warmup_bars,
 )
+from strategies.EnsembleBestStrategy.python.strategy_v1 import EnsembleStrategy
 from tests.unit.backtest_support import PARAMS, make_frame
 
 INDICATORS = [

@@ -2,7 +2,7 @@ id: EnsembleBestStrategy
 version: "1.0"
 status: paper
 implementation: python/strategy_v1.py
-runtime: strategies.runtime:EnsembleLiveStrategy
+runtime: strategies.EnsembleBestStrategy.python.strategy_v1:EnsembleLiveStrategy
 artifacts:
   pinescript: null
   mql5: null

@@ -2,7 +2,7 @@
 
 import pytest
 
-from core.strategies.ensemble.implementation import EnsembleStrategy
+from strategies.EnsembleBestStrategy.python.strategy_v1 import EnsembleStrategy
 
 BASE = {
     "close": 100,

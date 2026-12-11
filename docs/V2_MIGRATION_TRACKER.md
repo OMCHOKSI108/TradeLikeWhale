@@ -1506,6 +1506,27 @@ and `.env` naming patterns. No secrets were added to source or images.
 Acceptance: complete for configuration; an actual CI gitleaks execution remains
 an infrastructure follow-up if the repository pipeline is enabled.
 
+## Completed milestone — canonical bundle runtime ownership
+
+Objective: make the active Trendline and Ensemble implementations live in their
+registered strategy bundles, as required by the one-strategy/one-home rule.
+
+Moved the executable Trendline and Ensemble runtime implementations into
+`strategies/TrendlineBreakTrendVol/python/strategy_v1.py` and
+`strategies/EnsembleBestStrategy/python/strategy_v1.py`. Updated YAML runtime
+metadata, backtester imports, research-script imports, generated notebook
+source, and regression imports. The legacy
+`core/strategies/{trendline,ensemble}/implementation.py` modules were removed
+after the import audit reached zero hits; no compatibility shim remains because
+the repository callers were migrated first.
+
+Acceptance: complete for these two active implementations. The RED boundary
+test failed against the legacy module ownership; GREEN passed with 526 tests,
+Ruff, Mypy (140 source files), and architecture checks (0 errors, 40 advisory
+warnings). The baseline manifest was updated with the new canonical source
+hashes, and no strategy signal or broker behavior changed according to the
+regression and golden-result tests.
+
 ## Remaining external gates — feed, account, and operator closure
 
 Objective: close the remaining v2 requirements that cannot be completed from

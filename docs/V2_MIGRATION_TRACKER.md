@@ -2108,3 +2108,26 @@ test passes.
 Acceptance: complete for replay/file helper ownership. The remaining
 `core/market_data` directory contains only the compatibility indicator/replay
 facades and will be retired after the broader compatibility audit.
+
+## Completed milestone — strategy parameter backend ownership
+
+Objective: move shared strategy timeframe and hyperparameter validation into the
+backend core boundary without changing registry, API, worker, or backtester
+validation behavior.
+
+Moved `core/strategies/parameters.py` to
+`backend/core/strategies/parameters.py` and updated API, worker, backtester,
+data-feed, registry, and service consumers. The original module remains a
+compatibility re-export only; validation rules and timeframe values are defined
+once in the backend owner.
+
+RED: the ownership test failed before the target package existed with
+`ModuleNotFoundError`. GREEN: focused strategy-resolution/registry/data-feed
+tests passed 17 tests; the full suite passed 551 tests with two documented
+skips. Ruff lint/format, Mypy (170 source files), architecture checks (0
+errors/40 warnings), and diff checks passed. No broker or order path was
+invoked.
+
+Acceptance: complete for the shared strategy-parameter implementation
+boundary. Legacy registry, resolution, and research-source modules remain
+separate compatibility milestones.

@@ -4,7 +4,7 @@
   "contract_sha256": {
     "tests/fixtures/api_routes.json": "517f59fd5a91a18a9a995729099d0fa6d49b096bcb9a087044080f98d8744fa9",
     "tests/fixtures/ensemble_signals.json": "ec7da6c2135c27380253dafb405030137f68e77e887c761aea39c7beb59e594d",
-    "tests/fixtures/strategy_hashes.json": "ce78eeef1e3212f82d50804187dfff01f2f09d0465f14f9ed4c159f44b45d298"
+    "tests/fixtures/strategy_hashes.json": "6b1a2cdf6e67a259687e0c80c73d7816c6fdc9ec835a8160d98c821d7fa4d64d"
   },
   "data_files": {
     "data/15min_time/BTCUSD#_15min.csv": "c94e2ecdeb96015b9e04a71a6d079c613383796b8ef4ad25ff2f1c3004eae96e",
@@ -166,37 +166,37 @@
   "strategies": {
     "EnsembleBestStrategy": {
       "default_json": "strategies/EnsembleBestStrategy/default.json",
-      "default_json_sha256": "650d7125d06456dd279cf40ab1e54c079e7902754eaf27a4eb8b7ff729a64f5b",
+      "default_json_sha256": "5ee485f70c12bccb5fec4be5ade52b008f9c1c4693771977c834bf97671a8229",
       "implementation": "strategies/EnsembleBestStrategy/python/strategy_v1.py",
       "implementation_sha256": "8bc91291d1f1a7d9b758f457535b9a063dabdcee5e5c0a08798c23e1f4f0d9d7"
     },
     "MomentumBreakoutV1": {
       "default_json": "strategies/MomentumBreakoutV1/default.json",
-      "default_json_sha256": "c1797b6e6fac7ffc419d36670058c7f92a5be9afeb0b5df787dcc690c3cb7403",
+      "default_json_sha256": "9ed6c767719df419bd9b6cff8796c7388d2fcd93c4d86d97ee22d6430ad75835",
       "implementation": "strategies/MomentumBreakoutV1/python/strategy_v1.py",
       "implementation_sha256": "8bc91291d1f1a7d9b758f457535b9a063dabdcee5e5c0a08798c23e1f4f0d9d7"
     },
     "OptimizedUSDBest": {
       "default_json": "strategies/OptimizedUSDBest/default.json",
-      "default_json_sha256": "ea5b8c7ef2ca3eae5e4228dd511c3d8bed92cea14024841cf44ae23fb890e9b1",
+      "default_json_sha256": "480b2cf56361375dd45a354d4788db1f08564ef2236a12b5231de2e36ced1959",
       "implementation": "strategies/OptimizedUSDBest/python/strategy_v1.py",
       "implementation_sha256": "8bc91291d1f1a7d9b758f457535b9a063dabdcee5e5c0a08798c23e1f4f0d9d7"
     },
     "ScalpingProV2": {
       "default_json": "strategies/ScalpingProV2/default.json",
-      "default_json_sha256": "fd12523994c4f724c3335e372866808411815b66f33fa2fc80185e09fc119381",
+      "default_json_sha256": "6d0c58f3ff4edb8ba5624b040cf44d7feb8c5e53e654f0ab55d032fa39693fc0",
       "implementation": "strategies/ScalpingProV2/python/strategy_v1.py",
       "implementation_sha256": "8bc91291d1f1a7d9b758f457535b9a063dabdcee5e5c0a08798c23e1f4f0d9d7"
     },
     "TrendFollowerDCA": {
       "default_json": "strategies/TrendFollowerDCA/default.json",
-      "default_json_sha256": "b9cb4a4f2e2dc46a8f8dda08a122c5706e4e6d6a4a6e7aa43f2158fac1f00fe5",
+      "default_json_sha256": "ec14cb208e282349740410da43e37a0859bae3315af578cffdd3a95397bdd5cf",
       "implementation": "strategies/TrendFollowerDCA/python/strategy_v1.py",
       "implementation_sha256": "8bc91291d1f1a7d9b758f457535b9a063dabdcee5e5c0a08798c23e1f4f0d9d7"
     },
     "TrendlineBreakTrendVol": {
       "default_json": "strategies/TrendlineBreakTrendVol/default.json",
-      "default_json_sha256": "8fc80c33c0a106c1d71e36c2659470cadfb3ee6893b1c04db7af5aaea7ec5ed3",
+      "default_json_sha256": "ee56bf2e1647e06672380046145cc124a97265a5ec4b081212383ec76f0a67e7",
       "implementation": "strategies/TrendlineBreakTrendVol/python/strategy_v1.py",
       "implementation_sha256": "f845698d314db2cae58d06300e6c0d76143b8e86a48b4e97143342bf724cf646"
     }

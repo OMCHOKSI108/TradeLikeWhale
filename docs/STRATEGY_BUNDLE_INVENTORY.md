@@ -22,11 +22,11 @@ status are validated by `tests/unit/test_strategy_yaml_registry.py`.
 ## Top-level strategy bundles (6)
 
 `LuxAlgoV1` is not a strategy bundle. Its preserved MQL5 source is archived under
-`research/catalog/LuxAlgoV1/mql5/strategy_v1.mq5`; it has no complete legacy JSON
+`research/catalog/LuxAlgoV1.mq5`; it has no complete legacy JSON
 preset contract or authoritative Python implementation and is therefore **legacy-only**
 and **not activated** in the registry, worker, or backtest batch.
 
-The archived Pine indicator remains under `research/catalog/LuxAlgoV1/pinescript/`
+The archived Pine indicator remains under `research/catalog/LuxAlgoV1.pine`
 for provenance only and does not imply that the artifact is executable.
 
 The historical file remains untouched. It must not be promoted by aliasing it to

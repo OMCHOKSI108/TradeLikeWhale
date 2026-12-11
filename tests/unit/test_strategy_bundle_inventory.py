@@ -7,7 +7,7 @@ def test_legacy_luxalgo_bundle_is_explicitly_inventory_tracked():
     assert "LuxAlgoV1" in inventory
     assert "legacy-only" in inventory
     assert "not activated" in inventory
-    assert (Path("research/catalog/LuxAlgoV1/mql5/strategy_v1.mq5")).is_file()
+    assert (Path("research/catalog/LuxAlgoV1.mq5")).is_file()
     assert not (Path("strategies/LuxAlgoV1")).exists()
 
 

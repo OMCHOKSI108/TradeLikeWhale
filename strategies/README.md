@@ -34,7 +34,7 @@ Saved pickle/dill model files are trusted-local research artifacts and are never
 by the API or trading worker.
 
 LuxAlgo Trendlines with Breaks is implemented as a research strategy, not a live
-preset: the archived Pine indicator is under `research/catalog/LuxAlgoV1/pinescript/`,
+preset: the archived Pine indicator is `research/catalog/LuxAlgoV1.pine`,
 the fitted Pine strategy is `strategies/TrendlineBreakTrendVol/pinescript/strategy_v1.pine`,
 the config package is
 `strategies/TrendlineBreakTrendVol/`, and the authoritative engine is

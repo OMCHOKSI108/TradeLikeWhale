@@ -13,6 +13,8 @@ def test_experiments_have_documented_read_only_bundles():
     notebooks = set(Path("research/notebooks/experiments").rglob("*.ipynb"))
     sources = set()
     for directory in Path("research/catalog").iterdir():
+        if not directory.is_dir():
+            continue
         document = json.loads((directory / "default.json").read_text())
         validate(document, json.loads((directory / "schema.json").read_text()))
         assert document["executable"] is False

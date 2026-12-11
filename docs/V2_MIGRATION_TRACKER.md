@@ -2,7 +2,7 @@
 
 Status: Controlled implementation in progress; all completed slices remain compatibility-preserving
 Discovery date: 2026-12-11
-Source of truth: `TradeLikeWhale v2 — Final Product Plan.md`
+Source of truth: `docs/V2_PRODUCT_PLAN.md`
 Baseline commit: `070cc03` (`feat(mql5): add LuxAlgo trendline breakout EA v1 and v2`)
 
 This document records the architecture discovery milestone, ordered independent
@@ -20,8 +20,9 @@ Production changes are limited to the completed slices explicitly recorded below
 - Every implementation milestone must follow RED → GREEN → REFACTOR → VERIFY,
   including focused tests, regression tests, architecture checks, and relevant
   frontend or Docker checks.
-- Do not delete or untrack datasets/reports, remove endpoints, or rename broad
-  package groups without an approved milestone for that change.
+- Do not delete datasets/reports or remove endpoints without an approved
+  migration milestone. Approved generated-data untracking is handled separately
+  from deletion, with files retained on disk.
 
 ## Discovery milestone — complete
 

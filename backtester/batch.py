@@ -11,8 +11,17 @@ from typing import Any
 from backtester.data import DataUnavailable
 from backtester.engine import run
 from backtester.report import build_manifest, build_report, normalize, write_reports
+from strategies.registry import spec
 
 ENGINE_VERSION = "2.0.0"
+
+
+def compatibility_parity(strategy: str) -> dict[str, str]:
+    """Classify parity based on the strategy's declared authoritative artifacts."""
+    artifacts = spec(strategy).get("artifacts", {})
+    if artifacts.get("pinescript") is None and artifacts.get("mql5") is None:
+        return {"verdict": "N/A", "reason": "No authoritative Pine or MQL5 source declared"}
+    return {"verdict": "WARN", "reason": "MT5 export not supplied"}
 
 
 def _git_commit() -> str:
@@ -99,7 +108,7 @@ def run_all(args: Any, configs: list[Any], errors: list[str]) -> list[str]:
             calendar = args.calendar or (
                 "crypto" if config.symbol.startswith(("BTC", "ETH")) else "fx"
             )
-            parity = {"verdict": "WARN", "reason": "MT5 export not supplied"}
+            parity = compatibility_parity(str(config.strategy))
             output_dir = (
                 Path(args.output or "strategies") / str(config.strategy) / "backtests" / run_id
             )

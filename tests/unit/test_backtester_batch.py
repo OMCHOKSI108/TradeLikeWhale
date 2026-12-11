@@ -1,6 +1,21 @@
 import json
 
-from backtester.batch import render_summary, write_summary
+from backtester.batch import compatibility_parity, render_summary, write_summary
+
+
+def test_null_compatibility_artifacts_are_not_applicable_for_parity():
+    result = compatibility_parity("EnsembleBestStrategy")
+
+    assert result == {
+        "verdict": "N/A",
+        "reason": "No authoritative Pine or MQL5 source declared",
+    }
+
+
+def test_strategy_with_mql5_source_warns_until_export_is_supplied():
+    result = compatibility_parity("TrendlineBreakTrendVol")
+
+    assert result == {"verdict": "WARN", "reason": "MT5 export not supplied"}
 
 
 def test_summary_is_deterministic_and_flags_missing_mt5_parity():

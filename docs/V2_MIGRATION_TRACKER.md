@@ -1573,6 +1573,21 @@ advisory warnings).
 Acceptance: complete for the metrics boundary. The remaining simulator account,
 cost-model, and report migration will be handled as separate vertical slices.
 
+## Completed milestone — backtester cost and funding boundary
+
+Objective: move simulated spread, slippage, commission, mark-to-market, and
+funding mechanics out of the research workflow.
+
+Added `backtester/cost_model.py` and `backtester/funding.py`, updated the
+simulator to consume them, and reduced the legacy workflow modules to
+compatibility exports. The RED boundary test failed against the workflow
+imports; GREEN passed with 530 tests, Ruff, Mypy (145 source files), and
+architecture checks (0 errors, 40 advisory warnings).
+
+Acceptance: complete for cost and funding ownership. Fill prices, commission,
+spread/slippage accounting, and UTC funding accrual remain covered by existing
+regression tests; simulator account ownership and report migration remain open.
+
 ## Remaining external gates — feed, account, and operator closure
 
 Objective: close the remaining v2 requirements that cannot be completed from

@@ -70,7 +70,7 @@ risks and conflicts, and establish a reproducible baseline.
 | `backend/brokers/paper` | Deterministic paper broker and quote/fill state | `backend/brokers/paper` | Reusable; preserve paper-only default and restart-disarmed behavior. |
 | `backend/brokers/delta` | Independent REST/HMAC broker adapter with product lookup, bracket submission, reconciliation, and ambiguity-safe bracket modification | `backend/brokers/delta` | Reusable adapter; stop/target modification resolves exactly one open bracket order by product before editing. |
 | `backend/brokers/mt5/client` | Linux HTTP client to gateway; no native MT5 import | `backend/brokers/mt5/client` | Reusable; keep gateway HTTP boundary. |
-| `integrations/mt5/gateway` | Native terminal session, reads, order conversion, journal, verification, gateway API | separate MT5 gateway service | Correct ownership for production path. Diagnostics under this tree also import native MT5 and must remain explicitly non-runtime or be isolated in a later boundary milestone. |
+| `backend/brokers/mt5/gateway` | Native terminal session, reads, order conversion, journal, verification, gateway API | separate MT5 gateway service | Correct ownership for production path. Diagnostics under this tree also import native MT5 and remain explicitly non-runtime. |
 | `shared/persistence` | SQLAlchemy engine/models/repositories, command queue, state, leases, migration bootstrap | `backend/platform` and repositories | Reusable persistence behavior; target introduces explicit service/repository separation. |
 | `apps/frontend` | Next.js dashboard: overview, strategies, trades/history, watchlist, research/backtests, risk, config, notifications | target dashboard pages | Broad feature coverage already exists. Preserve compatibility while migrating endpoint namespaces and control semantics. |
 | `data/` and `reports/` | Tracked historical CSVs and many JSON/CSV/Markdown-era reports, plus ignored large subsets | gitignored source/symbol/timeframe data and strategy-local reproducible Markdown runs | High-risk migration. Preserve files and report numbers first; only untrack after hashes and regeneration fixtures exist. |
@@ -82,7 +82,7 @@ risks and conflicts, and establish a reproducible baseline.
 | --- | --- | --- |
 | API does not execute broker orders | API routes enqueue commands; architecture regression test checks API imports | Keep route tests and add a service-level assertion before moving code. |
 | Worker owns strategy evaluation/execution | `apps/worker/trading/evaluate.py`, `submit.py`, `commands.py` | Preserve worker ownership while extracting services. |
-| Native MT5 import is gateway-only | Runtime native access is in `integrations/mt5/gateway`; diagnostics and a research fetch helper also contain native imports | Clarify whether diagnostics/fetch helpers are in-scope gateway code; add an explicit architecture allowlist before any relocation. |
+| Native MT5 import is gateway-only | Runtime native access is in `backend/brokers/mt5/gateway`; diagnostics and a research fetch helper also contain native imports | Gateway diagnostics are explicitly scoped under the gateway owner; the research fetch helper remains a separate legacy diagnostic exception. |
 | MT5 and Delta are independent | Separate `GatewayBroker` and `DeltaBroker`; runtime selects one provider | Introduce a common broker protocol without merging adapter code. |
 | Shared live/backtest signal logic | Ensemble live adapter and research workflow share preparation/indicator pieces; Trendline has separate live/research modules | Phase 0 must capture signal hashes and phase 2/3 must prove parity before consolidation. |
 | Broker-specific conversion isolated | MT5 conversion is gateway-side; Delta payload mapping is adapter-side | Preserve this boundary. |
@@ -600,7 +600,7 @@ signature contract test passed; Delta broker, broker contract, and execution
 tests passed (7 tests); Ruff and mypy passed.
 
 Completed MT5 order-policy slice: moved pure volume-step normalization and
-filling-mode bitmask selection into `integrations.mt5.gateway.order_policy`.
+filling-mode bitmask selection into `backend.brokers.mt5.gateway.order_policy`.
 Gateway authorization, native terminal access, order conversion, journal
 reservation, and reconciliation remain in `orders.py`. Policy, MT5 bridge,
 broker-contract, and execution tests passed (9 tests); Ruff and mypy passed.
@@ -1924,7 +1924,7 @@ warnings), and diff checks passed. No broker endpoint or order mutation was
 invoked.
 
 Acceptance: complete for the Delta client boundary. The native MT5 gateway
-remains under `integrations/mt5/gateway/` as the sole allowed owner of the
+remains under `backend/brokers/mt5/gateway/` as the sole allowed owner of the
 MetaTrader5 package; its separate client migration is a subsequent milestone.
 
 ## Completed milestone — MT5 client backend ownership
@@ -1935,7 +1935,7 @@ backend broker boundary while preserving the native-package isolation rule.
 Moved `integrations/mt5/client/` to `backend/brokers/mt5/client/` and updated
 the worker, data-fetch CLI, broker/gateway tests, Docker image copy path, Mypy
 configuration, and documentation. The native gateway remains at
-`integrations/mt5/gateway/`; it is still the only production boundary that
+`backend/brokers/mt5/gateway/`; it is still the only production boundary that
 imports or proxies the native `MetaTrader5` module.
 
 RED: the ownership test failed before the target package existed with
@@ -1947,3 +1947,28 @@ warnings), and diff checks passed. No live broker mutation was invoked.
 Acceptance: complete for the MT5 client boundary. Gateway diagnostics remain
 under the gateway owner intentionally; Delta and MT5 client adapters are now
 independent under `backend/brokers/`.
+
+## Completed milestone — MT5 gateway backend ownership
+
+Objective: move the isolated native MT5 gateway service into the canonical
+backend broker tree while preserving its separate process and exclusive native
+package boundary.
+
+Moved `integrations/mt5/gateway/` to `backend/brokers/mt5/gateway/`, including
+the gateway API, terminal session, order policy, journal, verification, and
+diagnostics. Updated gateway Docker build/entrypoint paths, architecture and
+Mypy/Ruff allowlists, CI Bandit scope, tests, docs, and canonical notebook
+export mappings. The `integrations/` tree is now retired; the gateway remains
+an independently managed service and is not imported by the API.
+
+RED: the gateway ownership test failed before the target package existed with
+`ModuleNotFoundError`. GREEN: the focused gateway suite passed 24 tests; the
+full suite passed 544 tests with two documented skips. Ruff lint/format, Mypy
+(162 source files), architecture checks (0 errors/40 warnings), notebook
+export verification, and diff checks passed. Native `MetaTrader5` imports are
+confined to the gateway diagnostics/session boundary; no order mutation was
+invoked.
+
+Acceptance: complete for the MT5 gateway package relocation. The gateway
+Docker image must be rebuilt and its health checked before this milestone is
+closed; no volumes or credentials are changed by that verification.

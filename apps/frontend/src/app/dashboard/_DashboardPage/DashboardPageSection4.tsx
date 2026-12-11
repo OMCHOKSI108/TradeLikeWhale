@@ -12,7 +12,6 @@ import type { useDashboardPageState } from "./useDashboardPageState";
 import { DashboardPageSection1 } from "./DashboardPageSection1";
 import { DashboardPageSection2 } from "./DashboardPageSection2";
 import { DashboardPageSection3 } from "./DashboardPageSection3";
-import { DashboardPageSection5 } from "./DashboardPageSection5";
 import { WatchlistSummaryCard } from "./WatchlistSummaryCard";
 type Context = ReturnType<typeof useDashboardPageState>;
 export function DashboardPageSection4({context}: {context: Context}) {
@@ -24,7 +23,7 @@ return (<motion.div
       >
         {/* Header */}
         <div className="bg-[var(--card)] border-b border-[var(--terminal-gray-200)] px-6 py-4">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
               <h1 className="text-3xl font-bold text-[var(--terminal-gray-900)] flex items-center gap-3">
                 <BarChart3 className="w-8 h-8 text-[var(--terminal-orange)]" />
@@ -33,9 +32,9 @@ return (<motion.div
               <p className="text-[var(--terminal-gray-600)] mt-1">Real-time trading performance and risk monitoring</p>
             </div>
 
-            <div className="flex items-center gap-4">
+            <div className="flex w-full flex-wrap items-center justify-between gap-3 sm:w-auto sm:justify-end">
               <ConnectionStatus />
-              <div className="flex gap-3">
+              <div className="flex flex-wrap gap-2">
                 <Button
                   variant="terminal-secondary"
                   onClick={handleRefresh}
@@ -74,9 +73,6 @@ return (<motion.div
 
           {/* Risk Status & Strategy Overview */}
           <DashboardPageSection2 context={context} />
-
-          {/* Stored backtests */}
-          <DashboardPageSection5 />
 
           {/* Quick Actions */}
           <DashboardPageSection3 />

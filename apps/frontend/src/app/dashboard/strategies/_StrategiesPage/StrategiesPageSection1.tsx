@@ -11,7 +11,7 @@ import { StrategyDeployControls } from './StrategyDeployControls';
 import type { useStrategiesPageState } from "./useStrategiesPageState";
 
 type Context = ReturnType<typeof useStrategiesPageState>;
-export function StrategiesPageSection1({context}: {context: Context}) {
+export function StrategiesPageSection1({context, onOpen}: {context: Context; onOpen: (name: string) => void}) {
 const { selectedStrategy, activateStrategyMutation, strategies, handleActivateStrategy, deployment, deployMutation, stopMutation, flattenMutation, symbolsFor, toggleSymbol, handleDeploy } = context;
 return (<div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
           {strategies.map((strategy: StrategySummary) => {
@@ -45,6 +45,9 @@ return (<div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
                         <div className="text-sm text-[var(--terminal-gray-500)] line-clamp-2 h-10">
                           {strategy.description}
                         </div>
+                        <button type="button" className="mt-2 text-xs font-semibold text-[var(--terminal-light-blue)] hover:underline" onClick={() => onOpen(strategy.name)}>
+                          View full strategy, code & backtests →
+                        </button>
                       </div>
                       <div className="text-xs font-medium px-2 py-1 rounded bg-[var(--terminal-gray-100)] text-[var(--terminal-gray-600)] whitespace-nowrap">
                         {strategy.enabled_symbols}/{strategy.symbols_count} symbols

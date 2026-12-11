@@ -3,49 +3,14 @@
 
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 
-import { TrendingUp, BarChart3, Shield } from 'lucide-react';
+import { TrendingUp, BarChart3 } from 'lucide-react';
 
 import type { useTradesPageState } from "./useTradesPageState";
 import { TradesPageSection2 } from "./TradesPageSection2";
 type Context = ReturnType<typeof useTradesPageState>;
 export function TradesPageSection3({context}: {context: Context}) {
-const { trades, riskStatus, getRiskBg } = context;
+const { trades } = context;
 return (<div className="px-6 pb-6">
-          {/* Risk Status */}
-          {riskStatus && (
-            <Card className={`terminal-card border mt-6 ${getRiskBg(riskStatus.risk_level)}`}>
-              <CardHeader>
-                <CardTitle className="text-[var(--terminal-gray-900)] flex items-center gap-2">
-                  <Shield className="w-5 h-5" />
-                  Risk Status
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                  <div className="text-center p-3 bg-[var(--card)]/50 rounded-lg border">
-                    <div className="text-xs text-[var(--terminal-gray-600)]">Daily Loss</div>
-                    <div className={`text-lg font-bold ${(riskStatus.daily_loss || 0) < 0 ? 'text-[var(--terminal-red)]' : riskStatus.daily_loss >= riskStatus.daily_loss_limit ? 'text-[var(--terminal-red)]' : 'text-[var(--terminal-green)]'}`}>
-                      ${riskStatus.daily_loss?.toFixed(2)}
-                    </div>
-                    <div className="text-xs text-[var(--terminal-gray-500)]">Limit: ${riskStatus.daily_loss_limit}</div>
-                  </div>
-                  <div className="text-center p-3 bg-[var(--card)]/50 rounded-lg border">
-                    <div className="text-xs text-[var(--terminal-gray-600)]">Open Positions</div>
-                    <div className="text-lg font-bold text-[var(--terminal-light-blue)]">{riskStatus.total_open_positions}</div>
-                  </div>
-                  <div className="text-center p-3 bg-[var(--card)]/50 rounded-lg border">
-                    <div className="text-xs text-[var(--terminal-gray-600)]">Margin Used</div>
-                    <div className="text-lg font-bold text-[var(--terminal-orange)]">${riskStatus.total_margin_used?.toFixed(2)}</div>
-                  </div>
-                  <div className="text-center p-3 bg-[var(--card)]/50 rounded-lg border">
-                    <div className="text-xs text-[var(--terminal-gray-600)]">Account Equity</div>
-                    <div className="text-lg font-bold text-[var(--terminal-gray-900)]">${riskStatus.account_equity?.toFixed(2)}</div>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          )}
-
           {/* Trades Table */}
           <Card className="terminal-card mt-6">
             <CardHeader>

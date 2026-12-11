@@ -16,7 +16,9 @@ function errorMessage(error: unknown): string {
 export function useStrategiesPageState() {
   const queryClient = useQueryClient();
   const [selectedStrategy, setSelectedStrategy] = useState<string | null>(null);
+  const [focusedStrategy, setFocusedStrategy] = useState<string | null>(null);
   const [symbolSelection, setSymbolSelection] = useState<Record<string, string[]>>({});
+  const [backtestCommandId, setBacktestCommandId] = useState<string | null>(null);
 
   const { data: strategiesData, isLoading } = useQuery({
     queryKey: ['strategies'],
@@ -30,6 +32,16 @@ export function useStrategiesPageState() {
     queryKey: ['deployment'],
     queryFn: () => api.get('/api/deployment').then(res => res.data),
     refetchInterval: 2000,
+  });
+  const backtestJob = useQuery({
+    queryKey: ['strategy-backtest-job', backtestCommandId],
+    enabled: Boolean(backtestCommandId),
+    queryFn: async () => (await api.get(`/api/commands/${backtestCommandId}`)).data,
+    refetchInterval: query =>
+      ['pending', 'processing', 'running', 'queued'].includes(query.state.data?.status ?? '')
+        ? 1500
+        : false,
+    refetchOnWindowFocus: false,
   });
 
   const refresh = () => {
@@ -66,6 +78,33 @@ export function useStrategiesPageState() {
     mutationFn: () => api.post('/api/deployment/flatten').then(res => res.data),
     onSuccess: refresh,
     onError: (error: unknown) => alert(errorMessage(error)),
+  });
+
+  const runBacktestMutation = useMutation({
+    mutationFn: (input: {
+      strategy: string;
+      symbol: string;
+      timeframe: string;
+      start: string;
+      end: string;
+      initial_balance: number;
+    }) =>
+      api.post('/api/research/jobs', {
+        kind: input.strategy === 'TrendlineBreakTrendVol' ? 'trendline' : 'strategy_backtest',
+        preset: input.strategy === 'TrendlineBreakTrendVol' ? 'trend_vol' : 'trend_vol',
+        strategy: input.strategy,
+        symbol: input.symbol,
+        timeframe: input.timeframe,
+        start: input.start || null,
+        end: input.end || null,
+        initial_balance: input.initial_balance,
+        sizing_mode: 'risk_percent',
+        risk_percent: 1,
+      }).then(res => res.data),
+    onSuccess: data => {
+      setBacktestCommandId(data.command_id);
+      queryClient.invalidateQueries({ queryKey: ['strategies'] });
+    },
   });
 
   const strategies: StrategySummary[] = strategiesData?.strategies || [];
@@ -124,6 +163,8 @@ export function useStrategiesPageState() {
     queryClient,
     selectedStrategy,
     setSelectedStrategy,
+    focusedStrategy,
+    setFocusedStrategy,
     strategiesData,
     isLoading,
     bestStrategyData,
@@ -133,6 +174,8 @@ export function useStrategiesPageState() {
     deployMutation,
     stopMutation,
     flattenMutation,
+    runBacktestMutation,
+    backtestJob,
     symbolsFor,
     toggleSymbol,
     handleDeploy,

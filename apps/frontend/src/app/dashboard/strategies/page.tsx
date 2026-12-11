@@ -8,9 +8,10 @@ import { LoaderCircle, Target, TrendingUp, Settings } from 'lucide-react';
 
 import { useStrategiesPageState } from "./_StrategiesPage/useStrategiesPageState";
 import { StrategiesPageSection1 } from "./_StrategiesPage/StrategiesPageSection1";
+import { StrategyDetailsPanel } from "./_StrategiesPage/StrategyDetailsPanel";
 export default function StrategiesPage() {
 const context = useStrategiesPageState();
-const { isLoading, bestStrategyData }=context;
+const { isLoading, bestStrategyData, focusedStrategy, setFocusedStrategy }=context;
 if (isLoading) {
     return (
       <div className="flex min-h-[360px] w-full items-center justify-center bg-[var(--terminal-gray-50)] overflow-x-hidden">
@@ -53,7 +54,8 @@ return ((
           )}
         </div>
 
-        <StrategiesPageSection1 context={context} />
+        <StrategiesPageSection1 context={context} onOpen={setFocusedStrategy} />
+        {focusedStrategy && <StrategyDetailsPanel context={context} />}
       </motion.div>
     </div>
   ));

@@ -24,6 +24,33 @@ export interface StrategySummary {
   performance: Record<string, number>;
   real_performance: Record<string, number>;
   is_active: boolean;
+  source_files?: StrategySourceFile[];
+  backtests?: StrategyBacktestCatalog;
+}
+
+export interface StrategySourceFile {
+  kind: 'python' | 'mql5' | 'pine' | 'documentation' | 'configuration' | 'schema';
+  path: string;
+}
+
+export interface StrategyBacktestRun {
+  id: string;
+  engine: string;
+  strategy: string;
+  preset: string;
+  symbol: string;
+  timeframe: string;
+  start: string | null;
+  end: string | null;
+  created_at: string | number;
+  window?: { start: string | null; end: string | null; rows: number | null };
+  metrics: Record<string, number | null>;
+}
+
+export interface StrategyBacktestCatalog {
+  status: 'verified' | 'needs_run';
+  required: Array<{ symbol: string; timeframe: string }>;
+  runs: StrategyBacktestRun[];
 }
 
 export interface DeploymentState {

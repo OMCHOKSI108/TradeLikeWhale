@@ -7,7 +7,6 @@ import { useTradesPageState } from "./_TradesPage/useTradesPageState";
 import { TradesPageSection1 } from "./_TradesPage/TradesPageSection1";
 import { TradesPageSection3 } from "./_TradesPage/TradesPageSection3";
 import { TradesPageSection4 } from "./_TradesPage/TradesPageSection4";
-import { ManualOrderTicket } from "./_TradesPage/ManualOrderTicket";
 export default function TradesPage() {
 const context = useTradesPageState();
 const { selectedTrade, modifyMode, tradesLoading }=context;
@@ -29,8 +28,6 @@ return ((
         <div className="bg-[var(--card)] border-b border-[var(--terminal-gray-200)] px-6 py-4">
           <TradesPageSection1 context={context} />
         </div>
-
-        <div className="p-6"><ManualOrderTicket /></div>
 
         {/* Main Content */}
         <TradesPageSection3 context={context} />

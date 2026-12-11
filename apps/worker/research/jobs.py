@@ -5,7 +5,7 @@ from pathlib import Path
 
 import numpy as np
 
-from core.market_data.indicators import add_all_indicators
+from backend.core.indicators import add_all_indicators
 from core.market_data.replay import load_candles
 
 

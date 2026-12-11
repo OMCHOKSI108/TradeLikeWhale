@@ -5,7 +5,7 @@ import math
 
 import pandas as pd
 
-from core.market_data.indicators import (
+from backend.core.indicators import (
     add_all_indicators,
     calculate_bollinger_bands,
     calculate_macd,

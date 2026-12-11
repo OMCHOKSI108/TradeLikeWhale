@@ -15,7 +15,7 @@ from dotenv import load_dotenv
 # Import from package
 from shared.logging import setup_logging, ProgressLogger
 from core.market_data.files import load_pair_data
-from core.market_data.indicators import add_all_indicators
+from backend.core.indicators import add_all_indicators
 
 load_dotenv()
 warnings.filterwarnings('ignore')

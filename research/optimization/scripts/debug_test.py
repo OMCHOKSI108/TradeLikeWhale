@@ -13,7 +13,7 @@ if str(src_path) not in sys.path:
 
 from shared.logging import setup_logging
 from core.market_data.files import load_pair_data
-from core.market_data.indicators import calculate_rsi, calculate_macd, calculate_bollinger_bands
+from backend.core.indicators import calculate_rsi, calculate_macd, calculate_bollinger_bands
 
 logger = setup_logging("debug")
 

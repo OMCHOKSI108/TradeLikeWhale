@@ -16,7 +16,7 @@ if str(src_path) not in sys.path:
 
 from shared.logging import setup_logging
 from core.market_data.files import load_pair_data
-from core.market_data.indicators import add_all_indicators
+from backend.core.indicators import add_all_indicators
 from research.optimization.rl.env import TradingEnv
 
 load_dotenv()

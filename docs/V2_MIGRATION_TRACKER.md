@@ -2014,3 +2014,26 @@ warnings), and diff checks passed. No live broker or order path was invoked.
 
 Acceptance: complete for the activation-gate implementation boundary. The
 compatibility facade remains until the broader `core/` migration is complete.
+
+## Completed milestone — order-validation backend ownership
+
+Objective: move broker-neutral order validation into the backend domain
+boundary while preserving exact side, price, stop, volume, and broker-limit
+checks.
+
+Moved the implementation from `core/risk/orders.py` to
+`backend/core/risk/orders.py`. Paper, MT5 gateway, and worker execution paths
+now import the backend owner. The original module remains a compatibility
+re-export only, with no duplicate validation logic.
+
+RED: the ownership test failed before the target package existed with
+`ModuleNotFoundError`. GREEN: focused order-policy/execution tests passed 11
+tests; the full suite passed 547 tests with two documented skips. Ruff
+lint/format, Mypy (165 source files), architecture checks (0 errors/40
+warnings), and diff checks passed. No broker endpoint or order mutation was
+invoked.
+
+Acceptance: complete for the order-validation implementation boundary. The
+research-only `core/risk/position_sizing.py` remains separate for a later
+deliberate migration because it is not part of the worker order-validation
+contract.

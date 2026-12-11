@@ -1878,3 +1878,26 @@ simulation engine is `backtester/`.
   symbol-enabled counts are zero; application live trading remains disabled.
 - Remaining gates are unchanged: MT5 Tester exports, Delta base URL/account
   smoke configuration, and the operator dashboard walkthrough.
+
+## Completed milestone — Paper broker backend ownership
+
+Objective: move the deterministic paper broker and paper market-data adapter
+to the canonical backend broker boundary without changing behavior.
+
+Moved `integrations/paper/` to `backend/brokers/paper/` and updated the
+trading worker, broker contract tests, paper tests, backtest/live-smoke tests,
+Docker copy path, Mypy ownership, and documentation. `PaperBroker` remains a
+deterministic paper/test-only adapter; no live broker behavior was changed.
+
+RED: the ownership test failed before the target package existed with
+`ModuleNotFoundError`. GREEN: the focused paper/execution suite passed 10
+tests; the full suite passed 541 tests with two documented skips. Ruff lint
+and format, Mypy (147 source files), architecture checks (0 errors/40
+warnings), and diff checks passed. API, trading-worker, and research-worker
+images rebuilt with `--no-cache`; Compose is healthy and volumes were
+retained. No real-money order was placed.
+
+Acceptance: complete for the PaperBroker boundary. Delta and MT5 remain
+independent adapters in their existing `integrations/` boundaries for later
+dedicated migration slices. External MT5 Tester exports, Delta account/base
+URL smoke configuration, and the manual dashboard walkthrough remain open.

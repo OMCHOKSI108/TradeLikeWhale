@@ -1765,6 +1765,31 @@ is the remaining research backtesting package; external MT5 tester exports,
 Delta base URL/account smoke configuration, and the manual dashboard
 walkthrough remain separate gates.
 
+## Completed milestone — Ensemble research engine ownership
+
+Objective: remove the legacy Ensemble optimization/research package from
+`research/backtesting/` and colocate it with the authoritative Ensemble Python
+bundle.
+
+Moved the Ensemble preparation, simulation, signal, search, objective, master,
+and portfolio modules into
+`strategies/EnsembleBestStrategy/python/optimization/`. Worker research jobs,
+MT5 diagnostic tooling, optimization scripts, and exported notebook sources
+now use the bundle-owned package. The old
+`research/backtesting/ensemble/` directory is removed.
+
+RED: the ownership test failed because the bundle optimization package did not
+exist. GREEN: focused Ensemble/research tests passed 16 tests; the full suite
+passed 536 tests with two documented skips. Ruff lint/format, configured Mypy
+(147 files), architecture checks (0 errors/40 warnings), and diff checks
+passed. The affected worker images rebuilt with `--no-cache`; after the
+expected stale execution-lease expiry, the trading worker resumed read-only
+MT5 gateway polling. No order was submitted.
+
+Acceptance: complete for the Ensemble research-engine boundary. The remaining
+research backtesting packages are still separate migration slices; no runtime
+behavior or broker-specific execution path was changed.
+
 ## Final verification snapshot — 2026-12-11
 
 - Repository gates: `pytest -q` = 525 passed, 2 skipped; `ruff check .` passed;

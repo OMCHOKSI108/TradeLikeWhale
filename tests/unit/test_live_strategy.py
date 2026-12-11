@@ -5,7 +5,7 @@ import pandas as pd
 import pytest
 
 from apps.worker.trading.evaluate import _closed_bar_start, _risk_volume
-from core.strategies.live import build_strategy
+from strategies.runtime import build_strategy
 from strategies.TrendlineBreakTrendVol.python.strategy_v1 import TrendlineStrategy
 
 
@@ -13,6 +13,10 @@ def test_worker_uses_canonical_strategy_runtime_boundary():
     source = Path("apps/worker/trading/evaluate.py").read_text()
     assert "from strategies.runtime import build_strategy" in source
     assert "from core.strategies.live import build_strategy" not in source
+
+
+def test_legacy_live_facade_is_removed():
+    assert not Path("core/strategies/live.py").exists()
 
 
 def test_build_strategy_dispatches_by_name():

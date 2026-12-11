@@ -1346,7 +1346,7 @@ pass. No live order was placed.
 - Research catalog migration: passed; all 14 compatibility-only bundles are now under `research/catalog`, their notebook/source hashes remain valid, and no active registry name changed.
 - Architecture checker: 0 hard errors and 41 preferred-size warnings; no native-MT5 or API-to-broker boundary violations were reported. The performance-metrics refactor removed the route warning and introduced no new warning.
 - Bundle runtime tests: 20 focused tests passed; YAML implementation loading, compatibility artifact validation, shared ensemble adapter behavior, and Trendline closed-bar runtime dispatch remain covered.
-- Full `pytest -q`: passed with 521 tests and 2 documented skips (dedicated PostgreSQL service and missing MQL5 sources). `tests/asgi_client.py` now reuses an `asyncio.Runner` for the client lifetime, preventing the Python 3.14/AnyIO worker-thread cleanup segmentation fault.
+- Full `pytest -q`: passed with 525 tests and 2 documented skips (dedicated PostgreSQL service and missing MQL5 sources). `tests/asgi_client.py` now reuses an `asyncio.Runner` for the client lifetime, preventing the Python 3.14/AnyIO worker-thread cleanup segmentation fault.
 - Temporary JSON audit: generated `apps/frontend/.next/**/*.json` build manifests and the retired `reports/startegy.json` snapshot were removed; no file matching the repository temporary/scratch JSON patterns or `*.tmp` remains outside dependency directories. Historical reports and datasets remain preserved.
 - Canonical Ensemble override migration: 23 focused tests passed; all 140 legacy parameter values and five timeframes matched YAML exactly before retirement, resolution works without the JSON snapshot, and explicit strategy/database overrides retain precedence.
 - YAML override validation: 13 focused registry/resolution tests passed; invalid timeframe types and parameter relationships fail closed before runtime construction.
@@ -1467,6 +1467,44 @@ signals changed.
 
 Acceptance: complete for this slice. The backtester and live worker now share
 the registered strategy-runtime boundary for the active day-one bundles.
+
+## Completed milestone — backtester module boundaries
+
+Objective: reduce the dedicated backtester package's oversized responsibilities
+without changing its public CLI, report output, or simulation behavior.
+
+The CLI parser moved to `backtester/arguments.py`, event execution helpers moved
+to `backtester/execution.py`, and Markdown rendering moved to
+`backtester/report_sections.py`. Existing compatibility exports remain intact.
+Focused and full tests passed; Ruff, Mypy, and architecture checks passed.
+
+Acceptance: complete. The extraction is behavior-preserving and leaves the
+backtester independently testable.
+
+## Completed milestone — broker market-data boundaries
+
+Objective: isolate read-only market-data operations from broker mutation code
+while preserving the broker-neutral adapter contract.
+
+Delta reads now live in `integrations/delta/market_data.py`; deterministic paper
+reads live in `integrations/paper/market_data.py`. The brokers retain order,
+position, reconciliation, and mutation responsibilities. A regression test
+ensures PaperBroker keeps the dedicated market-data mixin. Broker-focused tests
+passed, with no live or network mutation.
+
+Acceptance: complete. MT5 and Delta remain independent adapters and the API
+queue-only boundary is unchanged.
+
+## Completed milestone — secret-scanning configuration
+
+Objective: configure repository secret scanning without treating documented
+content hashes or ignored dotenv files as credentials.
+
+Added `.gitleaks.toml` with narrow allowlist entries for the baseline manifest
+and `.env` naming patterns. No secrets were added to source or images.
+
+Acceptance: complete for configuration; an actual CI gitleaks execution remains
+an infrastructure follow-up if the repository pipeline is enabled.
 
 ## Remaining external gates — feed, account, and operator closure
 

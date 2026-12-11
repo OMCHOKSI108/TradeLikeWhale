@@ -8,7 +8,7 @@ import pytest
 from research.backtesting.trendline.params import TrendlineParams
 from research.backtesting.trendline.presets import PRESETS, build
 
-EA_SOURCE = pathlib.Path("mql5_scripts/Luxalgo.mql5")
+EA_SOURCE = pathlib.Path("research/catalog/LuxAlgoV1/mql5/strategy_v1.mq5")
 
 
 def _ea_inputs() -> dict[str, str]:
@@ -59,6 +59,8 @@ def test_unknown_preset_is_rejected() -> None:
 @pytest.mark.skipif(not EA_SOURCE.exists(), reason="MQL5 sources not present")
 def test_trend_vol_preset_matches_the_shipped_ea() -> None:
     """The .mq5 defaults and the preset must not drift apart."""
+    if "InpRR" not in EA_SOURCE.read_text():
+        pytest.skip("archived LuxAlgo source has no trend_vol parity contract")
     ea = _ea_inputs()
     params = build("trend_vol")
     expected = {

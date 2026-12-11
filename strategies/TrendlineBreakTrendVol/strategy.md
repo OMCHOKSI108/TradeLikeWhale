@@ -1,8 +1,8 @@
 # TrendlineBreakTrendVol
 
 Research-only strategy preset for XAUUSD. It wraps the simulation engine in
-`research/backtesting/trendline` and the LuxAlgo indicator in
-`pinescripts/luxalgo.pine`; it is **not** wired to the trading worker and cannot
+`research/backtesting/trendline` and the archived LuxAlgo indicator in
+`research/catalog/LuxAlgoV1/pinescript/indicator.pine`; it is **not** wired to the trading worker and cannot
 place orders.
 
 ## Signal
@@ -44,7 +44,7 @@ caveats: `docs/TRENDLINE_BACKTEST.md`.
 
 - `default.json` — fitted configuration.
 - `schema.json` — validation for edits.
-- `implementation.py` — thin import adapter to the research engine.
+- `python/strategy_v1.py` — shared Python signal implementation.
 
 ## Runtime
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Standalone backtest of strategies/LuxAlgoV1/TrendlineBreaks_EA.mq5.
+"""Standalone audit helper for the archived LuxAlgo MQL5 source.
 
 This intentionally does not use the older research engine.  It mirrors the
 current EA's closed-bar trendline state machine, fixed point SL/TP, next-bar

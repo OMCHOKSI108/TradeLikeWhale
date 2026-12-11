@@ -9,7 +9,8 @@ def test_strategy_service_exposes_only_linked_source_files():
     assert "strategies/TrendlineBreakTrendVol/python/strategy_v1.py" in paths
     assert "strategies/TrendlineBreakTrendVol/pinescript/strategy_v1.pine" in paths
     assert "strategies/TrendlineBreakTrendVol/mql5/strategy_v1.mq5" in paths
-    assert "pinescripts/trendline_break_trend_vol.pine" in paths
+    assert all(not path.startswith("pinescripts/") for path in paths)
+    assert "strategies/TrendlineBreakTrendVol/pinescript/strategy_v1.pine" in paths
     assert all(".." not in path for path in paths)
 
 

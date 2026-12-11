@@ -1,1 +1,165 @@
-../../../pinescripts/trendline_break_trend_vol.pine
+// Trendline Break — trend_vol best fit (Pine strategy port)
+//
+// Original indicator: "Trendlines with Breaks [LuxAlgo]" (c) LuxAlgo,
+// CC BY-NC-SA 4.0 — https://creativecommons.org/licenses/by-nc-sa/4.0/
+// This derivative keeps the attribution, is non-commercial and is shared
+// under the same licence.
+//
+// Fitted configuration (see docs/TRENDLINE_BACKTEST.md):
+//   chart      XAUUSD M15 (best return/timeframe fit; M30 is the lower-risk fit)
+//   target     5.0 R  (measured best TP:SL on 2022-05..2026-12)
+//   stop       1.5 x ATR(14)
+//   filter     H4 EMA(50), 5-bar slope, close on the right side
+//   volatility ATR(14)/close >= 0.12 %, evaluated on the signal bar
+//   calendar   no *new* entries Saturday/Sunday UTC; open trades keep SL/TP
+//   sizing     1 % of equity risked per trade (100 oz per lot)
+//   fills      next bar open, $0.02 slippage, no commission
+//
+// Simulation reference (2023-01..2026-12): 749 trades, +228.5 %, PF 1.24,
+// 33.0 % win rate, max drawdown -21.2 %. In-sample; forward-test first.
+// TradingView cannot model intrabar stop/target order or the MT5 ask feed, so
+// expect small differences from the Python/EA numbers.
+
+//@version=5
+strategy("Trendline Break trend_vol [fitted]", "TL trend_vol", overlay = true,
+     initial_capital = 10000,
+     default_qty_type = strategy.fixed, default_qty_value = 0.01,
+     commission_type = strategy.commission.cash_per_contract, commission_value = 0,
+     slippage = 2, pyramiding = 0, calc_on_every_tick = false,
+     process_orders_on_close = false)
+
+//------------------------------------------------------------------------------
+// Inputs
+//-----------------------------------------------------------------------------{
+length       = input.int(14, "Swing Detection Lookback", minval = 2)
+mult         = input.float(1.0, "Slope", minval = 0, step = 0.1)
+calcMethod   = input.string("Atr", "Slope Calculation Method", options = ["Atr", "Stdev", "Linreg"])
+
+slAtrPeriod  = input.int(14, "ATR stop period", group = "Execution")
+slAtrMult    = input.float(1.5, "ATR stop multiplier", group = "Execution")
+rr           = input.float(5.0, "Risk:Reward (TP = RR x stop)", minval = 0.1, step = 0.1, group = "Execution")
+riskPct      = input.float(1.0, "Risk % of equity per trade", minval = 0.1, step = 0.1, group = "Execution")
+
+trendFilter  = input.bool(true, "H4 EMA trend filter", group = "Filters")
+htfTf        = input.timeframe("240", "Higher timeframe", group = "Filters")
+htfEmaPeriod = input.int(50, "HTF EMA period", group = "Filters")
+htfSlopeBars = input.int(5, "HTF EMA slope bars", group = "Filters")
+minAtrPct    = input.float(0.12, "Min ATR as % of close (0 = off)", minval = 0, step = 0.01, group = "Filters")
+noWeekend    = input.bool(true, "No new entries Sat/Sun (UTC)", group = "Filters")
+
+beEnabled    = input.bool(true, "Move stop to breakeven at 1R", group = "Management")
+trailEnabled = input.bool(true, "ATR trailing from 1.5R", group = "Management")
+trailMult    = input.float(1.5, "Trail distance = ATR x this", minval = 0.1, step = 0.1, group = "Management")
+trailStartR  = input.float(1.5, "Trail starts at X R", minval = 0.1, step = 0.1, group = "Management")
+
+showLines    = input.bool(true, "Plot trendlines", group = "Display")
+upCss        = input.color(color.teal, "Up trendline", group = "Display")
+dnCss        = input.color(color.red, "Down trendline", group = "Display")
+//-----------------------------------------------------------------------------}
+
+//------------------------------------------------------------------------------
+// LuxAlgo trendline state (same maths as the indicator, no repainting)
+//-----------------------------------------------------------------------------{
+var float upper    = 0.0
+var float lower    = 0.0
+var float slope_ph = 0.0
+var float slope_pl = 0.0
+
+n   = bar_index
+src = close
+
+ph = ta.pivothigh(length, length)
+pl = ta.pivotlow(length, length)
+
+slope = switch calcMethod
+    "Atr"    => ta.atr(length) / length * mult
+    "Stdev"  => ta.stdev(src, length) / length * mult
+    "Linreg" => math.abs(ta.sma(src * n, length) - ta.sma(src, length) * ta.sma(n, length)) / ta.variance(n, length) / 2 * mult
+    =>         0.0
+
+slope_ph := ph ? slope : slope_ph
+slope_pl := pl ? slope : slope_pl
+
+upper := ph ? ph : upper - slope_ph
+lower := pl ? pl : lower + slope_pl
+
+var int upos = 0
+var int dnos = 0
+upos := ph ? 0 : close > upper - slope_ph * length ? 1 : upos
+dnos := pl ? 0 : close < lower + slope_pl * length ? 1 : dnos
+
+breakUp   = upos > upos[1]
+breakDown = dnos > dnos[1]
+//-----------------------------------------------------------------------------}
+
+//------------------------------------------------------------------------------
+// Filters
+//-----------------------------------------------------------------------------{
+htfEmaNow  = request.security(syminfo.tickerid, htfTf, ta.ema(close, htfEmaPeriod), lookahead = barmerge.lookahead_off)
+htfEmaPrev = request.security(syminfo.tickerid, htfTf, ta.ema(close, htfEmaPeriod)[htfSlopeBars], lookahead = barmerge.lookahead_off)
+htfClose   = request.security(syminfo.tickerid, htfTf, close, lookahead = barmerge.lookahead_off)
+
+bullTrend = htfClose > htfEmaNow and htfEmaNow > htfEmaPrev
+bearTrend = htfClose < htfEmaNow and htfEmaNow < htfEmaPrev
+
+atrSl = ta.atr(slAtrPeriod)
+volOk = not na(atrSl) and (minAtrPct <= 0 or atrSl / close * 100 >= minAtrPct)
+
+dowUtc   = dayofweek(time, "UTC")
+weekend  = dowUtc == dayofweek.saturday or dowUtc == dayofweek.sunday
+canEnter = not noWeekend or not weekend
+
+longSig  = breakUp   and (not trendFilter or bullTrend) and volOk and canEnter
+shortSig = breakDown and (not trendFilter or bearTrend) and volOk and canEnter
+//-----------------------------------------------------------------------------}
+
+//------------------------------------------------------------------------------
+// Entries and exits
+//-----------------------------------------------------------------------------{
+var float stopDist = na
+
+// Capture the stop distance on the signal bar; the entry fills next open.
+// Only a flat book may set it, so an open trade keeps its original risk.
+if (longSig or shortSig) and strategy.position_size == 0
+    stopDist := atrSl * slAtrMult
+
+riskQty = stopDist > 0 ? (strategy.equity * riskPct / 100) / (stopDist * 100) : na
+
+if longSig and strategy.position_size == 0 and not na(riskQty)
+    strategy.entry("L", strategy.long, qty = riskQty)
+if shortSig and strategy.position_size == 0 and not na(riskQty)
+    strategy.entry("S", strategy.short, qty = riskQty)
+
+if strategy.position_size > 0 and not na(stopDist)
+    entryPx = strategy.position_avg_price
+    sl = entryPx - stopDist
+    tp = entryPx + rr * stopDist
+    if beEnabled and high >= entryPx + stopDist
+        sl := math.max(sl, entryPx)
+    if trailEnabled and high >= entryPx + trailStartR * stopDist
+        sl := math.max(sl, close - trailMult * atrSl)
+    strategy.exit("XL", from_entry = "L", stop = sl, limit = tp)
+
+if strategy.position_size < 0 and not na(stopDist)
+    entryPx = strategy.position_avg_price
+    sl = entryPx + stopDist
+    tp = entryPx - rr * stopDist
+    if beEnabled and low <= entryPx - stopDist
+        sl := math.min(sl, entryPx)
+    if trailEnabled and low <= entryPx - trailStartR * stopDist
+        sl := math.min(sl, close + trailMult * atrSl)
+    strategy.exit("XS", from_entry = "S", stop = sl, limit = tp)
+//-----------------------------------------------------------------------------}
+
+//------------------------------------------------------------------------------
+// Display / alerts
+//-----------------------------------------------------------------------------{
+plot(showLines ? upper - slope_ph * length : na, "Upper", color = ph ? na : upCss, offset = -length)
+plot(showLines ? lower + slope_pl * length : na, "Lower", color = pl ? na : dnCss, offset = -length)
+
+plotshape(breakUp, "Upper break", shape.labelup, location.belowbar, upCss, text = "B", textcolor = color.white, size = size.tiny)
+plotshape(breakDown, "Lower break", shape.labeldown, location.abovebar, dnCss, text = "B", textcolor = color.white, size = size.tiny)
+
+alertcondition(longSig, "Long entry", "Trendline break up with trend_vol filters")
+alertcondition(shortSig, "Short entry", "Trendline break down with trend_vol filters")
+//-----------------------------------------------------------------------------}

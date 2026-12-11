@@ -36,15 +36,6 @@ def source_files(name: str) -> list[dict[str, str]]:
             add(kind, directory / relative)
     for path in sorted(directory.glob("*.mq5")):
         add("mql5", path)
-    if name == "TrendlineBreakTrendVol":
-        for kind, relative in (
-            ("pine", "pinescripts/luxalgo.pine"),
-            ("pine", "pinescripts/trendline_break_trend_vol.pine"),
-            ("mql5", "mql5_scripts/LuxAlgo_TrendlineBreakout_EA.mq5"),
-        ):
-            path = ROOT.parent / relative
-            if path.is_file():
-                files.append({"kind": kind, "path": relative})
     return files
 
 

@@ -123,7 +123,7 @@ field.
 
 ### The EA now ships `trend_vol`
 
-`mql5_scripts/Luxalgo.mql5` (version 1.12) defaults to `InpTrendFilter=TF_HTF_EMA`,
+`research/catalog/LuxAlgoV1/mql5/strategy_v1.mq5` (version 1.12) defaults to `InpTrendFilter=TF_HTF_EMA`,
 `InpRR=5.0`, `InpMinAtrPct=0.12` and `InpNoWeekendTrades=true`. That is
 behaviourally the same as `--preset trend_vol`:
 

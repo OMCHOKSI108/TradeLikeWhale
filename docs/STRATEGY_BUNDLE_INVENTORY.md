@@ -1,6 +1,6 @@
 # Strategy bundle inventory
 
-This inventory separates the seven top-level named strategy directories from the
+This inventory separates the six top-level named strategy directories from the
 six bundles currently discoverable by the compatibility registry. It is an
 explicit migration record, not a second runtime registry.
 
@@ -19,17 +19,15 @@ These bundles contain the preserved JSON contract and are discoverable through
 Their v2 YAML metadata, Python runtime references, and compatibility artifact
 status are validated by `tests/unit/test_strategy_yaml_registry.py`.
 
-## Top-level strategy bundles (7)
+## Top-level strategy bundles (6)
 
-The seventh directory is `LuxAlgoV1`. It contains the preserved
-`TrendlineBreaks_EA.mq5` source, but it does not contain the complete legacy JSON
-preset contract or an authoritative Python implementation. It is therefore
-classified as **legacy-only** and **not activated** in the registry, worker, or
-backtest batch.
+`LuxAlgoV1` is not a strategy bundle. Its preserved MQL5 source is archived under
+`research/catalog/LuxAlgoV1/mql5/strategy_v1.mq5`; it has no complete legacy JSON
+preset contract or authoritative Python implementation and is therefore **legacy-only**
+and **not activated** in the registry, worker, or backtest batch.
 
-Its preserved Pine and MQL5 references are now package-local at
-`pinescript/strategy_v1.pine` and `mql5/strategy_v1.mq5`; they are compatibility
-links only and do not imply that the bundle is executable.
+The archived Pine indicator remains under `research/catalog/LuxAlgoV1/pinescript/`
+for provenance only and does not imply that the artifact is executable.
 
 The historical file remains untouched. It must not be promoted by aliasing it to
 the Trendline runtime: that would silently change signal and execution behavior.

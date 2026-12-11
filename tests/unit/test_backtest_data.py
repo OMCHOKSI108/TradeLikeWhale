@@ -3,7 +3,7 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-from research.backtesting.workflow.data import DataUnavailable, load_history
+from backtester.data import DataUnavailable, load_history
 from tests.artifacts import requires_artifacts
 
 HEADER = "ts,open,high,low,close,volume\n"

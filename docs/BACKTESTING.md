@@ -11,7 +11,7 @@ connection, never imports the MT5 gateway, and does not read or change
 Run a backtest directly from the repository root:
 
 ```bash
-python -m research.backtesting.workflow.cli \
+python -m backtester.cli \
   --symbol BTCUSD --timeframe 1hr \
   --start 2025-06-01 --end 2025-09-01 \
   --initial-balance 10000 --sizing fixed --lot 0.01 \
@@ -21,8 +21,8 @@ python -m research.backtesting.workflow.cli \
 Or use the checked-in example configuration:
 
 ```bash
-python -m research.backtesting.workflow.cli \
-  --config research/backtesting/workflow/config.example.json
+python -m backtester.cli \
+  --config backtester/config.example.json
 ```
 
 `--no-write` runs the simulation and prints metrics without writing files. `--name`

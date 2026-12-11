@@ -1,9 +1,9 @@
 import pytest
 
-from research.backtesting.workflow.account import Simulator
-from research.backtesting.workflow.config import Costs
-from research.backtesting.workflow.sizing import fixed_volume, risk_volume, stop_distance
-from research.backtesting.workflow.specs import spec_for
+from backtester.account import Simulator
+from backtester.config import Costs
+from backtester.sizing import fixed_volume, risk_volume, stop_distance
+from backtester.specs import spec_for
 from tests.unit.backtest_support import config
 
 

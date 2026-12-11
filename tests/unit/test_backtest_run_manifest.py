@@ -3,8 +3,8 @@
 import json
 from hashlib import sha256
 
+from backtester.engine import run
 from backtester.report import build_report, write_reports
-from research.backtesting.workflow.engine import run
 from tests.unit.backtest_support import config, make_frame
 
 

@@ -3,7 +3,7 @@
 import numpy as np
 import pandas as pd
 
-from research.backtesting.workflow.config import BacktestConfig, Costs
+from backtester.config import BacktestConfig, Costs
 
 PARAMS = {
     "ema_fast": 8,

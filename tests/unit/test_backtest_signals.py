@@ -4,7 +4,7 @@ import pandas as pd
 import pytest
 
 import backtester.signals as canonical_signals
-from research.backtesting.workflow.signals import (
+from backtester.signals import (
     prepare_frame,
     signal_series,
     warmup_bars,

@@ -1,8 +1,8 @@
 import pytest
 
-from research.backtesting.workflow.account import Simulator
-from research.backtesting.workflow.config import Costs
-from research.backtesting.workflow.specs import spec_for
+from backtester.account import Simulator
+from backtester.config import Costs
+from backtester.specs import spec_for
 from tests.unit.backtest_support import config
 
 

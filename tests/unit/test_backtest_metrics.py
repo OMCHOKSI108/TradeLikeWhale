@@ -3,7 +3,7 @@ from types import SimpleNamespace
 import pandas as pd
 import pytest
 
-from research.backtesting.workflow.metrics import compute_metrics, periods_per_year
+from backtester.metrics import compute_metrics, periods_per_year
 
 
 def snapshots() -> list[dict]:

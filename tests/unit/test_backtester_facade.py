@@ -1,10 +1,10 @@
 from pathlib import Path
 
 from backtester import BacktestConfig, BacktestResult, History, build_report, run
-from research.backtesting.workflow.engine import (
+from backtester.engine import (
     BacktestResult as LegacyBacktestResult,
 )
-from research.backtesting.workflow.engine import run as legacy_run
+from backtester.engine import run as legacy_run
 
 
 def test_backtester_exports_the_existing_workflow_without_duplicate_engine_logic():
@@ -18,7 +18,7 @@ def test_backtester_exports_the_existing_workflow_without_duplicate_engine_logic
 
 def test_backtester_execution_owns_position_sizing_helpers():
     source = Path("backtester/execution.py").read_text()
-    assert "research.backtesting.workflow.sizing" not in source
+    assert "from backtester.sizing import" in source
     from backtester.sizing import fixed_volume, risk_volume, stop_distance
 
     assert fixed_volume(0.019, step=0.01, minimum=0.01, maximum=100) == 0.01
@@ -28,7 +28,7 @@ def test_backtester_execution_owns_position_sizing_helpers():
 
 def test_backtester_engine_owns_simulation_records():
     source = Path("backtester/engine.py").read_text()
-    assert "research.backtesting.workflow.models" not in source
+    assert "from backtester.models import" in source
     from backtester.models import Position, Trade
 
     assert Position.__module__ == "backtester.models"
@@ -37,16 +37,16 @@ def test_backtester_engine_owns_simulation_records():
 
 def test_backtester_engine_owns_metrics():
     source = Path("backtester/engine.py").read_text()
-    assert "research.backtesting.workflow.metrics" not in source
+    assert "from backtester.metrics import" in source
     from backtester.metrics import periods_per_year
 
     assert periods_per_year("1hr", "fx") == 252.0 * 24
 
 
 def test_simulator_cost_and_funding_mechanics_live_in_backtester():
-    source = Path("research/backtesting/workflow/account.py").read_text()
-    assert "research.backtesting.workflow.fills" not in source
-    assert "research.backtesting.workflow.funding" not in source
+    source = Path("backtester/account.py").read_text()
+    assert "from backtester.cost_model import" in source
+    assert "from backtester.funding import" in source
     from backtester.cost_model import CostModel
     from backtester.funding import accrue
 
@@ -56,7 +56,7 @@ def test_simulator_cost_and_funding_mechanics_live_in_backtester():
 
 def test_backtester_engine_owns_simulator_accounting():
     source = Path("backtester/engine.py").read_text()
-    assert "research.backtesting.workflow.account" not in source
+    assert "from backtester.account import" in source
     from backtester.account import Simulator
 
     assert Simulator.__module__ == "backtester.account"
@@ -64,7 +64,7 @@ def test_backtester_engine_owns_simulator_accounting():
 
 def test_research_worker_dispatches_strategy_backtests_to_backtester():
     source = Path("apps/worker/research/jobs.py").read_text()
-    assert "research.backtesting.workflow.job" not in source
+    assert "from backtester.job import" in source
     from backtester.job import run_job
 
     assert run_job.__module__ == "backtester.job"

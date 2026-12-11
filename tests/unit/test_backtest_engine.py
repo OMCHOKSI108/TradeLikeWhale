@@ -3,13 +3,13 @@ from decimal import Decimal
 import pandas as pd
 import pytest
 
+from backtester.account import Simulator
+from backtester.config import Costs
+from backtester.engine import run
+from backtester.report import write_reports
+from backtester.specs import spec_for
 from core.contracts.trading import OrderIntent
 from integrations.paper.broker import PaperBroker
-from research.backtesting.workflow.account import Simulator
-from research.backtesting.workflow.config import Costs
-from research.backtesting.workflow.engine import run
-from research.backtesting.workflow.report import write_reports
-from research.backtesting.workflow.specs import spec_for
 from tests.unit.backtest_support import config, make_frame
 
 
@@ -129,9 +129,9 @@ def test_costs_reduce_equity_versus_frictionless_run():
 
 
 def test_example_config_is_valid_and_retired_symbols_are_rejected():
-    from research.backtesting.workflow.config import load_config
+    from backtester.config import load_config
 
-    example = load_config("research/backtesting/workflow/config.example.json")
+    example = load_config("backtester/config.example.json")
     assert example.symbol == "BTCUSD"
     with pytest.raises(ValueError, match="Retired symbol"):
         config(symbol="BTCUSDm")

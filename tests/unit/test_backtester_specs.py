@@ -1,5 +1,5 @@
 from backtester.specs import canonical_symbol, data_candidates, spec_for
-from research.backtesting.workflow.specs import canonical_symbol as legacy_canonical_symbol
+from backtester.specs import canonical_symbol as legacy_canonical_symbol
 
 
 def test_backtester_specs_are_canonical_and_legacy_compatible() -> None:

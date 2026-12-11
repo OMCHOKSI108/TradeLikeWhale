@@ -2179,3 +2179,26 @@ invoked.
 Acceptance: complete for stored-run artifact ownership. The remaining
 `research/backtesting` modules are the separate contract-spec and bid/ask-feed
 compatibility milestones.
+
+## Completed milestone — verified contract-spec ownership
+
+Objective: move the exact verified symbol contract registry out of
+`research/backtesting` while preserving the symbol aliases, spread-source
+metadata, lot limits, leverage, and validation behavior used by the API,
+Trendline, and archived PDHL backtests.
+
+Moved the registry to `backtester/contract_specs.py`, updated all production
+consumers, and deleted `research/backtesting/contract_specs.py`. The existing
+`backtester.specs` dataclass registry remains separate because it serves the
+generic simulator and has different cost semantics; no behavior was silently
+merged or changed.
+
+RED: the ownership test failed during collection with
+`ModuleNotFoundError`. GREEN: focused contract, Trendline, feed, PDHL, and
+backtester-spec tests passed 25 tests; the full suite passed 553 tests with two
+documented skips. Ruff lint/format, Mypy (172 source files), and architecture
+checks (0 errors/40 warnings) passed. No broker or order path was invoked.
+
+Acceptance: complete for verified contract-spec ownership. The remaining
+`research/backtesting` module is the bid/ask feed, which is a separate
+strategy-data ownership milestone.

@@ -4,12 +4,12 @@ import pandas as pd
 import pytest
 
 from backend.brokers.paper.broker import PaperBroker
+from backend.core.contracts.trading import OrderIntent
 from backtester.account import Simulator
 from backtester.config import Costs
 from backtester.engine import run
 from backtester.report import write_reports
 from backtester.specs import spec_for
-from core.contracts.trading import OrderIntent
 from tests.unit.backtest_support import config, make_frame
 
 

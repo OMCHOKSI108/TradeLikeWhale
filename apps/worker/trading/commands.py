@@ -1,6 +1,6 @@
 from decimal import Decimal
 
-from core.contracts.trading import OrderIntent
+from backend.core.contracts.trading import OrderIntent
 from shared.persistence.commands import finish
 from shared.persistence.repositories.config import load_config
 from shared.persistence.repositories.save_config import save_config

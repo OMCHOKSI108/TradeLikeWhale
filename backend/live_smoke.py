@@ -7,7 +7,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from decimal import Decimal
 
-from core.contracts.trading import Broker, OrderIntent, OrderResult
+from backend.core.contracts.trading import Broker, OrderIntent, OrderResult
 
 
 def _enabled(env: Mapping[str, str], key: str) -> bool:

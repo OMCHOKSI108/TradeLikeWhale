@@ -1,7 +1,7 @@
 from types import SimpleNamespace
 
 import apps.worker.trading.commands as commands
-from core.contracts.trading import OrderResult
+from backend.core.contracts.trading import OrderResult
 
 
 class RecordingBroker:

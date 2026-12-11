@@ -3,7 +3,7 @@ from decimal import Decimal
 import pytest
 
 from backend.brokers.paper.broker import PaperBroker
-from core.contracts.trading import OrderIntent
+from backend.core.contracts.trading import OrderIntent
 
 
 def intent(request_id="order-1"):

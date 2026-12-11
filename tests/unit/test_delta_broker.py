@@ -6,7 +6,7 @@ from datetime import UTC, datetime
 import httpx
 
 from backend.brokers.delta.broker import DeltaBroker
-from core.contracts.trading import OrderIntent
+from backend.core.contracts.trading import OrderIntent
 
 
 def test_delta_private_requests_are_signed_and_orders_use_product_ids():

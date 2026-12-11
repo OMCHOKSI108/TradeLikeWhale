@@ -3,7 +3,7 @@
 from collections.abc import Mapping
 from typing import Any, Literal
 
-from core.contracts.trading import Broker, OrderIntent, OrderResult
+from backend.core.contracts.trading import Broker, OrderIntent, OrderResult
 
 
 def normalize_order_result(

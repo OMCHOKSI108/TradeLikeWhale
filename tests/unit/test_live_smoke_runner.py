@@ -3,8 +3,8 @@ from decimal import Decimal
 import pytest
 
 from backend.brokers.paper.broker import PaperBroker
+from backend.core.contracts.trading import OrderIntent, OrderResult
 from backend.live_smoke import LiveSmokeResult, run_live_smoke
-from core.contracts.trading import OrderIntent, OrderResult
 
 
 def _intent() -> OrderIntent:

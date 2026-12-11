@@ -20,7 +20,7 @@ from __future__ import annotations
 
 import argparse
 
-from research.backtesting.feed import load_bid_ask, resample_bid_ask
+from backtester.bid_ask_feed import load_bid_ask, resample_bid_ask
 from strategies.TrendlineBreakTrendVol.python.portfolio import run_portfolio
 from strategies.TrendlineBreakTrendVol.python.presets import build_monthly
 from strategies.TrendlineBreakTrendVol.python.signals import prepare

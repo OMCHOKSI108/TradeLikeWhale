@@ -3,7 +3,14 @@
 import pandas as pd
 import pytest
 
-from research.backtesting.feed import RESAMPLE_RULES, resample_bid_ask
+from backtester.bid_ask_feed import RESAMPLE_RULES, resample_bid_ask
+
+
+def test_bid_ask_feed_has_a_backtester_owner() -> None:
+    from pathlib import Path
+
+    assert resample_bid_ask.__module__ == "backtester.bid_ask_feed"
+    assert not Path("research/backtesting/feed.py").exists()
 
 
 def _frame(minutes: int = 60) -> pd.DataFrame:

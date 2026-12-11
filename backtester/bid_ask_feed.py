@@ -1,14 +1,4 @@
-"""Load the local bid/ask CSV a stored run needs.
-
-The MT5 XAUUSD export carries real ask columns; the crypto exports are bid-only,
-so their ask is rebuilt from the documented fractional spread in
-``contract_specs`` and the manifest records which of the two happened. Nothing
-here touches the broker.
-
-Only M15 files are shipped. Higher traded timeframes are built by aggregating
-that feed on UTC clock boundaries (``30min``, ``1h``, ``4h``), which keeps OHLC
-and the bid/ask spread consistent bar by bar.
-"""
+"""Load and resample the verified local bid/ask backtest feed."""
 
 import os
 from pathlib import Path
@@ -23,9 +13,6 @@ from strategies.TrendlineBreakTrendVol.python.portfolio_backtest import (
 )
 
 BASE_TIMEFRAME = "15min"
-
-# Traded timeframe -> pandas rule. Buckets start at midnight UTC because the
-# epoch is midnight-aligned; label/closed both on the left edge.
 RESAMPLE_RULES = {
     "30min": "30min",
     "1h": "60min",
@@ -34,7 +21,6 @@ RESAMPLE_RULES = {
     "4h": "240min",
     "4hr": "240min",
 }
-
 BID_COLUMNS = ["open", "high", "low", "close"]
 ASK_COLUMNS = ["ask_open", "ask_high", "ask_low", "ask_close"]
 
@@ -83,7 +69,6 @@ def _load_exact(
     try:
         frame, path = load_frame(symbol, timeframe, start=start, end=end, data_dir=root)
     except ValueError:
-        # Bid-only feed: load the bid columns, then add the synthetic ask.
         frame = _load_frame_raw(symbol, timeframe, start, end, root)
         disk = symbol if symbol.endswith("#") or symbol == "XAUUSD" else f"{symbol}#"
         path = resolve_path(disk, timeframe, root)
@@ -103,11 +88,7 @@ def load_bid_ask(
     end: str | None = None,
     data_dir: str | None = None,
 ) -> tuple[pd.DataFrame, Path]:
-    """Return (frame with bid+ask columns, source path).
-
-    ``timeframe`` may be a shipped file (``15min``) or a clock multiple of it
-    (``30min``, ``1h``, ``2h``, ``4h``); the latter is resampled on demand.
-    """
+    """Return bid/ask candles, deriving higher timeframes from M15 data."""
     root = data_dir if data_dir is not None else os.getenv("DATA_DIR")
     rule = RESAMPLE_RULES.get(timeframe)
     try:

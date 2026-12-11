@@ -19,7 +19,7 @@ import itertools
 
 import pandas as pd
 
-from research.backtesting.feed import load_bid_ask, resample_bid_ask
+from backtester.bid_ask_feed import load_bid_ask, resample_bid_ask
 from strategies.TrendlineBreakTrendVol.python.monthly_scoring import (
     TARGETS,
 )

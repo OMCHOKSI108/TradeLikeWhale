@@ -2392,3 +2392,26 @@ was invoked.
 Acceptance: complete for position-sizing facade retirement. Remaining `core/`
 compatibility exports are market-data and strategy-parameter facades; archived
 optimization scripts still require a separate market-data import migration.
+
+## Completed milestone — market-data facade retirement
+
+Objective: remove the obsolete `core/market_data` exports after migrating the
+remaining archived optimization scripts and notebook sources to their backend
+owners.
+
+Updated the optimization sources to import
+`backend.data_feeds.files`, `backend.data_feeds.replay`, and
+`backend.core.indicators`, deleted the three `core/market_data` facades, and
+verified the canonical notebook exports. The replay, file-loading, and
+indicator implementations were not changed.
+
+RED: the new ownership test first required correction of an expected module
+path, then failed because the legacy files existed. GREEN: focused market-data,
+artifact, feed, and research-catalog tests passed 15 tests; the full suite
+passed 559 tests with two documented skips. Ruff lint/format, Mypy (164 source
+files), architecture checks (0 errors/40 warnings), and notebook export
+verification passed. No broker or order path was invoked.
+
+Acceptance: complete for market-data facade retirement. Only the strategy
+parameter compatibility export remains under `core/`; it is the final legacy
+facade pending audit.

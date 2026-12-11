@@ -1604,6 +1604,20 @@ fills, exits, funding, reconciliation of duplicate request IDs, and trade
 records remain covered by existing regression tests; workflow report and
 signal-module migration remain separate slices.
 
+## Completed milestone — canonical backtester report identity
+
+Objective: ensure newly generated reports identify the dedicated v2 backtester
+engine while preserving access to historical workflow reports.
+
+Canonical `backtester.report.build_report()` output now records
+`engine: backtester`. The API report reader accepts both the new identifier and
+the historical `research.backtesting.workflow` identifier, so existing reports
+remain readable without being rewritten. The RED report-identity test failed
+against the legacy label; GREEN passed with 532 tests, Ruff, Mypy (146 source
+files), and architecture checks (0 errors, 40 advisory warnings).
+
+Acceptance: complete for report identity and backward-compatible reading.
+
 ## Remaining external gates — feed, account, and operator closure
 
 Objective: close the remaining v2 requirements that cannot be completed from

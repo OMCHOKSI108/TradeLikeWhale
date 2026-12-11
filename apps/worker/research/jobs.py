@@ -49,10 +49,10 @@ def execute(job):
         best, trials, study = run_optimization(frame, n_trials=body["trials"])
         result = {"parameters": best, "best_value": study.best_value}
     elif kind == "ma_atr":
-        from research.backtesting.ma_atr.config.seed_manager import seed_mgr
+        from research.archive.ma_atr.config.seed_manager import seed_mgr
 
         seed_mgr.reset(body["seed"])
-        from research.backtesting.ma_atr.backtester.engine import (
+        from research.archive.ma_atr.backtester.engine import (
             run_backtest as run_ma_atr_backtest,
         )
 

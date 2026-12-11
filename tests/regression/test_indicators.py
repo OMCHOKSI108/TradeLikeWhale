@@ -35,4 +35,4 @@ def test_preserved_research_loader_has_valid_python_syntax():
     import ast
     from pathlib import Path
 
-    ast.parse(Path("research/backtesting/ma_atr/config/data_loader.py").read_text())
+    ast.parse(Path("research/archive/ma_atr/config/data_loader.py").read_text())

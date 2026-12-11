@@ -1,8 +1,8 @@
 {
-  "research/backtesting/ma_atr/backtester/engine.py": "research/notebooks/export_sources/research__backtesting__ma_atr__backtester__engine.ipynb",
-  "research/backtesting/ma_atr/backtester/metrics.py": "research/notebooks/export_sources/research__backtesting__ma_atr__backtester__metrics.ipynb",
-  "research/backtesting/ma_atr/backtester/validation.py": "research/notebooks/export_sources/research__backtesting__ma_atr__backtester__validation.ipynb",
-  "research/backtesting/ma_atr/config/data_loader.py": "research/notebooks/export_sources/research__backtesting__ma_atr__config__data_loader.ipynb",
+  "research/archive/ma_atr/backtester/engine.py": "research/notebooks/export_sources/research__backtesting__ma_atr__backtester__engine.ipynb",
+  "research/archive/ma_atr/backtester/metrics.py": "research/notebooks/export_sources/research__backtesting__ma_atr__backtester__metrics.ipynb",
+  "research/archive/ma_atr/backtester/validation.py": "research/notebooks/export_sources/research__backtesting__ma_atr__backtester__validation.ipynb",
+  "research/archive/ma_atr/config/data_loader.py": "research/notebooks/export_sources/research__backtesting__ma_atr__config__data_loader.ipynb",
   "research/notebooks/experiments/AscendingTrianglesBacktest/utilities.py": "research/notebooks/export_sources/research__notebooks__experiments__AscendingTrianglesBacktest__utilities.ipynb",
   "research/notebooks/experiments/Genetics_Trading_Part_1/gp_strategy_progress.py": "research/notebooks/export_sources/research__notebooks__experiments__Genetics_Trading_Part_1__gp_strategy_progress.ipynb",
   "research/notebooks/experiments/Genetics_Trading_Part_1/gp_strategy_progress_vectorbt.py": "research/notebooks/export_sources/research__notebooks__experiments__Genetics_Trading_Part_1__gp_strategy_progress_vectorbt.ipynb",

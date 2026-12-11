@@ -1809,7 +1809,7 @@ and the running worker resumed read-only MT5 gateway polling after lease
 expiry. No order was submitted.
 
 Acceptance: complete for the PDHL research-only relocation. The remaining
-`research/backtesting/ma_atr` and workflow compatibility packages require
+`research/archive/ma_atr` and workflow compatibility packages require
 separate migration slices; no PDHL behavior was intentionally changed.
 
 ## Final verification snapshot — 2026-12-11

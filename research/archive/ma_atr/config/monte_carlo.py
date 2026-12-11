@@ -3,7 +3,7 @@ import pandas as pd
 from typing import List, Dict, Any, Tuple
 from scipy import stats
 
-from research.backtesting.ma_atr.backtester.metrics import compute_cagr, compute_max_drawdown, compute_sharpe
+from research.archive.ma_atr.backtester.metrics import compute_cagr, compute_max_drawdown, compute_sharpe
 
 
 # --------------------------------------------------------------------------------------

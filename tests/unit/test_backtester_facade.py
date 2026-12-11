@@ -41,3 +41,14 @@ def test_backtester_engine_owns_metrics():
     from backtester.metrics import periods_per_year
 
     assert periods_per_year("1hr", "fx") == 252.0 * 24
+
+
+def test_simulator_cost_and_funding_mechanics_live_in_backtester():
+    source = Path("research/backtesting/workflow/account.py").read_text()
+    assert "research.backtesting.workflow.fills" not in source
+    assert "research.backtesting.workflow.funding" not in source
+    from backtester.cost_model import CostModel
+    from backtester.funding import accrue
+
+    assert CostModel.__module__ == "backtester.cost_model"
+    assert accrue.__module__ == "backtester.funding"

@@ -2,10 +2,10 @@
 
 import math
 
+from backtester.cost_model import CostModel
+from backtester.funding import accrue
 from backtester.models import Position, Trade
 from research.backtesting.workflow.config import BacktestConfig
-from research.backtesting.workflow.fills import CostModel
-from research.backtesting.workflow.funding import accrue
 from research.backtesting.workflow.specs import SymbolSpec
 
 

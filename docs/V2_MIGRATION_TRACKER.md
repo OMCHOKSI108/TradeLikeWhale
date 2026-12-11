@@ -1346,13 +1346,13 @@ pass. No live order was placed.
 - Research catalog migration: passed; all 14 compatibility-only bundles are now under `research/catalog`, their notebook/source hashes remain valid, and no active registry name changed.
 - Architecture checker: 0 hard errors and 41 preferred-size warnings; no native-MT5 or API-to-broker boundary violations were reported. The performance-metrics refactor removed the route warning and introduced no new warning.
 - Bundle runtime tests: 20 focused tests passed; YAML implementation loading, compatibility artifact validation, shared ensemble adapter behavior, and Trendline closed-bar runtime dispatch remain covered.
-- Full `pytest -q`: passed with 514 tests and 2 documented skips (dedicated PostgreSQL service and missing MQL5 sources). `tests/asgi_client.py` now reuses an `asyncio.Runner` for the client lifetime, preventing the Python 3.14/AnyIO worker-thread cleanup segmentation fault.
+- Full `pytest -q`: passed with 520 tests and 2 documented skips (dedicated PostgreSQL service and missing MQL5 sources). `tests/asgi_client.py` now reuses an `asyncio.Runner` for the client lifetime, preventing the Python 3.14/AnyIO worker-thread cleanup segmentation fault.
 - Temporary JSON audit: generated `apps/frontend/.next/**/*.json` build manifests and the retired `reports/startegy.json` snapshot were removed; no file matching the repository temporary/scratch JSON patterns or `*.tmp` remains outside dependency directories. Historical reports and datasets remain preserved.
 - Canonical Ensemble override migration: 23 focused tests passed; all 140 legacy parameter values and five timeframes matched YAML exactly before retirement, resolution works without the JSON snapshot, and explicit strategy/database overrides retain precedence.
 - YAML override validation: 13 focused registry/resolution tests passed; invalid timeframe types and parameter relationships fail closed before runtime construction.
 - Bundle changelog contract: 11 focused registry/inventory tests passed; all six active YAML bundles and the new template changelog are present without promoting missing Pine/MQL5 sources.
 - Runtime bundle-completeness validation: focused registry tests pass; missing changelog/backtest structure fails closed before runtime construction.
-- Generated-artifact policy: the ignore-policy test passed, and `git check-ignore` confirms new data/report paths are excluded while existing tracked artifacts remain preserved.
+- Generated-artifact policy: the ignore-policy test passed, `git check-ignore` confirms new data/report paths are excluded, and `git ls-files data reports` is empty after approved untracking; the files remain present on disk.
 - Source-aware watchlist verification: 13 focused backend/service/worker tests passed; source-scoped watchlist state, symbol search, validation, quote persistence, MT5 compatibility fallback, and Delta/MT5 frontend request wiring are covered without network or broker mutation.
 - Source-aware frontend label verification: 3 focused frontend-quality tests passed; table, summary, loading, empty, and error labels follow the selected source.
 - Broker-toggle/provider verification: focused backend and frontend tests passed; persisted MT5/Delta controls, dashboard provider selection, disabled-provider fail-closed behavior, stop-before-provider-switch, and restart/disarm preservation are covered without broker mutation.
@@ -1392,10 +1392,12 @@ not registered; its existing sources are archived at `research/catalog/LuxAlgoV1
 and `research/catalog/LuxAlgoV1.pine`. The product plan is now
 `docs/V2_PRODUCT_PLAN.md`.
 
-Verification: `python3 -m backtester backtest --all --no-write` completed all 16
-configurations with exit status 0; `pytest -q` finished with 517 passed and 2
-skipped; Ruff lint, Mypy (138 source files), architecture checks (0 errors),
-frontend lint/typecheck/build, and the no-cache Docker rebuild passed. The
+Verification: `tlw backtest <id> --no-write` passed for each of the six registered
+bundles, and `tlw backtest --all --output reports/v2_regenerated` completed all
+16 configurations with exit status 0. The final `pytest -q` finished with 520
+passed and 2 skipped; Ruff lint, Mypy (138 source files), architecture checks
+(0 errors), frontend lint/typecheck/build, and the final no-cache Docker rebuild
+passed. The
 running stack has healthy API, gateway, PostgreSQL, and Redis services, with the
 frontend, trading worker, and research worker running. Docker volumes were
 retained.

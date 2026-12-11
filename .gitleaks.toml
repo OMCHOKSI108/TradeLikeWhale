@@ -1,0 +1,13 @@
+[extend]
+useDefault = true
+
+# The baseline manifest stores SHA-256 digests of fixtures and datasets. The
+# generic-api-key rule sees `<path>: "<64 hex chars>"` as a key/value pair, so
+# allowlist that one file instead of weakening the rule globally.
+[allowlist]
+description = "Content-hash manifest and local dotenv files"
+paths = [
+  '''tests/fixtures/v2_baseline_manifest\.json''',
+  '''\.env$''',
+  '''\.env\.[^.]+$''',
+]

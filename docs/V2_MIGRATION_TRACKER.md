@@ -2157,3 +2157,25 @@ behavior. Retired roots and artifacts already removed include `integrations/`
 strategy implementation stubs, and duplicate LuxAlgo MQL5 copies. The
 research/catalog `implementation.py` files are read-only notebook reference
 adapters and are retained as catalog metadata, not live strategy runtimes.
+
+## Completed milestone — stored-run artifact ownership
+
+Objective: remove the duplicated `research/backtesting/artefacts.py` writer
+without changing the stored-run file contract used by the Trendline and PDHL
+backtest jobs.
+
+Moved the stored-run writer to the dedicated `backtester/run_artifacts.py`
+module, reused the canonical value helpers from `backtester/artifacts.py`, and
+updated both active jobs plus the archived PDHL CLI. Deleted
+`research/backtesting/artefacts.py`; no imports of that retired path remain.
+
+RED: the ownership test failed during collection because
+`backtester.artifacts` had no `store_run` export. GREEN: focused artifact,
+Trendline-feed, and PDHL tests passed 25 tests; the full suite passed 552 tests
+with two documented skips. Ruff lint/format, Mypy (171 source files), and
+architecture checks (0 errors/40 warnings) passed. No broker or order path was
+invoked.
+
+Acceptance: complete for stored-run artifact ownership. The remaining
+`research/backtesting` modules are the separate contract-spec and bid/ask-feed
+compatibility milestones.

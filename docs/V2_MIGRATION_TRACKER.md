@@ -1527,6 +1527,21 @@ warnings). The baseline manifest was updated with the new canonical source
 hashes, and no strategy signal or broker behavior changed according to the
 regression and golden-result tests.
 
+## Completed milestone — backtester sizing boundary
+
+Objective: remove one production dependency from the dedicated backtester on
+the legacy research workflow package.
+
+Moved deterministic fixed-volume, risk-volume, and stop-distance helpers into
+`backtester/sizing.py` and updated `backtester/execution.py` to use that module.
+The RED boundary test failed while the execution helper imported
+`research.backtesting.workflow.sizing`; GREEN passed with focused execution
+tests, the full suite, Ruff, Mypy, and architecture checks.
+
+Acceptance: complete for the sizing boundary. The simulator/account and report
+workflow remain separate migration slices; no fill, cost, risk, or trading
+behavior changed.
+
 ## Remaining external gates — feed, account, and operator closure
 
 Objective: close the remaining v2 requirements that cannot be completed from

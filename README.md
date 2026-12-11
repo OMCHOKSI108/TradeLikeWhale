@@ -15,6 +15,67 @@ by default and requires all of these actions:
 The UI toggle is not a substitute for the gateway authorization. Keep both
 controls independent so a dashboard mistake cannot by itself place an order.
 
+## Screenshots
+
+### Trading dashboard
+
+![TradeLikeWhale trading dashboard](docs/dashboard.png)
+
+Engine status, daily P&L, account equity, active trades, risk status, and the
+strategy overview for the running paper/live runtime.
+
+### Strategy backtest report
+
+![Optimized Ensemble strategy report](docs/BTCUSD.png)
+
+TradingView strategy report for the optimized ensemble backtest: equity curve,
+drawdown, trade count, win rate, and profit factor. Backtest results are
+historical simulations, not live performance.
+
+<details>
+<summary><strong>Research charts</strong> — 18 tracked plots from <code>research/notebooks/experiments</code></summary>
+
+**Data overviews**
+
+<p>
+  <img src="research/notebooks/experiments/AlgorithmicStrategies/plots/%5ENSEI_data_overview.png" alt="NIFTY data overview" width="32%">
+  <img src="research/notebooks/experiments/AlgorithmicStrategies/plots/AAPL_data_overview.png" alt="AAPL data overview" width="32%">
+  <img src="research/notebooks/experiments/AlgorithmicStrategies/plots/GOOGL_data_overview.png" alt="GOOGL data overview" width="32%">
+</p>
+<p>
+  <img src="research/notebooks/experiments/AlgorithmicStrategies/plots/NVDA_data_overview.png" alt="NVDA data overview" width="32%">
+  <img src="research/notebooks/experiments/AlgorithmicStrategies/plots/QQQ_data_overview.png" alt="QQQ data overview" width="32%">
+  <img src="research/notebooks/experiments/AlgorithmicStrategies/plots/nifty5m_price_overview.png" alt="NIFTY 5-minute price overview" width="32%">
+</p>
+
+**Strategy performance**
+
+<p>
+  <img src="research/notebooks/experiments/AlgorithmicStrategies/plots/nifty_bigmove_analysis.png" alt="NIFTY big-move analysis" width="32%">
+  <img src="research/notebooks/experiments/AlgorithmicStrategies/plots/nifty_bigmove_followthrough.png" alt="NIFTY big-move follow-through" width="32%">
+  <img src="research/notebooks/experiments/AlgorithmicStrategies/plots/nifty_bigmove_heatmap.png" alt="NIFTY big-move heatmap" width="32%">
+</p>
+<p>
+  <img src="research/notebooks/experiments/AlgorithmicStrategies/plots/LeveragedForTheLongRun_cumulative_pnl.png" alt="Leveraged for the Long Run cumulative P&amp;L" width="32%">
+  <img src="research/notebooks/experiments/AlgorithmicStrategies/plots/LeveragedForTheLongRun_equity_curves.png" alt="Leveraged for the Long Run equity curves" width="32%">
+  <img src="research/notebooks/experiments/AlgorithmicStrategies/plots/LeveragedForTheLongRun_trade_pnl_distribution.png" alt="Leveraged for the Long Run trade P&amp;L distribution" width="32%">
+</p>
+<p>
+  <img src="research/notebooks/experiments/AlgorithmicStrategies/plots/MomentumVolatilityStrategy_cumulative_pnl.png" alt="Momentum Volatility Strategy cumulative P&amp;L" width="32%">
+  <img src="research/notebooks/experiments/AlgorithmicStrategies/plots/MomentumVolatilityStrategy_equity_curves.png" alt="Momentum Volatility Strategy equity curves" width="32%">
+  <img src="research/notebooks/experiments/AlgorithmicStrategies/plots/MomentumVolatilityStrategy_trade_pnl_distribution.png" alt="Momentum Volatility Strategy trade P&amp;L distribution" width="32%">
+</p>
+
+**Outcome comparisons**
+
+<p>
+  <img src="research/notebooks/experiments/AlgorithmicStrategies/plots/outcome_return_comparison.png" alt="Outcome return comparison" width="32%">
+  <img src="research/notebooks/experiments/AlgorithmicStrategies/plots/outcome_sharpe_drawdown.png" alt="Outcome Sharpe and drawdown" width="32%">
+  <img src="research/notebooks/experiments/AlgorithmicStrategies/plots/outcome_winrate_trades.png" alt="Outcome win rate and trade count" width="32%">
+</p>
+
+</details>
+
 ## Architecture
 
 ```text
@@ -122,3 +183,9 @@ Read [docs/MT5.md](docs/MT5.md) for gateway installation, private networking,
 credentials, mutation authorization, and recovery procedures. The gateway should
 not be exposed to the public internet. Use a private network or authenticated TLS
 proxy.
+
+## Contributors
+
+- [OM CHOKSI](https://github.com/OMCHOKSI108) — project owner and maintainer
+- [OpenCode](https://opencode.ai) — AI coding agent for implementation, refactors,
+  tests, documentation, and CI maintenance

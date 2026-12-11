@@ -1,10 +1,10 @@
 from backend.brokers.base import Broker, OrderIntent, OrderResult, normalize_order_result
+from backend.brokers.delta.broker import DeltaBroker
 from backend.brokers.paper.broker import PaperBroker
 from backend.brokers.paper.market_data import PaperMarketData
 from core.contracts.trading import Broker as LegacyBroker
 from core.contracts.trading import OrderIntent as LegacyOrderIntent
 from core.contracts.trading import OrderResult as LegacyOrderResult
-from integrations.delta.broker import DeltaBroker
 from integrations.mt5.client.broker import GatewayBroker
 
 

@@ -40,7 +40,7 @@ def _parser() -> argparse.ArgumentParser:
 
 def _broker_feed(source: str):
     if source == "delta":
-        from integrations.delta.broker import DeltaBroker
+        from backend.brokers.delta.broker import DeltaBroker
 
         return DeltaDataFeed(
             DeltaBroker(

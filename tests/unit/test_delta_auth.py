@@ -1,4 +1,4 @@
-from integrations.delta.auth import build_request_signature
+from backend.brokers.delta.auth import build_request_signature
 
 
 def test_delta_signature_matches_canonical_request() -> None:

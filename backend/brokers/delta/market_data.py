@@ -8,8 +8,8 @@ from typing import Any
 
 import httpx
 
-from integrations.delta.candles import candle_query
-from integrations.delta.constants import TIMEFRAMES
+from backend.brokers.delta.candles import candle_query
+from backend.brokers.delta.constants import TIMEFRAMES
 
 
 class DeltaMarketData:

@@ -11,9 +11,9 @@ from urllib.parse import urlencode
 import httpx
 
 from backend.brokers.base import OrderIntent, OrderResult, normalize_order_result
-from integrations.delta.auth import build_request_signature
-from integrations.delta.market_data import DeltaMarketData
-from integrations.delta.mutations import close_position, modify_position
+from backend.brokers.delta.auth import build_request_signature
+from backend.brokers.delta.market_data import DeltaMarketData
+from backend.brokers.delta.mutations import close_position, modify_position
 
 
 class DeltaBroker(DeltaMarketData):

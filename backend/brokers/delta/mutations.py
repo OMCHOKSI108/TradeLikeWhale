@@ -8,7 +8,7 @@ from typing import Any
 import httpx
 
 from backend.brokers.base import OrderResult
-from integrations.delta.bracket_orders import modify_bracket
+from backend.brokers.delta.bracket_orders import modify_bracket
 
 
 def close_position(broker: Any, ticket: str) -> OrderResult:

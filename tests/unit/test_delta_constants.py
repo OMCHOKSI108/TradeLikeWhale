@@ -1,4 +1,4 @@
-from integrations.delta.constants import TIMEFRAMES
+from backend.brokers.delta.constants import TIMEFRAMES
 
 
 def test_delta_timeframes_use_public_resolution_codes() -> None:

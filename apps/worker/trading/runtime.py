@@ -7,10 +7,10 @@ from apps.worker.monitoring.snapshot import publish, synchronize
 from apps.worker.monitoring.watchlist import publish_watchlist
 from apps.worker.trading.commands import KINDS, dispatch
 from apps.worker.trading.evaluate import evaluate
+from backend.brokers.delta.broker import DeltaBroker
 from backend.brokers.paper.broker import PaperBroker
 from core.execution.activation import ActivationGate
 from core.market_data.replay import ReplayFeed
-from integrations.delta.broker import DeltaBroker
 from integrations.mt5.client.broker import GatewayBroker
 from shared.persistence.commands import claim
 from shared.persistence.lease import renew_lease

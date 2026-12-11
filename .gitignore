@@ -3,6 +3,7 @@
 !.env.example
 venv/
 .venv/
+*.egg-info/
 __pycache__/
 /models/
 node_modules/

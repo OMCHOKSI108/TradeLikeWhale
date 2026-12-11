@@ -1,8 +1,0 @@
-apps
-backend
-backtester
-core
-integrations
-research
-shared
-strategies

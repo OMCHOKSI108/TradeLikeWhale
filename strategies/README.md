@@ -38,4 +38,4 @@ preset: the archived Pine indicator is `research/catalog/LuxAlgoV1.pine`,
 the fitted Pine strategy is `strategies/TrendlineBreakTrendVol/pinescript/strategy_v1.pine`,
 the config package is
 `strategies/TrendlineBreakTrendVol/`, and the authoritative engine is
-`research/backtesting/trendline`. It has no worker registration or order path.
+`strategies/TrendlineBreakTrendVol/python`. It has no worker registration or order path.

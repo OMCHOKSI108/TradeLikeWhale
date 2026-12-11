@@ -35,7 +35,7 @@ target-version = "py312"
 line-length = 100
 include = ["tests/**/*.py", "shared/**/*.py", "core/**/*.py", "apps/**/*.py", "backend/**/*.py", "backtester/**/*.py", "integrations/**/*.py", "strategies/registry.py", "strategies/runtime.py", "strategies/_template/**/*.py", "scripts/check_architecture.py", "scripts/export_notebooks.py"]
 
-extend-exclude = ["integrations/mt5/gateway/diagnostics"]
+extend-exclude = ["backend/brokers/mt5/gateway/diagnostics"]
 
 [tool.ruff.lint]
 select = ["E4", "E7", "E9", "F", "I", "UP", "B"]
@@ -44,6 +44,7 @@ ignore = ["B008"]
 [tool.mypy]
 python_version = "3.12"
 files = ["apps/api", "apps/worker", "backend", "backtester", "core", "shared", "strategies/registry.py", "strategies/runtime.py", "scripts/check_architecture.py", "scripts/export_notebooks.py"]
+exclude = "^backend/brokers/mt5/gateway/diagnostics/"
 check_untyped_defs = true
 ignore_missing_imports = true
 namespace_packages = true

@@ -33,5 +33,5 @@ def test_ordinary_sources_have_no_legacy_size_exemption():
 
 def test_only_gateway_can_import_native_mt5():
     text = "import MetaTrader5 as mt5\n"
-    assert inspect_source("integrations/mt5/gateway/session.py", text, {})[0] == []
+    assert inspect_source("backend/brokers/mt5/gateway/session.py", text, {})[0] == []
     assert inspect_source("core/execution/orders.py", text, {})[0]

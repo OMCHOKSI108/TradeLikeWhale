@@ -27,7 +27,7 @@ and `ALLOW_LIVE_TRADING=true` values, then start:
 
 ```powershell
 python -m pip install -r infrastructure/requirements/gateway.txt
-python -m uvicorn integrations.mt5.gateway.main:create_app --factory --host 0.0.0.0 --port 8010
+python -m uvicorn backend.brokers.mt5.gateway.main:create_app --factory --host 0.0.0.0 --port 8010
 ```
 
 Restrict port 8010 to the Docker host or private network. Do not expose it to the

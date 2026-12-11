@@ -1,4 +1,4 @@
-# Generated from research/notebooks/export_sources/integrations__mt5__gateway__diagnostics__data_download.ipynb
+# Generated from research/notebooks/export_sources/backend__brokers__mt5__gateway__diagnostics__data_download.ipynb
 # Run: python scripts/export_notebooks.py
 import argparse
 import logging

@@ -7,9 +7,9 @@ from datetime import datetime
 from fastapi import APIRouter, Depends, FastAPI, Header, HTTPException
 from pydantic import BaseModel, Field, field_validator
 
-from integrations.mt5.gateway import orders, reads
-from integrations.mt5.gateway.session import lock
-from integrations.mt5.gateway.verification import verify_connection
+from backend.brokers.mt5.gateway import orders, reads
+from backend.brokers.mt5.gateway.session import lock
+from backend.brokers.mt5.gateway.verification import verify_connection
 
 
 def authenticate(authorization: str = Header()):

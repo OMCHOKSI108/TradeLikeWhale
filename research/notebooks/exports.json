@@ -11,6 +11,6 @@
   "research/optimization/scripts/backtest_portfolio.py": "research/notebooks/export_sources/research__optimization__scripts__backtest_portfolio.ipynb",
   "research/optimization/scripts/generate_comparison_report.py": "research/notebooks/export_sources/research__optimization__scripts__generate_comparison_report.ipynb",
   "research/optimization/scripts/run_master_backtest.py": "research/notebooks/export_sources/research__optimization__scripts__run_master_backtest.ipynb",
-  "integrations/mt5/gateway/diagnostics/data_download.py": "research/notebooks/export_sources/integrations__mt5__gateway__diagnostics__data_download.ipynb",
-  "integrations/mt5/gateway/diagnostics/optimize_all.py": "research/notebooks/export_sources/integrations__mt5__gateway__diagnostics__optimize_all.ipynb"
+  "backend/brokers/mt5/gateway/diagnostics/data_download.py": "research/notebooks/export_sources/backend__brokers__mt5__gateway__diagnostics__data_download.ipynb",
+  "backend/brokers/mt5/gateway/diagnostics/optimize_all.py": "research/notebooks/export_sources/backend__brokers__mt5__gateway__diagnostics__optimize_all.ipynb"
 }

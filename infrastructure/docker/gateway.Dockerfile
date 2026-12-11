@@ -11,7 +11,7 @@ COPY infrastructure/requirements/gateway.txt /requirements/gateway.txt
 RUN pip install --no-cache-dir -r /requirements/api.txt -r /requirements/gateway.txt
 
 COPY core core
-COPY integrations/mt5/gateway integrations/mt5/gateway
+COPY backend/brokers/mt5/gateway backend/brokers/mt5/gateway
 COPY shared shared
 
 RUN useradd --create-home --uid 1000 gateway \
@@ -21,4 +21,4 @@ RUN useradd --create-home --uid 1000 gateway \
 USER gateway
 EXPOSE 8010
 
-CMD ["python", "-m", "uvicorn", "integrations.mt5.gateway.main:create_app", "--factory", "--host", "0.0.0.0", "--port", "8010"]
+CMD ["python", "-m", "uvicorn", "backend.brokers.mt5.gateway.main:create_app", "--factory", "--host", "0.0.0.0", "--port", "8010"]

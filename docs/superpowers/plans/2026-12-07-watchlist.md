@@ -13,7 +13,7 @@
 ## Global Constraints
 
 - Every `.py`, `.ts`, `.tsx`, `.js`, `.jsx`, `.mjs`, `.css` file must be `<= 200` lines (target `<= 150` lines) per `scripts/check_architecture.py`.
-- Only `integrations/mt5/gateway/` may import `MetaTrader5`.
+- Only `backend/brokers/mt5/gateway/` may import `MetaTrader5`.
 - `apps/api/` must never import `apps.worker` or `integrations`.
 - `core/` must never import `apps`, `integrations`, or `shared.persistence`.
 - All live read endpoints returning quote/position state must set `Cache-Control: no-store`.
@@ -24,14 +24,14 @@
 ### Task 1: MT5 Gateway Batched Quotes Endpoint (`reads.py`, `main.py`, `GatewayBroker`)
 
 **Files:**
-- Modify: `integrations/mt5/gateway/reads.py`
-- Modify: `integrations/mt5/gateway/main.py`
+- Modify: `backend/brokers/mt5/gateway/reads.py`
+- Modify: `backend/brokers/mt5/gateway/main.py`
 - Modify: `backend/brokers/mt5/client/broker.py`
 - Test: `tests/unit/test_gateway_quotes.py`
 
 **Interfaces:**
 - Produces:
-  - `integrations.mt5.gateway.reads.quotes(symbols: list[str]) -> list[dict]`
+  - `backend.brokers.mt5.gateway.reads.quotes(symbols: list[str]) -> list[dict]`
   - `GET /v1/quotes?symbols=EURUSD,GOLD` -> `list[dict]`
   - `GatewayBroker.quotes(symbols: list[str]) -> list[dict]`
 

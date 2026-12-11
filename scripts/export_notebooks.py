@@ -12,7 +12,7 @@ def rendered_exports(root: Path = ROOT) -> dict[str, str]:
     manifest = json.loads((root / "research/notebooks/exports.json").read_text())
     exports = {}
     for destination, source in manifest.items():
-        if not destination.startswith(("research/", "integrations/mt5/gateway/diagnostics/")):
+        if not destination.startswith(("research/", "backend/brokers/mt5/gateway/diagnostics/")):
             raise ValueError("Only research and terminal diagnostic exports are supported")
         if not source.startswith("research/notebooks/export_sources/"):
             raise ValueError("Canonical export source must be an approved notebook")

@@ -12,7 +12,7 @@ References:
 ## Supported architecture
 
 Docker runs the frontend, API, trading worker, PostgreSQL, and Redis. A gateway host
-runs the MT5 terminal and `integrations/mt5/gateway`. The Docker worker talks to the
+runs the MT5 terminal and `backend/brokers/mt5/gateway`. The Docker worker talks to the
 gateway over private connectivity. The gateway has no strategy or dashboard.
 
 On Windows, install Python 3.12, the broker's terminal, and this repository. Then:
@@ -32,7 +32,7 @@ disabled, even when the terminal is already logged in.
 Start the internal adapter bound to the intended private interface:
 
 ```powershell
-python -m uvicorn integrations.mt5.gateway.main:create_app --factory --host 127.0.0.1 --port 8010
+python -m uvicorn backend.brokers.mt5.gateway.main:create_app --factory --host 127.0.0.1 --port 8010
 ```
 
 Expose that localhost service only through an authenticated TLS proxy or private

@@ -40,7 +40,7 @@ def inspect_source(
     except SyntaxError as error:
         return problems + [f"{path}: invalid Python: {error.msg}"], warnings
     for module in modules:
-        if module == "MetaTrader5" and not path.startswith("integrations/mt5/gateway/"):
+        if module == "MetaTrader5" and not path.startswith("backend/brokers/mt5/gateway/"):
             problems.append(f"{path}: native MT5 import outside gateway")
         forbidden: tuple[str, ...] = ()
         if path.startswith("core/strategies/"):

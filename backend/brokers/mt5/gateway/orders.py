@@ -2,17 +2,17 @@ import math
 import os
 from datetime import datetime, timedelta
 
+from backend.brokers.mt5.gateway import journal
+from backend.brokers.mt5.gateway.order_policy import filling_mode, step_round
+from backend.brokers.mt5.gateway.session import MAGIC, lock, terminal
 from core.risk.orders import validate_order
-from integrations.mt5.gateway import journal
-from integrations.mt5.gateway.order_policy import filling_mode, step_round
-from integrations.mt5.gateway.session import MAGIC, lock, terminal
 
 
 def authorized():
     """Infra-gated mutation kill switch (kept for callers that require it)."""
     if os.getenv("ALLOW_LIVE_TRADING", "false").lower() != "true":
         raise PermissionError("Gateway order execution is disabled")
-    from integrations.mt5.gateway.verification import verify_connection
+    from backend.brokers.mt5.gateway.verification import verify_connection
 
     verify_connection()
 
@@ -24,7 +24,7 @@ def authorized_close():
     ``verify_connection`` already enforces that policy, so this is the single
     place the decision lives.
     """
-    from integrations.mt5.gateway.verification import verify_connection
+    from backend.brokers.mt5.gateway.verification import verify_connection
 
     return verify_connection()
 
@@ -36,7 +36,7 @@ def authorized_modify():
 
 
 def submit(payload):
-    from integrations.mt5.gateway.verification import verify_connection
+    from backend.brokers.mt5.gateway.verification import verify_connection
 
     # verify_connection permits DEMO always and REAL only when the gateway
     # switch is on, so a disabled live account fails here before any MT5 call.

@@ -1,6 +1,6 @@
 import types
 
-from integrations.mt5.gateway.session import _BridgeModule
+from backend.brokers.mt5.gateway.session import _BridgeModule
 
 
 def _bridge(module):

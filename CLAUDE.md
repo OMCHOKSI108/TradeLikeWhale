@@ -9,7 +9,7 @@ Trading is disarmed by default; never assume an environment can place real order
 
 1. **The API never touches a broker.** It validates and queues commands. The
    trading worker owns execution and reconciliation.
-2. **`MetaTrader5` may only be imported under `integrations/mt5/gateway/`.**
+2. **`MetaTrader5` may only be imported under `backend/brokers/mt5/gateway/`.**
    Every other module talks to the gateway over authenticated HTTP.
 3. **Strategies emit decisions; they never execute orders.** No strategy imports
    a broker, SQL, Redis, FastAPI, or the execution layer.
@@ -105,7 +105,7 @@ python3 -m backtester data fetch --source mt5 --symbol XAUUSD --tf 15min --from 
 - `apps/worker/research/` must not import `apps.worker.trading` or `integrations`.
 - Any other `core/` module must not import `apps`, `integrations`, or
   `shared.persistence`.
-- Native `MetaTrader5` imports outside `integrations/mt5/gateway/` are errors.
+- Native `MetaTrader5` imports outside `backend/brokers/mt5/gateway/` are errors.
 - Retired duplicate runtimes (`server/`, `trading_backend/`, `dashboard.py`, ...)
   must not reappear.
 
@@ -119,7 +119,7 @@ python3 -m backtester data fetch --source mt5 --symbol XAUUSD --tf 15min --from 
   `strategies/_template/`, and the quality scripts. `research/` is not linted.
 - Mypy covers the API, workers, `backend/`, `backtester/`, `core/`, `shared/`,
   `backend/brokers/mt5/client`, `backend/brokers/paper`, and the registry/runtime.
-- `integrations/mt5/gateway/diagnostics` is excluded from Ruff and Bandit.
+- `backend/brokers/mt5/gateway/diagnostics` is excluded from Ruff and Bandit.
 - Line length is 100; Ruff selects `E4,E7,E9,F,I,UP,B` and ignores `B008`.
 
 ## Testing rules
@@ -156,7 +156,7 @@ Current statuses: `TrendlineBreakTrendVol` (live), `EnsembleBestStrategy`,
 
 - Adapters implement the `backend/brokers` contract: `symbols`, `metadata`,
   `quotes`, `candles`, `positions`, `place`, `close`, `modify`, `account`.
-- `integrations/mt5/gateway/` is a broker adapter, not a second business API.
+- `backend/brokers/mt5/gateway/` is a broker adapter, not a second business API.
   It owns the request journal, account identity, and trade-mode verification.
 - Gateway `/healthz` is a **liveness** probe and returns OK without a terminal.
   `/readyz` performs the terminal check and returns 503 when unreachable.

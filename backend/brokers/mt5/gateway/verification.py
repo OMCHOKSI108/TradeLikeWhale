@@ -3,7 +3,7 @@
 import os
 from typing import Any
 
-from integrations.mt5.gateway.session import terminal
+from backend.brokers.mt5.gateway.session import terminal
 
 # MetaTrader5 constants define DEMO as 0, CONTEST as 1, and REAL as 2.
 DEMO, CONTEST, REAL = 0, 1, 2

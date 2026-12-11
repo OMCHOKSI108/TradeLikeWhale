@@ -28,7 +28,7 @@ Add a **Watchlist** feature to TradeLikeWhale that:
 MT5 Terminal
   │ (ticks + D1 bars + symbols_get)
   ▼
-MT5 Gateway (integrations/mt5/gateway/)
+MT5 Gateway (backend/brokers/mt5/gateway/)
   │  GET /v1/quotes?symbols=...   (batched symbol_select + tick + 2x D1 rates)
   │  GET /v1/symbols               (all SYMBOL_TRADE_MODE_FULL symbols)
   ▼
@@ -55,7 +55,7 @@ Next.js Dashboard (apps/frontend/)
 ```
 
 ### Dependency & File-Size Compliance
-- `integrations/mt5/gateway/` remains the only package importing `MetaTrader5`.
+- `backend/brokers/mt5/gateway/` remains the only package importing `MetaTrader5`.
 - `apps/api/` reads/writes `shared.persistence` only; never imports `apps.worker` or `integrations`.
 - All new and modified `.py`, `.ts`, and `.tsx` files will stay under the **150-line preferred limit** (hard limit: 200 lines) checked by `scripts/check_architecture.py`.
 
@@ -63,7 +63,7 @@ Next.js Dashboard (apps/frontend/)
 
 ## 3. Component Breakdown
 
-### 3.1 MT5 Gateway (`integrations/mt5/gateway/`)
+### 3.1 MT5 Gateway (`backend/brokers/mt5/gateway/`)
 - **`reads.py` & `main.py`:**
   - Extract a shared `_resolve_symbol(mt5, symbol)` helper used by both `metadata()` and the new `quotes()` function. It checks `symbol` directly first, then falls back through common broker suffixes (`#`, `m`, `+`, `.pro`, `_i`, `c`, `.i#`) and Gold/Silver aliases (`GOLD.i#`, `XAUUSD`, `XAUUSD#`, `SILVER.i#`, `XAGUSD`) so defaults like `GOLD` or `EURUSD` resolve cleanly regardless of broker suffix.
   - Add `reads.quotes(symbols: list[str])`:
@@ -74,7 +74,7 @@ Next.js Dashboard (apps/frontend/)
       - `reference = float(rates[-2]["close"])` when `len(rates) >= 2`, else `float(rates[-1]["open"])` when `len(rates) == 1`, else `None`.
       - `change = price - reference` and `change_percent = (change / reference) * 100` when `reference` is finite and `> 0`.
       - Returns `{symbol, broker_symbol, bid, ask, price, spread, digits, day_open, prev_close, change, change_percent, server_time, available}`. If a symbol is unavailable on the terminal, returns `{symbol, available: false}` instead of failing the whole batch.
-  - Expose `GET /v1/quotes?symbols=...` on the authenticated `/v1/{operation}` router in `integrations/mt5/gateway/main.py`.
+  - Expose `GET /v1/quotes?symbols=...` on the authenticated `/v1/{operation}` router in `backend/brokers/mt5/gateway/main.py`.
 
 ### 3.2 Broker Adapters (`backend/brokers/mt5/client/broker.py`, `backend/brokers/paper/broker.py`)
 - **`GatewayBroker.quotes(symbols: list[str])`:** Calls `self.read("quotes", symbols=",".join(symbols))`.

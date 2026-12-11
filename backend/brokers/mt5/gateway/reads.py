@@ -1,7 +1,7 @@
 import math
 from datetime import UTC, datetime, timedelta
 
-from integrations.mt5.gateway.session import lock, terminal
+from backend.brokers.mt5.gateway.session import lock, terminal
 
 TIMEFRAMES = {
     "1min": "TIMEFRAME_M1",

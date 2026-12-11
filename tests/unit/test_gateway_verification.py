@@ -2,7 +2,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from integrations.mt5.gateway import orders, verification
+from backend.brokers.mt5.gateway import orders, verification
 
 
 def _fake(trade_mode):

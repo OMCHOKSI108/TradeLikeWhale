@@ -3,8 +3,8 @@ from datetime import UTC, datetime
 import numpy as np
 
 from backend.brokers.mt5.client.broker import GatewayBroker
-from integrations.mt5.gateway import main as gateway_main
-from integrations.mt5.gateway import reads
+from backend.brokers.mt5.gateway import main as gateway_main
+from backend.brokers.mt5.gateway import reads
 from tests.asgi_client import ASGIClient
 from tests.unit.test_gateway_quotes import _fake_terminal
 

@@ -10,7 +10,7 @@ def test_public_api_never_constructs_a_trader_or_imports_a_terminal():
                 assert all(alias.name != "MetaTrader5" for alias in node.names)
             if isinstance(node, ast.ImportFrom):
                 assert not (node.module or "").startswith(
-                    ("apps.worker", "integrations.mt5.gateway")
+                    ("apps.worker", "backend.brokers.mt5.gateway")
                 )
             if isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
                 assert node.func.id not in {"MT5Trader", "TradingRuntime"}

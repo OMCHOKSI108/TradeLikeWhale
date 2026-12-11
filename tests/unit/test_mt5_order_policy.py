@@ -1,6 +1,6 @@
 from types import SimpleNamespace
 
-from integrations.mt5.gateway.order_policy import filling_mode, step_round
+from backend.brokers.mt5.gateway.order_policy import filling_mode, step_round
 
 
 def test_step_round_respects_minimum_and_step() -> None:

@@ -32,12 +32,19 @@ def execute(job):
     parameters = {**body["parameters"], "symbol": symbol}
     kind = body["kind"]
     if kind == "backtest":
-        from research.backtesting.ensemble import prepare_backtest_df, run_backtest
+        from strategies.EnsembleBestStrategy.python.optimization import (
+            prepare_backtest_df,
+        )
+        from strategies.EnsembleBestStrategy.python.optimization import (
+            run_backtest as run_ensemble_backtest,
+        )
 
-        stats, equity, trades = run_backtest(prepare_backtest_df(frame, parameters), parameters)
+        stats, equity, trades = run_ensemble_backtest(
+            prepare_backtest_df(frame, parameters), parameters
+        )
         result = {"stats": stats, "equity": equity, "trades": trades}
     elif kind == "optimize":
-        from research.backtesting.ensemble import run_optimization
+        from strategies.EnsembleBestStrategy.python.optimization import run_optimization
 
         best, trials, study = run_optimization(frame, n_trials=body["trials"])
         result = {"parameters": best, "best_value": study.best_value}
@@ -45,9 +52,11 @@ def execute(job):
         from research.backtesting.ma_atr.config.seed_manager import seed_mgr
 
         seed_mgr.reset(body["seed"])
-        from research.backtesting.ma_atr.backtester.engine import run_backtest
+        from research.backtesting.ma_atr.backtester.engine import (
+            run_backtest as run_ma_atr_backtest,
+        )
 
-        result = run_backtest(
+        result = run_ma_atr_backtest(
             frame, parameters, seed=body["seed"], mc_n_sim=body.get("monte_carlo_runs", 100)
         )
     elif kind in {"train_lstm", "train_rl"}:
@@ -61,7 +70,10 @@ def execute(job):
             train_rl_agent(symbol, timeframe)
         result = {"status": "trained", "symbol": symbol, "timeframe": timeframe}
     else:
-        from research.backtesting.ensemble import find_best_portfolio_combo, run_master_optimization
+        from strategies.EnsembleBestStrategy.python.optimization import (
+            find_best_portfolio_combo,
+            run_master_optimization,
+        )
 
         result = run_master_optimization(
             lambda name: {timeframe: load_candles(name, timeframe).rename(columns={"time": "ts"})},

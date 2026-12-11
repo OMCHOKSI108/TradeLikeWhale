@@ -1,7 +1,7 @@
 import pandas as pd
 import numpy as np
 from itertools import combinations
-from research.backtesting.ensemble.objective import _objective
+from strategies.EnsembleBestStrategy.python.optimization.objective import _objective
 
 def run_optimization(df_base, n_trials=50, callback=None):
     """

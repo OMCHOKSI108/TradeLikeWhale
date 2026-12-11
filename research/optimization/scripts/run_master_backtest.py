@@ -39,7 +39,7 @@ if str(SRC_PATH) not in sys.path:
 from shared.logging import setup_logging
 from core.market_data.files import load_pair_data
 from core.market_data.indicators import add_all_indicators
-from research.backtesting.ensemble import (
+from strategies.EnsembleBestStrategy.python.optimization import (
     prepare_backtest_df, run_backtest, run_optimization,
     run_master_optimization, find_best_portfolio_combo,
 )

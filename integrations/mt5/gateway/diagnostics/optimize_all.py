@@ -17,8 +17,8 @@ sys.path.insert(0, project_root)
 # Try imports
 try:
     import MetaTrader5 as mt5
-    from research.backtesting.ensemble import prepare_backtest_df, run_master_optimization
-    from research.backtesting.ensemble import run_backtest as run_tech_backtest
+    from strategies.EnsembleBestStrategy.python.optimization import prepare_backtest_df, run_master_optimization
+    from strategies.EnsembleBestStrategy.python.optimization import run_backtest as run_tech_backtest
     from research.optimization.ml.models import create_lstm_model
     from research.optimization.ml.pipeline import DataPipeline
     from src.trading_bot.rl.env import TradingEnv
@@ -134,7 +134,7 @@ def optimize_technical(df, symbol):
     # Ensure correct columns for backtest engine
     # It adds its own indicators inside prepare_backtest_df
 
-    from research.backtesting.ensemble import run_optimization
+    from strategies.EnsembleBestStrategy.python.optimization import run_optimization
 
     best_params, trials, study = run_optimization(df, n_trials=20)  # Keeping trials low for speed
 

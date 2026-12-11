@@ -1,8 +1,8 @@
 import pandas as pd
 import numpy as np
 from itertools import combinations
-from research.backtesting.ensemble.preparation import prepare_backtest_df
-from research.backtesting.ensemble.simulation import run_backtest
+from strategies.EnsembleBestStrategy.python.optimization.preparation import prepare_backtest_df
+from strategies.EnsembleBestStrategy.python.optimization.simulation import run_backtest
 
 def _objective(trial, df_base):
     """Optuna objective: suggest params -> prepare df -> backtest -> score."""

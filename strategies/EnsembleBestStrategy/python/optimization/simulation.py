@@ -1,7 +1,7 @@
 import pandas as pd
 import numpy as np
 from itertools import combinations
-from research.backtesting.ensemble.signals import simulate_real_ensemble
+from strategies.EnsembleBestStrategy.python.optimization.signals import simulate_real_ensemble
 
 def run_backtest(df, params):
     """

@@ -1,9 +1,9 @@
 import pandas as pd
 import numpy as np
 from itertools import combinations
-from research.backtesting.ensemble.preparation import prepare_backtest_df
-from research.backtesting.ensemble.simulation import run_backtest
-from research.backtesting.ensemble.search import run_optimization
+from strategies.EnsembleBestStrategy.python.optimization.preparation import prepare_backtest_df
+from strategies.EnsembleBestStrategy.python.optimization.simulation import run_backtest
+from strategies.EnsembleBestStrategy.python.optimization.search import run_optimization
 
 def run_master_optimization(load_data_fn, add_indicators_fn, symbols, timeframes, n_trials=50, n_candles=5000, progress_callback=None):
     """

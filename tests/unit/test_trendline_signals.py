@@ -3,9 +3,9 @@
 import numpy as np
 import pandas as pd
 
-from research.backtesting.trendline import indicators as ta
-from research.backtesting.trendline.params import TrendlineParams
-from research.backtesting.trendline.signals import prepare
+from strategies.TrendlineBreakTrendVol.python import indicators as ta
+from strategies.TrendlineBreakTrendVol.python.params import TrendlineParams
+from strategies.TrendlineBreakTrendVol.python.signals import prepare
 
 
 def make_frame(n: int = 800, seed: int = 7) -> pd.DataFrame:

@@ -4,8 +4,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from research.backtesting.trendline.portfolio import run_portfolio
-from research.backtesting.trendline.presets import build_monthly
+from strategies.TrendlineBreakTrendVol.python.portfolio import run_portfolio
+from strategies.TrendlineBreakTrendVol.python.presets import build_monthly
 
 
 def _frame(prices: list[float], start="2025-01-06 00:00") -> pd.DataFrame:
@@ -28,7 +28,7 @@ def _frame(prices: list[float], start="2025-01-06 00:00") -> pd.DataFrame:
 
 
 def test_portfolio_is_deterministic_and_shares_one_balance(monkeypatch):
-    from research.backtesting.trendline import portfolio
+    from strategies.TrendlineBreakTrendVol.python import portfolio
 
     def fake_prepare(frame, params):
         out = frame.copy()
@@ -63,7 +63,7 @@ def test_portfolio_is_deterministic_and_shares_one_balance(monkeypatch):
 
 
 def test_intramonth_drawdown_is_chronological_not_min_over_max(monkeypatch):
-    from research.backtesting.trendline import portfolio
+    from strategies.TrendlineBreakTrendVol.python import portfolio
 
     def fake_prepare(frame, params):
         out = frame.copy()

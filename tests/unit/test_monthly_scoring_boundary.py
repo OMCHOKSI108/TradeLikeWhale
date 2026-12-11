@@ -1,4 +1,4 @@
-from research.backtesting.trendline import monthly_scoring, monthly_study
+from strategies.TrendlineBreakTrendVol.python import monthly_scoring, monthly_study
 
 
 def test_monthly_study_uses_focused_scoring_helpers() -> None:

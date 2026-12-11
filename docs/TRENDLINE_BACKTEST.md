@@ -11,7 +11,7 @@ No broker adapter, MT5 gateway, live order path, or `ALLOW_LIVE_TRADING` flag is
 imported or changed. The simulator only reads CSV history.
 
 The EA inputs are preserved as `--preset ea_default`. Four measured
-adaptations live in `research/backtesting/trendline/presets.py`; they and the
+adaptations live in `strategies/TrendlineBreakTrendVol/python/presets.py`; they and the
 evidence behind them are in
 [Adaptation](#adaptation-what-actually-moves-the-needle). `trend_vol` and its
 siblings block *new* entries on Saturday/Sunday (UTC) while holding an open
@@ -55,7 +55,7 @@ run is reproducible from the same M15 CSV without a new export.
 ### MT5 (primary)
 
 ```bash
-python -m research.backtesting.trendline.fetch_mt5 \
+python -m strategies.TrendlineBreakTrendVol.python.fetch_mt5 \
   --out data/15min_time/XAUUSD_15min.csv
 ```
 
@@ -77,7 +77,7 @@ python -m research.backtesting.trendline.fetch_mt5 \
 ### EV Trading Labs (2023-2025 archive)
 
 - **Source:** EV Trading Labs public simulator dataset (`XAUUSD/M15`).
-- **Provenance:** `python -m research.backtesting.trendline.fetch_data --years 2023 2024 2025`.
+- **Provenance:** `python -m strategies.TrendlineBreakTrendVol.python.fetch_data --years 2023 2024 2025`.
   The free endpoint returns HTTP 401 for 2026, which is why that file stops at
   2025-12-31 and why the MT5 feed is used for anything later.
 - Spreads are much wider than the MT5 feed ($0.39 median), so the same strategy
@@ -107,11 +107,11 @@ python -m research.backtesting.trendline.fetch_mt5 \
 Defaults mirror the original EA inputs: `length=14`, ATR slope `1.0`,
 `sl_mode=atr`, `sl_atr_mult=1.5`, `rr=2.5`, ADX+EMA filter (`ADX >= 22`,
 +DI/-DI agreement, EMA 50 slope over 5 bars), breakeven at `1R`, trailing from
-`1.5R` at `1.5 x ATR`. See `research/backtesting/trendline/params.py` for every
+`1.5R` at `1.5 x ATR`. See `strategies/TrendlineBreakTrendVol/python/params.py` for every
 field.
 
 `--preset` selects one of the named sets in
-`research/backtesting/trendline/presets.py`; individual flags still override it.
+`strategies/TrendlineBreakTrendVol/python/presets.py`; individual flags still override it.
 
 | Preset | What it changes | Purpose |
 | --- | --- | --- |
@@ -146,23 +146,23 @@ changed; the signal state machine, sizing, and trade handling are untouched.
 
 ```bash
 # Full sample on the MT5 feed, up to the latest closed bar
-python -m research.backtesting.trendline.cli \
+python -m strategies.TrendlineBreakTrendVol.python.cli \
   --symbol XAUUSD --timeframe 15min \
   --start 2023-01-01 --end 2026-12-08 \
   --out reports/trendline_xauusd_m15_mt5
 
 # 2026 in isolation, starting from a fresh 10,000 balance
-python -m research.backtesting.trendline.cli \
+python -m strategies.TrendlineBreakTrendVol.python.cli \
   --symbol XAUUSD --timeframe 15min \
   --start 2026-01-01 --end 2026-12-08 \
   --out reports/trendline_xauusd_2026_ytd
 
 # Adaptation preset (writes to reports/trendline/xauusd-.../)
-python -m research.backtesting.trendline.cli --preset trend_vol \
+python -m strategies.TrendlineBreakTrendVol.python.cli --preset trend_vol \
   --symbol XAUUSD --start 2023-01-01 --end 2026-12-08
 
 # Lower-risk fit: M30 is resampled from the same M15 file
-python -m research.backtesting.trendline.cli --preset trend_vol_balanced \
+python -m strategies.TrendlineBreakTrendVol.python.cli --preset trend_vol_balanced \
   --symbol XAUUSD --timeframe 30min \
   --start 2023-01-01 --end 2026-12-08
 ```
@@ -205,7 +205,7 @@ Definitions:
 ## Stored runs and the dashboard
 
 The same engine is exposed through the dashboard so a run can be launched and
-inspected without the CLI. `research/backtesting/trendline/job.py` runs one
+inspected without the CLI. `strategies/TrendlineBreakTrendVol/python/job.py` runs one
 simulation and writes a self-contained folder:
 
 ```text
@@ -224,7 +224,7 @@ Flow:
 1. `POST /api/research/jobs` with `kind=trendline`, `symbol`, `timeframe`,
    `preset`, `start`, `end`, `initial_balance` queues a worker command.
 2. `apps/worker/research/jobs.py` dispatches it to
-   `research.backtesting.trendline.job.run_job`, which reads the local CSV and
+   `strategies.TrendlineBreakTrendVol.python.job.run_job`, which reads the local CSV and
    writes the folder above.
 3. `GET /api/research/backtests` lists stored manifests (newest first),
    `GET /api/research/backtests/{id}` returns the detail payload, and

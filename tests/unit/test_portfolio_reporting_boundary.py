@@ -1,4 +1,4 @@
-from research.backtesting.trendline import portfolio, portfolio_reporting
+from strategies.TrendlineBreakTrendVol.python import portfolio, portfolio_reporting
 
 
 def test_portfolio_monthly_reporting_has_a_focused_owner() -> None:

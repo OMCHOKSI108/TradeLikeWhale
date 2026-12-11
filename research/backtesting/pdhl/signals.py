@@ -22,7 +22,7 @@ import numpy as np
 import pandas as pd
 
 from research.backtesting.pdhl.params import PdhParams
-from research.backtesting.trendline import indicators as ta
+from strategies.TrendlineBreakTrendVol.python import indicators as ta
 
 SERVER_OFFSET = pd.Timedelta(hours=2)
 

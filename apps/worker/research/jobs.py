@@ -12,7 +12,7 @@ from core.market_data.replay import load_candles
 def execute(job):
     body = job["payload"]
     if body["kind"] == "trendline":
-        from research.backtesting.trendline.job import run_job as run_trendline
+        from strategies.TrendlineBreakTrendVol.python.job import run_job as run_trendline
 
         return run_trendline(job)
     if body["kind"] == "pdhl":

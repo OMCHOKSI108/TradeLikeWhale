@@ -5,8 +5,8 @@ import re
 
 import pytest
 
-from research.backtesting.trendline.params import TrendlineParams
-from research.backtesting.trendline.presets import PRESETS, build
+from strategies.TrendlineBreakTrendVol.python.params import TrendlineParams
+from strategies.TrendlineBreakTrendVol.python.presets import PRESETS, build
 
 EA_SOURCE = pathlib.Path("research/catalog/LuxAlgoV1/mql5/strategy_v1.mq5")
 

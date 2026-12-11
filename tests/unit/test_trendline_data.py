@@ -3,7 +3,7 @@
 import pandas as pd
 import pytest
 
-from research.backtesting.trendline.data import load_frame
+from strategies.TrendlineBreakTrendVol.python.data import load_frame
 
 
 def write_csv(root, name, columns):

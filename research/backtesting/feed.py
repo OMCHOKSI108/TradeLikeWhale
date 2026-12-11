@@ -16,8 +16,8 @@ from pathlib import Path
 import pandas as pd
 
 from research.backtesting.contract_specs import spec_for
-from research.backtesting.trendline.data import load_frame, resolve_path
-from research.backtesting.trendline.portfolio_backtest import (
+from strategies.TrendlineBreakTrendVol.python.data import load_frame, resolve_path
+from strategies.TrendlineBreakTrendVol.python.portfolio_backtest import (
     _add_synthetic_ask,
     _load_frame_raw,
 )

@@ -12,7 +12,7 @@ from research.backtesting.contract_specs import spec_for
 from research.backtesting.feed import load_bid_ask
 from research.backtesting.pdhl.params import OVERRIDES, build, with_contract
 from research.backtesting.pdhl.simulate import run
-from research.backtesting.trendline.stats import summarize
+from strategies.TrendlineBreakTrendVol.python.stats import summarize
 
 STRATEGY = "BoomingBulls PDHL"
 ENGINE = "pdhl"

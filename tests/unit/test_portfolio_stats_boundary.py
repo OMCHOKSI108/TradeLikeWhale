@@ -1,4 +1,4 @@
-from research.backtesting.trendline import portfolio_stats, stats
+from strategies.TrendlineBreakTrendVol.python import portfolio_stats, stats
 
 
 def test_portfolio_summary_has_a_focused_owner() -> None:

@@ -11,7 +11,7 @@ import pytest
 from research.backtesting.pdhl.params import PdhParams, build
 from research.backtesting.pdhl.signals import day_levels, prepare
 from research.backtesting.pdhl.simulate import _Bar, _trail, run
-from research.backtesting.trendline.models import OpenPosition
+from strategies.TrendlineBreakTrendVol.python.models import OpenPosition
 
 
 def frame(rows: list[tuple[str, float, float, float, float]]) -> pd.DataFrame:

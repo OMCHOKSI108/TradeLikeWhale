@@ -6,9 +6,9 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from research.backtesting.trendline import execution, simulate, sizing, stops
-from research.backtesting.trendline.models import OpenPosition
-from research.backtesting.trendline.params import TrendlineParams
+from strategies.TrendlineBreakTrendVol.python import execution, simulate, sizing, stops
+from strategies.TrendlineBreakTrendVol.python.models import OpenPosition
+from strategies.TrendlineBreakTrendVol.python.params import TrendlineParams
 
 
 def bar(open_=2000.0, high=2010.0, low=1990.0, close=2000.0, bid_off=0.0):

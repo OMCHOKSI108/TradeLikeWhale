@@ -11,7 +11,7 @@ def test_v2_baseline_manifest_covers_contracts_and_artifacts():
     manifest = json.loads(MANIFEST.read_text())
 
     assert manifest["schema_version"] == 1
-    assert manifest["baseline_commit"] == "070cc03"
+    assert manifest["baseline_commit"] == "fdf605b"
     assert manifest["api_routes_fixture"] == "tests/fixtures/api_routes.json"
     assert manifest["strategy_hash_fixture"] == "tests/fixtures/strategy_hashes.json"
     assert manifest["strategies"]

@@ -3,8 +3,8 @@
 import numpy as np
 import pandas as pd
 
-from research.backtesting.trendline import simulate
-from research.backtesting.trendline.params import TrendlineParams
+from strategies.TrendlineBreakTrendVol.python import simulate
+from strategies.TrendlineBreakTrendVol.python.params import TrendlineParams
 
 
 def _weekend_frame(n: int = 8) -> pd.DataFrame:

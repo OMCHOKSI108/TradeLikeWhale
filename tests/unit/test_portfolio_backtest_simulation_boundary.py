@@ -1,4 +1,7 @@
-from research.backtesting.trendline import portfolio_backtest, portfolio_backtest_simulation
+from strategies.TrendlineBreakTrendVol.python import (
+    portfolio_backtest,
+    portfolio_backtest_simulation,
+)
 
 
 def test_portfolio_backtest_simulation_has_one_owner() -> None:

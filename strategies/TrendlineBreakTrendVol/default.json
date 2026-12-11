@@ -2,11 +2,11 @@
   "strategy_name": "TrendlineBreakTrendVol",
   "status": "research",
   "description": "LuxAlgo trendline-break strategy, walk-forward survivors only. XAUUSD H1 RR 5.0 with breakeven at +1R; BTCUSD H1 RR 3.5 with a 1.5x ATR(14) trail from +1R. No ADX/range/volume gate: the monthly-consistency study in docs/TRENDLINE_BACKTEST.md shows the gate loses out of sample on both symbols. Signals are evaluated on closed bars only, and every order carries its stop loss and take profit atomically.",
-  "engine": "research/backtesting/trendline",
+  "engine": "strategies/TrendlineBreakTrendVol/python",
   "authoritative_implementation": {
-    "signals": "research/backtesting/trendline/signals.py",
-    "simulator": "research/backtesting/trendline/simulate.py",
-    "presets": "research/backtesting/trendline/presets.py",
+    "signals": "strategies/TrendlineBreakTrendVol/python/signals.py",
+    "simulator": "strategies/TrendlineBreakTrendVol/python/simulate.py",
+    "presets": "strategies/TrendlineBreakTrendVol/python/presets.py",
     "live_adapter": "core/strategies/trendline/implementation.py"
   },
   "live_execution": true,

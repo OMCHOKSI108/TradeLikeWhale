@@ -15,7 +15,7 @@ listed below matter.
 from dataclasses import dataclass, replace
 from typing import cast
 
-from research.backtesting.trendline.params import TrendlineParams
+from strategies.TrendlineBreakTrendVol.python.params import TrendlineParams
 
 
 @dataclass(frozen=True, slots=True)

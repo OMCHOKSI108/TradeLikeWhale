@@ -1,10 +1,10 @@
 {
   "api_routes_fixture": "tests/fixtures/api_routes.json",
-  "baseline_commit": "070cc03",
+  "baseline_commit": "fdf605b",
   "contract_sha256": {
     "tests/fixtures/api_routes.json": "517f59fd5a91a18a9a995729099d0fa6d49b096bcb9a087044080f98d8744fa9",
     "tests/fixtures/ensemble_signals.json": "ec7da6c2135c27380253dafb405030137f68e77e887c761aea39c7beb59e594d",
-    "tests/fixtures/strategy_hashes.json": "6b1a2cdf6e67a259687e0c80c73d7816c6fdc9ec835a8160d98c821d7fa4d64d"
+    "tests/fixtures/strategy_hashes.json": "f1c2de027c0fe412236281a2228b021e62cb21c9389c6d5a4dfdfdd0fccbf05c"
   },
   "data_files": {},
   "report_files": {},
@@ -43,7 +43,7 @@
     },
     "TrendlineBreakTrendVol": {
       "default_json": "strategies/TrendlineBreakTrendVol/default.json",
-      "default_json_sha256": "ee56bf2e1647e06672380046145cc124a97265a5ec4b081212383ec76f0a67e7",
+      "default_json_sha256": "838591e88ae16e00f38fe62354f45530b5820b92e14fc9361e233f824062a499",
       "implementation": "strategies/TrendlineBreakTrendVol/python/strategy_v1.py",
       "implementation_sha256": "f037b6406f46e932c000804ce65daeea21fd05ccf0b05675d82789e9593bbbd2"
     }

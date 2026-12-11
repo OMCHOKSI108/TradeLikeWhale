@@ -19,10 +19,10 @@ from research.backtesting.pdhl.execution import open_position as _open
 from research.backtesting.pdhl.execution import update_trailing as _trail
 from research.backtesting.pdhl.params import PdhParams
 from research.backtesting.pdhl.signals import prepare
-from research.backtesting.trendline.bar import Bar as _Bar
-from research.backtesting.trendline.execution import close_position
-from research.backtesting.trendline.models import BacktestResult, OpenPosition, Trade
-from research.backtesting.trendline.stops import resolve_exit
+from strategies.TrendlineBreakTrendVol.python.bar import Bar as _Bar
+from strategies.TrendlineBreakTrendVol.python.execution import close_position
+from strategies.TrendlineBreakTrendVol.python.models import BacktestResult, OpenPosition, Trade
+from strategies.TrendlineBreakTrendVol.python.stops import resolve_exit
 
 BARS = (
     "open",

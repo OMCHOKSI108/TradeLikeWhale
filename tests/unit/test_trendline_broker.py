@@ -3,10 +3,10 @@
 import pandas as pd
 import pytest
 
-from research.backtesting.trendline import broker
-from research.backtesting.trendline.breaker import DrawdownBreaker
-from research.backtesting.trendline.params import TrendlineParams
-from research.backtesting.trendline.presets import build_monthly
+from strategies.TrendlineBreakTrendVol.python import broker
+from strategies.TrendlineBreakTrendVol.python.breaker import DrawdownBreaker
+from strategies.TrendlineBreakTrendVol.python.params import TrendlineParams
+from strategies.TrendlineBreakTrendVol.python.presets import build_monthly
 
 
 def gold_params(**overrides) -> TrendlineParams:

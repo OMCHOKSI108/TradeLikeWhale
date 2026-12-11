@@ -5,8 +5,8 @@ import pathlib
 
 import pytest
 
-from research.backtesting.trendline.job import run_job, safe_run_id
-from research.backtesting.trendline.specs import SYMBOL_SPECS, spec_for
+from strategies.TrendlineBreakTrendVol.python.job import run_job, safe_run_id
+from strategies.TrendlineBreakTrendVol.python.specs import SYMBOL_SPECS, spec_for
 
 DATA = pathlib.Path("data/15min_time/XAUUSD_15min.csv")
 WINDOW = {"start": "2026-10-01", "end": "2026-11-01"}
@@ -47,7 +47,7 @@ def test_writes_one_folder_per_run(stored) -> None:
     directory, _ = stored
     assert {path.name for path in directory.iterdir()} == FILES
     script = (directory / "reproduce.sh").read_text()
-    assert "research.backtesting.trendline.cli" in script
+    assert "strategies.TrendlineBreakTrendVol.python.cli" in script
     assert "--preset trend_vol" in script
     assert "unit-run" in script
 

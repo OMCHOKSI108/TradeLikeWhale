@@ -15,8 +15,8 @@ if str(src_path) not in sys.path:
     sys.path.insert(0, str(src_path))
 
 from shared.logging import setup_logging
-from core.market_data.files import load_pair_data
-from core.market_data.indicators import add_all_indicators
+from backend.data_feeds.files import load_pair_data
+from backend.core.indicators import add_all_indicators
 from strategies.EnsembleBestStrategy.python.strategy_v1 import EnsembleStrategy
 from backend.core.risk.position_sizing import RiskManager
 # Note: For V1 backtest, we might Mock the ML/RL models if they aren't trained yet to avoid crashes

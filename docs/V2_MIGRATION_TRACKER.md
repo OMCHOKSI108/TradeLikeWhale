@@ -1735,6 +1735,36 @@ Acceptance: complete for the day-one load/backtest/off-by-default check. The
 five bundles without authoritative Pine/MQL5 parity remain explicitly
 not-applicable, and Trendline MT5 parity remains WARN pending tester exports.
 
+## Completed milestone — Trendline portfolio engine ownership
+
+Objective: remove the remaining Trendline simulation and portfolio dependency
+on `research/backtesting/trendline` and make the strategy bundle the sole
+authoritative Python home.
+
+The Trendline portfolio, simulation, execution, sizing, reporting, data, job,
+and study modules were moved into
+`strategies/TrendlineBreakTrendVol/python/`. Worker research dispatch, PDHL
+compatibility consumers, tests, strategy metadata, and operator documentation
+now reference the bundle package. The former `research/backtesting/trendline`
+directory and its compatibility wrappers were removed; the rest of
+`research/backtesting/` remains for separate PDHL, ensemble, and workflow
+migrations.
+
+RED: the bundle-ownership test failed because the canonical portfolio module
+did not exist. GREEN: the focused Trendline/portfolio suite passed 80 tests
+with one documented MQL5-source skip; the full suite passed 535 tests with two
+documented skips. Ruff lint/format, configured Mypy (147 files), architecture
+checks (0 errors/40 warnings), and diff checks passed. The affected worker
+images rebuilt with `--no-cache`; API/frontend/gateway/Postgres/Redis and both
+workers are running, and the trading worker is performing read-only gateway
+polling after the expected stale-lease expiry.
+
+Acceptance: complete for the Trendline research-engine boundary. No trading
+behavior or broker mutation was introduced. The next internal migration slice
+is the remaining research backtesting package; external MT5 tester exports,
+Delta base URL/account smoke configuration, and the manual dashboard
+walkthrough remain separate gates.
+
 ## Final verification snapshot — 2026-12-11
 
 - Repository gates: `pytest -q` = 525 passed, 2 skipped; `ruff check .` passed;

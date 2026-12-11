@@ -1790,6 +1790,28 @@ Acceptance: complete for the Ensemble research-engine boundary. The remaining
 research backtesting packages are still separate migration slices; no runtime
 behavior or broker-specific execution path was changed.
 
+## Completed milestone — PDHL research archive ownership
+
+Objective: preserve the non-day-one PDHL research engine without leaving an
+obsolete `research/backtesting/pdhl` package beside the canonical backtester.
+
+Moved the PDHL engine to `research/archive/pdhl/` and updated its worker job,
+tests, CLI documentation, and boundary imports. PDHL remains callable as a
+research-only job and is not registered as one of the six day-one Python
+bundles.
+
+RED: the archive-ownership test failed because the archive package did not
+exist. GREEN: the focused PDHL suite passed 21 tests; the full suite passed
+537 tests with two documented skips. Ruff lint/format, configured Mypy (147
+files), architecture checks (0 errors/40 warnings), and diff checks passed.
+The affected worker images rebuilt with `--no-cache`, volumes were retained,
+and the running worker resumed read-only MT5 gateway polling after lease
+expiry. No order was submitted.
+
+Acceptance: complete for the PDHL research-only relocation. The remaining
+`research/backtesting/ma_atr` and workflow compatibility packages require
+separate migration slices; no PDHL behavior was intentionally changed.
+
 ## Final verification snapshot — 2026-12-11
 
 - Repository gates: `pytest -q` = 525 passed, 2 skipped; `ruff check .` passed;

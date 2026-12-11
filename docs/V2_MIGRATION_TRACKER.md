@@ -2484,3 +2484,26 @@ The requested final Docker hygiene sequence was also executed explicitly:
 `docker compose down`, `docker builder prune -af`, `docker image prune -af`,
 `docker compose build --no-cache`, and `docker compose up -d`. Compose volumes
 were not removed; PostgreSQL data remained available after restart.
+
+## Completed milestone — authoritative path reference cleanup
+
+Objective: remove stale references to retired `core/`, `integrations/`, and
+`research/backtesting/` paths from authoritative bundle metadata and operating
+documentation.
+
+Updated `CLAUDE.md`, `strategies/README.md`,
+`strategies/TrendlineBreakTrendVol/default.json`, and
+`docs/TRENDLINE_BACKTEST.md` to name the current backend, bundle, and
+backtester owners. Refreshed the affected Trendline strategy hash and baseline
+manifest entries; no signal, execution, or API behavior changed.
+
+RED: the new stale-reference test failed on the existing `core/strategies/`
+documentation path; the focused regression then caught the expected baseline
+hash drift. GREEN: focused path/registry/catalog/baseline tests passed 7 tests;
+the full suite passed 560 tests with two documented skips. Ruff lint/format,
+Mypy (162 source files), architecture checks (0 errors/40 warnings), and
+notebook export verification passed.
+
+Acceptance: complete for authoritative retired-path documentation cleanup.
+Historical migration notes and negative-path architecture fixtures remain
+intentionally historical/test evidence rather than runtime references.

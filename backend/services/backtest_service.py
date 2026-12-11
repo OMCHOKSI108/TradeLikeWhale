@@ -8,7 +8,7 @@ import re
 from pathlib import Path
 from typing import Any
 
-from research.backtesting.contract_specs import SYMBOL_SPECS
+from backtester.contract_specs import SYMBOL_SPECS
 
 RUN_FILES = {
     "manifest.json",

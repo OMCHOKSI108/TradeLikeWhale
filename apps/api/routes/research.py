@@ -18,7 +18,7 @@ from backend.services.backtest_service import (
     report_file,
     run_directory,
 )
-from research.backtesting.contract_specs import SYMBOL_SPECS
+from backtester.contract_specs import SYMBOL_SPECS
 from shared.persistence.state import read_state
 
 router = APIRouter()
@@ -79,7 +79,7 @@ def submit_job(body: ResearchJob, email=Depends(verify_token)):
         raise HTTPException(
             422,
             f"{body.symbol} has no verified contract spec, so a backtest would "
-            "report meaningless PnL. Add it to research/backtesting/contract_specs.py first.",
+            "report meaningless PnL. Add it to backtester/contract_specs.py first.",
         )
     return command(f"research:{body.kind}", body.model_dump(), email)
 

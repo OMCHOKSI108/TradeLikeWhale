@@ -10,8 +10,8 @@ from dataclasses import asdict, replace
 from pathlib import Path
 
 from backtester.artifacts import safe_run_id
+from backtester.contract_specs import spec_for
 from backtester.run_artifacts import store_run
-from research.backtesting.contract_specs import spec_for
 from research.backtesting.feed import load_bid_ask
 from strategies.TrendlineBreakTrendVol.python.presets import build, build_monthly
 from strategies.TrendlineBreakTrendVol.python.simulate import run

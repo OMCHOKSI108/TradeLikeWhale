@@ -3,7 +3,7 @@
   "description": "Best performing strategy from backtests - USDJPY 15min with $30,489 profit",
   "symbols": {
     "USDJPY": {
-      "enabled": true,
+      "enabled": false,
       "timeframe": "15min",
       "hyperparameters": {
         "ema_fast": 90,
@@ -37,7 +37,7 @@
       }
     },
     "BTCUSD#": {
-      "enabled": true,
+      "enabled": false,
       "timeframe": "1hr",
       "hyperparameters": {
         "ema_fast": 85,
@@ -71,7 +71,7 @@
       }
     },
     "ETHUSD#": {
-      "enabled": true,
+      "enabled": false,
       "timeframe": "1hr",
       "hyperparameters": {
         "ema_fast": 16,
@@ -174,7 +174,7 @@
     }
   },
   "combined_logic": {
-    "enabled": true,
+    "enabled": false,
     "symbols_combined": [
       "BTCUSD#",
       "ETHUSD#"

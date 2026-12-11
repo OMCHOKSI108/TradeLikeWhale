@@ -24,3 +24,11 @@ def test_all_existing_strategy_presets_are_preserved():
             ]
         )
         assert not (Path("strategies") / name / "implementation.py").exists()
+
+
+def test_all_registered_strategy_symbols_default_to_disabled():
+    for name in names():
+        document = load(name)
+        symbols = document["symbols"]
+        assert symbols, f"{name} must declare at least one symbol"
+        assert all(symbol["enabled"] is False for symbol in symbols.values())

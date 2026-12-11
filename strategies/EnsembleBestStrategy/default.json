@@ -5,7 +5,7 @@
   "created_at": "2026-02-12T00:00:00Z",
   "symbols": {
     "USDJPY": {
-      "enabled": true,
+      "enabled": false,
       "timeframe": "15min",
       "hyperparameters": {
         "ema_fast": 90,
@@ -39,7 +39,7 @@
       }
     },
     "BTCUSD#": {
-      "enabled": true,
+      "enabled": false,
       "timeframe": "1hr",
       "hyperparameters": {
         "ema_fast": 75,
@@ -73,7 +73,7 @@
       }
     },
     "ETHUSD#": {
-      "enabled": true,
+      "enabled": false,
       "timeframe": "1hr",
       "hyperparameters": {
         "ema_fast": 65,
@@ -107,7 +107,7 @@
       }
     },
     "GBPUSD": {
-      "enabled": true,
+      "enabled": false,
       "timeframe": "4hr",
       "hyperparameters": {
         "ema_fast": 89,
@@ -141,7 +141,7 @@
       }
     },
     "EURUSD": {
-      "enabled": true,
+      "enabled": false,
       "timeframe": "4hr",
       "hyperparameters": {
         "ema_fast": 71,
@@ -176,7 +176,7 @@
     }
   },
   "combined_logic": {
-    "enabled": true,
+    "enabled": false,
     "symbols_combined": [
       "USDJPY",
       "BTCUSD#",

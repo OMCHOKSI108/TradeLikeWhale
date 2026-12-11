@@ -3,7 +3,7 @@
   "description": "High-frequency momentum breakout strategy optimized for 15min timeframe",
   "symbols": {
     "EURUSD": {
-      "enabled": true,
+      "enabled": false,
       "hyperparameters": {
         "ema_fast": 71,
         "ema_slow": 295,
@@ -36,7 +36,7 @@
       }
     },
     "GBPUSD": {
-      "enabled": true,
+      "enabled": false,
       "hyperparameters": {
         "ema_fast": 89,
         "ema_slow": 292,
@@ -69,7 +69,7 @@
       }
     },
     "USDJPY": {
-      "enabled": true,
+      "enabled": false,
       "hyperparameters": {
         "ema_fast": 45,
         "ema_slow": 180,

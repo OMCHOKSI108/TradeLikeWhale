@@ -18,7 +18,7 @@
   },
   "symbols": {
     "XAUUSD": {
-      "enabled": true,
+      "enabled": false,
       "timeframe": "1hr",
       "hyperparameters": {
         "length": 14,
@@ -55,7 +55,7 @@
       }
     },
     "BTCUSD": {
-      "enabled": true,
+      "enabled": false,
       "timeframe": "1hr",
       "hyperparameters": {
         "length": 14,

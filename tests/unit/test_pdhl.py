@@ -8,9 +8,9 @@ trailing stop. The stored-run job is covered by test_pdhl_job.py.
 import pandas as pd
 import pytest
 
-from research.backtesting.pdhl.params import PdhParams, build
-from research.backtesting.pdhl.signals import day_levels, prepare
-from research.backtesting.pdhl.simulate import _Bar, _trail, run
+from research.archive.pdhl.params import PdhParams, build
+from research.archive.pdhl.signals import day_levels, prepare
+from research.archive.pdhl.simulate import _Bar, _trail, run
 from strategies.TrendlineBreakTrendVol.python.models import OpenPosition
 
 

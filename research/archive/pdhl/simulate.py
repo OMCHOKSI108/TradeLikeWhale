@@ -15,10 +15,10 @@ Execution mirrors the trendline engine so results are comparable:
 import numpy as np
 import pandas as pd
 
-from research.backtesting.pdhl.execution import open_position as _open
-from research.backtesting.pdhl.execution import update_trailing as _trail
-from research.backtesting.pdhl.params import PdhParams
-from research.backtesting.pdhl.signals import prepare
+from research.archive.pdhl.execution import open_position as _open
+from research.archive.pdhl.execution import update_trailing as _trail
+from research.archive.pdhl.params import PdhParams
+from research.archive.pdhl.signals import prepare
 from strategies.TrendlineBreakTrendVol.python.bar import Bar as _Bar
 from strategies.TrendlineBreakTrendVol.python.execution import close_position
 from strategies.TrendlineBreakTrendVol.python.models import BacktestResult, OpenPosition, Trade

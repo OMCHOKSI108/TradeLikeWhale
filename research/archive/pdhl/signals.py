@@ -21,7 +21,7 @@ The stop is the sweep window's opposite extreme padded by
 import numpy as np
 import pandas as pd
 
-from research.backtesting.pdhl.params import PdhParams
+from research.archive.pdhl.params import PdhParams
 from strategies.TrendlineBreakTrendVol.python import indicators as ta
 
 SERVER_OFFSET = pd.Timedelta(hours=2)

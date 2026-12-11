@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from research.backtesting.pdhl.params import PdhParams
+from research.archive.pdhl.params import PdhParams
 from strategies.TrendlineBreakTrendVol.python.models import OpenPosition
 from strategies.TrendlineBreakTrendVol.python.sizing import size_position
 

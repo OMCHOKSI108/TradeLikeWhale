@@ -5,7 +5,7 @@ the MT5 bridge or `ALLOW_LIVE_TRADING`; the engine reads the local bid/ask CSV
 and writes artefacts under `reports/pdhl/<run_id>/`.
 
 Name: **BoomingBulls PDHL**
-Code: `research/backtesting/pdhl/`
+Code: `research/archive/pdhl/`
 Stored run: `reports/pdhl/boomingbulls-pdhl-xauusd-m15-2023-2026/`
 
 ## Rules, exactly as implemented
@@ -116,7 +116,7 @@ as a result.
 
 ```bash
 # console
-python -m research.backtesting.pdhl.cli \
+python -m research.archive.pdhl.cli \
   --symbol XAUUSD --start 2023-01-01 --end 2026-12-08
 
 # dashboard: Backtests → New run → preset "BoomingBulls PDHL"

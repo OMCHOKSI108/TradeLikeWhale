@@ -16,7 +16,7 @@ def execute(job):
 
         return run_trendline(job)
     if body["kind"] == "pdhl":
-        from research.backtesting.pdhl.job import run_job as run_pdhl
+        from research.archive.pdhl.job import run_job as run_pdhl
 
         return run_pdhl(job)
     if body["kind"] == "strategy_backtest":

@@ -10,8 +10,8 @@ from pathlib import Path
 from research.backtesting.artefacts import safe_run_id, store_run
 from research.backtesting.contract_specs import spec_for
 from research.backtesting.feed import load_bid_ask
-from research.backtesting.pdhl.params import OVERRIDES, build, with_contract
-from research.backtesting.pdhl.simulate import run
+from research.archive.pdhl.params import OVERRIDES, build, with_contract
+from research.archive.pdhl.simulate import run
 from strategies.TrendlineBreakTrendVol.python.stats import summarize
 
 STRATEGY = "BoomingBulls PDHL"
@@ -39,7 +39,7 @@ def _reproduce(payload: dict, run_id: str) -> str:
         "#!/usr/bin/env bash",
         "set -euo pipefail",
         "# Exact reproduction of a stored BoomingBulls PDHL run (simulation only).",
-        "python -m research.backtesting.pdhl.cli \\",
+        "python -m research.archive.pdhl.cli \\",
         f"  --symbol '{payload['symbol']}' \\",
         f"  --timeframe {payload.get('timeframe', '15min')} \\",
     ]

@@ -5,8 +5,8 @@ from dataclasses import replace
 import pandas as pd
 import pytest
 
-from research.backtesting.pdhl.params import PdhParams, build
-from research.backtesting.pdhl.signals import prepare
+from research.archive.pdhl.params import PdhParams, build
+from research.archive.pdhl.signals import prepare
 
 
 def frame(rows: list[tuple[str, float, float, float, float]]) -> pd.DataFrame:

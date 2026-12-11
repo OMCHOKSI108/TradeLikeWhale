@@ -1,6 +1,6 @@
 """Command line entry point for the BoomingBulls PDHL backtest.
 
-    python -m research.backtesting.pdhl.cli \
+    python -m research.archive.pdhl.cli \
         --symbol XAUUSD --start 2023-01-01 --end 2026-12-08
 
 Writes reports/pdhl_xauusd_<timeframe>/ by default unless --out is given.
@@ -17,8 +17,8 @@ import pandas as pd
 from research.backtesting.artefacts import bucket, equity_series, extremes
 from research.backtesting.contract_specs import spec_for
 from research.backtesting.feed import load_bid_ask
-from research.backtesting.pdhl.params import build, with_contract
-from research.backtesting.pdhl.simulate import run
+from research.archive.pdhl.params import build, with_contract
+from research.archive.pdhl.simulate import run
 from strategies.TrendlineBreakTrendVol.python.stats import summarize
 
 

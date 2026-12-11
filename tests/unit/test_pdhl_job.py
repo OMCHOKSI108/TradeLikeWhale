@@ -5,8 +5,8 @@ import pathlib
 
 import pytest
 
-from research.backtesting.pdhl.job import run_job
-from research.backtesting.pdhl.params import build
+from research.archive.pdhl.job import run_job
+from research.archive.pdhl.params import build
 
 DATA = pathlib.Path("data/15min_time/XAUUSD_15min.csv")
 WINDOW = {"start": "2026-01-01", "end": "2026-12-08"}
@@ -46,7 +46,7 @@ def test_writes_one_folder_per_run(stored) -> None:
     directory, _ = stored
     assert {path.name for path in directory.iterdir()} == FILES
     script = (directory / "reproduce.sh").read_text()
-    assert "research.backtesting.pdhl.cli" in script
+    assert "research.archive.pdhl.cli" in script
     assert "pdhl-unit" in script
 
 

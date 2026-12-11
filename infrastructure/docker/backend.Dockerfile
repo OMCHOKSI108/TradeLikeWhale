@@ -15,8 +15,6 @@ COPY shared shared
 COPY integrations/paper integrations/paper
 COPY integrations/delta integrations/delta
 COPY integrations/mt5/client integrations/mt5/client
-COPY mql5_scripts mql5_scripts
-COPY pinescripts pinescripts
 COPY strategies strategies
 COPY research/backtesting research/backtesting
 COPY research/optimization research/optimization

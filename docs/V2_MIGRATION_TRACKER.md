@@ -2439,3 +2439,20 @@ Acceptance: complete for the legacy `core/` implementation tree. The
 `integrations/` tree was already empty and is also absent. Remaining historical
 references to these names are documentation or negative architecture fixtures,
 not runtime imports.
+
+## Verification checkpoint — post-retirement infrastructure rebuild
+
+Removed stale Dockerfile copies of the retired `core/` and
+`research/backtesting` paths and removed deleted-module entries from the Mypy
+override. A full `docker compose build --no-cache && docker compose up -d`
+completed without removing volumes. API, frontend, research worker, MT5
+gateway, PostgreSQL, Redis, and trading worker were running; the worker
+recovered through the persisted execution-lease guard and resumed read-only
+gateway polling. No order endpoint was invoked.
+
+Final gates on this exact state: `pytest -q` passed 559 tests with two
+documented skips; Ruff lint/format passed; Mypy passed for 162 source files;
+architecture checks reported 0 errors and 40 preferred-size warnings; notebook
+export verification passed; and the frontend production build passed. The
+middleware deprecation warning is pre-existing and non-blocking. Generated
+caches are removed after verification and remain ignored.

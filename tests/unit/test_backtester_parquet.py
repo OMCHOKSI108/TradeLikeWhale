@@ -22,3 +22,18 @@ def test_load_history_accepts_parquet(tmp_path) -> None:
 
     assert history.path.endswith("BTCUSD_1min.parquet")
     assert history.rows == 3
+
+
+def test_load_history_accepts_canonical_time_utc_exports(tmp_path) -> None:
+    folder = tmp_path / "15min_time"
+    folder.mkdir()
+    (folder / "EURUSD_15min.csv").write_text(
+        "time_utc,open,high,low,close,volume,spread\n"
+        "2026-01-01T00:00:00+00:00,1,2,0.5,1.5,10,1\n"
+        "2026-01-01T00:15:00+00:00,1.5,2.5,1,2,11,1\n"
+    )
+
+    history = load_history("EURUSD", "15min", data_dir=tmp_path)
+
+    assert history.rows == 2
+    assert history.start.isoformat() == "2026-01-01T00:00:00+00:00"

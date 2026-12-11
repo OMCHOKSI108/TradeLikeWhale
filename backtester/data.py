@@ -76,8 +76,10 @@ def _timestamps(series: pd.Series) -> pd.Series:
 def _clean(raw: pd.DataFrame) -> tuple[pd.DataFrame, int]:
     frame = raw.copy()
     frame.columns = [str(column).strip().lower() for column in frame.columns]
-    if "time" in frame.columns and "ts" not in frame.columns:
-        frame = frame.rename(columns={"time": "ts"})
+    for alias in ("time", "time_utc"):
+        if alias in frame.columns and "ts" not in frame.columns:
+            frame = frame.rename(columns={alias: "ts"})
+            break
     missing = [column for column in COLUMNS if column not in frame.columns]
     if missing:
         raise DataUnavailable(f"Missing required candle columns: {missing}")

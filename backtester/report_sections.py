@@ -37,15 +37,13 @@ def render_trade_sections(trades: list[dict[str, Any]]) -> list[str]:
             f"| {side} | {len(side_trades)} | {sum(_pnl(trade) for trade in side_trades)} | "
             f"{wins / len(side_trades) * 100:.2f}% |"
         )
-    lines.extend(
-        [
-            "",
-            "## Largest wins and losses",
-            "",
-            "| Kind | P&L | Reason |",
-            "| --- | ---: | --- |",
-        ]
-    )
+    lines.extend([
+        "",
+        "## Largest wins and losses",
+        "",
+        "| Kind | P&L | Reason |",
+        "| --- | ---: | --- |",
+    ])
     for kind, selected in (
         ("win", sorted(trades, key=_pnl, reverse=True)[:10]),
         ("loss", sorted(trades, key=_pnl)[:10]),

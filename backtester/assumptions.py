@@ -17,7 +17,9 @@ def build(config: BacktestConfig, calendar: str) -> dict[str, Any]:
         ),
         "slippage_bps": costs.slippage_bps,
         "commission_per_lot": (
-            costs.commission_per_lot if costs.commission_per_lot is not None else "symbol default"
+            costs.commission_per_lot
+            if costs.commission_per_lot is not None
+            else "symbol default"
         ),
         "funding_per_lot_per_day": costs.funding_per_lot_per_day,
         "stop_rule": "if stop and target are both touched in one bar, stop is assumed first",

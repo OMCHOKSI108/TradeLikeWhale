@@ -14,9 +14,7 @@ def _patch_terminal(monkeypatch, fake):
 
 
 def _account_info():
-    return SimpleNamespace(
-        login=1, server="Demo", trade_mode=0, currency="USD", balance=0, equity=0
-    )
+    return SimpleNamespace(login=1, server="Demo", trade_mode=0, currency="USD", balance=0, equity=0)
 
 
 def test_gateway_unknown_outcome_is_not_sent_twice(tmp_path, monkeypatch):
@@ -30,12 +28,7 @@ def test_gateway_unknown_outcome_is_not_sent_twice(tmp_path, monkeypatch):
         terminal_info=lambda: SimpleNamespace(trade_allowed=True),
         account_info=_account_info,
         symbol_info=lambda symbol: SimpleNamespace(
-            volume_min=0.01,
-            volume_max=100,
-            volume_step=0.01,
-            filling_mode=2,
-            digits=5,
-            point=0.00001,
+            volume_min=0.01, volume_max=100, volume_step=0.01, filling_mode=2, digits=5, point=0.00001
         ),
         symbol_select=lambda symbol, enable: selected.append((symbol, enable)),
         symbol_info_tick=lambda symbol: SimpleNamespace(ask=1.1, bid=1.0999),
@@ -83,20 +76,15 @@ def test_pending_order_picks_limit_or_stop_by_price_and_skips_deviation(tmp_path
         terminal_info=lambda: SimpleNamespace(trade_allowed=True),
         account_info=_account_info,
         symbol_info=lambda symbol: SimpleNamespace(
-            volume_min=0.01,
-            volume_max=100,
-            volume_step=0.01,
-            filling_mode=2,
-            digits=5,
-            point=0.00001,
+            volume_min=0.01, volume_max=100, volume_step=0.01, filling_mode=2, digits=5, point=0.00001
         ),
         symbol_select=lambda symbol, enable: None,
         symbol_info_tick=lambda symbol: SimpleNamespace(ask=1.10, bid=1.0999),
         order_check=lambda request: SimpleNamespace(retcode=0),
         # This broker server reports a placed pending order with
         # TRADE_RETCODE_DONE rather than the documented TRADE_RETCODE_PLACED.
-        order_send=lambda request: (
-            requests.append(request) or SimpleNamespace(retcode=10009, order=99)
+        order_send=lambda request: requests.append(request) or SimpleNamespace(
+            retcode=10009, order=99
         ),
         ORDER_FILLING_IOC=1,
         ORDER_FILLING_FOK=0,

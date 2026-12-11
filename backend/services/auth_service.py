@@ -30,20 +30,26 @@ class AuthService:
         with self._session_factory() as db:
             user = db.query(User).filter(User.email == username).first()
             return bool(
-                user and user.is_active and self.password_matches(password, user.hashed_password)
+                user
+                and user.is_active
+                and self.password_matches(password, user.hashed_password)
             )
 
     def active_subject(self, subject: str) -> bool:
         with self._session_factory() as db:
             return bool(
-                db.query(User).filter(User.email == subject, User.is_active.is_(True)).first()
+                db.query(User)
+                .filter(User.email == subject, User.is_active.is_(True))
+                .first()
             )
 
     @staticmethod
     def issue_token(subject: str, secret: str, minutes: int, *, now: datetime | None = None) -> str:
         issued = (now or datetime.now(UTC)).astimezone(UTC)
         expiry = issued + timedelta(minutes=minutes)
-        return jwt.encode({"sub": subject, "exp": expiry}, secret, algorithm="HS256")
+        return jwt.encode(
+            {"sub": subject, "exp": expiry}, secret, algorithm="HS256"
+        )
 
     @staticmethod
     def subject(token: str, secret: str) -> str:

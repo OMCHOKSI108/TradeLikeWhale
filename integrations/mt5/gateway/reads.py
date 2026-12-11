@@ -82,19 +82,12 @@ def _quote_item(mt5, requested):
     if change_pct is not None and not math.isfinite(change_pct):
         change, change_pct = None, None
     return {
-        "symbol": requested,
-        "broker_symbol": resolved,
-        "available": True,
-        "bid": bid,
-        "ask": ask,
-        "price": price,
-        "digits": digits,
+        "symbol": requested, "broker_symbol": resolved, "available": True,
+        "bid": bid, "ask": ask, "price": price, "digits": digits,
         "spread": round(max(0.0, ask - bid), digits),
         "description": str(getattr(info, "description", "") or ""),
-        "day_open": day_open,
-        "prev_close": prev_close,
-        "change": change,
-        "change_percent": change_pct,
+        "day_open": day_open, "prev_close": prev_close,
+        "change": change, "change_percent": change_pct,
         "server_time": int(getattr(tick, "time", 0) or 0),
     }
 

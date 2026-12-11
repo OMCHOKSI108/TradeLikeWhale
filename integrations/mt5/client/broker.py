@@ -50,9 +50,7 @@ class GatewayBroker:
     def symbol_info(self, symbol):
         return self.metadata(symbol)
 
-    def candles(
-        self, symbol, timeframe, *, start: datetime | None = None, end: datetime | None = None
-    ):
+    def candles(self, symbol, timeframe, *, start: datetime | None = None, end: datetime | None = None):
         params = {"symbol": symbol, "timeframe": timeframe}
         if start is not None:
             params["start"] = start.isoformat()

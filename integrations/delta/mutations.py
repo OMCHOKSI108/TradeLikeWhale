@@ -18,21 +18,13 @@ def close_position(broker: Any, ticket: str) -> OrderResult:
     product = broker._product(position["symbol"])
     request_id = f"close-{ticket}-{int(time.time())}"[:32]
     try:
-        result = broker._request(
-            "POST",
-            "/v2/orders",
-            payload={
-                "product_id": product["id"],
-                "product_symbol": position["symbol"],
-                "size": int(position["volume"]),
-                "side": "sell" if position["type"] == "BUY" else "buy",
-                "order_type": "market_order",
-                "reduce_only": True,
-                "time_in_force": "ioc",
-                "client_order_id": request_id,
-            },
-            auth=True,
-        )
+        result = broker._request("POST", "/v2/orders", payload={
+            "product_id": product["id"], "product_symbol": position["symbol"],
+            "size": int(position["volume"]),
+            "side": "sell" if position["type"] == "BUY" else "buy",
+            "order_type": "market_order", "reduce_only": True, "time_in_force": "ioc",
+            "client_order_id": request_id,
+        }, auth=True)
         return OrderResult(request_id, "accepted", str(result.get("id", request_id)))
     except (httpx.TimeoutException, httpx.NetworkError):
         return OrderResult(request_id, "unknown")

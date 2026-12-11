@@ -27,9 +27,7 @@ def _frame(minutes: int = 60) -> pd.DataFrame:
 
 def test_resample_aggregates_bid_and_ask_ohlc() -> None:
     out = resample_bid_ask(_frame(), "30min")
-    assert list(out["ts"]) == list(
-        pd.date_range("2024-01-02 00:00", periods=2, freq="30min", tz="UTC")
-    )
+    assert list(out["ts"]) == list(pd.date_range("2024-01-02 00:00", periods=2, freq="30min", tz="UTC"))
     first = out.iloc[0]
     block = _frame().iloc[:6]
     assert first["open"] == block["open"].iloc[0]

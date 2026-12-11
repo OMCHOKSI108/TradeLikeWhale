@@ -28,11 +28,7 @@ def __getattr__(name: str) -> Any:
     if name in {"DataUnavailable", "History", "load_history"}:
         from backtester.data import DataUnavailable, History, load_history
 
-        return {
-            "DataUnavailable": DataUnavailable,
-            "History": History,
-            "load_history": load_history,
-        }[name]
+        return {"DataUnavailable": DataUnavailable, "History": History, "load_history": load_history}[name]
     if name in {"BacktestResult", "run"}:
         from backtester.engine import BacktestResult, run
 

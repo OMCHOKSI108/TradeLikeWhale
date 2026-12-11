@@ -46,21 +46,18 @@ class DeploymentService:
         if isinstance(strategy_spec, dict):
             status = strategy_spec.get("status")
             if status and status != "live":
-                raise ValueError(
-                    f"Strategy {strategy_name} has status {status}; live deployment is disabled"
-                )
+                raise ValueError(f"Strategy {strategy_name} has status {status}; live deployment is disabled")
 
         config = self._load_config()
         if config.trading_mode != "live":
             raise ValueError("Switch execution mode to live before deploying")
         if not config.allow_live_trading:
-            raise ValueError(
-                "Live trading is not authorized; enable live trading in settings first"
-            )
+            raise ValueError("Live trading is not authorized; enable live trading in settings first")
         if config.is_running:
-            same = config.active_strategy_name == strategy_name and set(
-                config.symbols_enabled
-            ) == set(selected)
+            same = (
+                config.active_strategy_name == strategy_name
+                and set(config.symbols_enabled) == set(selected)
+            )
             if not same:
                 raise ValueError("Stop the running deployment before changing strategy or symbols")
             return {**self.state(), "status": "already-running"}

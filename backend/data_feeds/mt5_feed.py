@@ -10,13 +10,8 @@ class Mt5DataFeed(BrokerDataFeed):
     """Normalize candles returned by the MT5 HTTP gateway adapter."""
 
     _SECONDS_PER_CANDLE = {
-        "1min": 60,
-        "5min": 300,
-        "15min": 900,
-        "30min": 1800,
-        "1hr": 3600,
-        "4hr": 14400,
-        "1day": 86400,
+        "1min": 60, "5min": 300, "15min": 900, "30min": 1800,
+        "1hr": 3600, "4hr": 14400, "1day": 86400,
     }
 
     def history(
@@ -37,9 +32,9 @@ class Mt5DataFeed(BrokerDataFeed):
             candles = []
             while current < end:
                 chunk_end = min(current + chunk, end)
-                rows = self.broker.candles(symbol, timeframe, start=current, end=chunk_end).get(
-                    "bars", []
-                )
+                rows = self.broker.candles(
+                    symbol, timeframe, start=current, end=chunk_end
+                ).get("bars", [])
                 candles.extend(self._candle(row) for row in rows)
                 current = chunk_end
             candles = list({candle.time_utc: candle for candle in candles}.values())

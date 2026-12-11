@@ -113,4 +113,6 @@ def test_chop_and_confirmation_filters_are_causal_and_reduce_signals():
 
     # Causality: truncating the future cannot change a past signal.
     cut = prepare(frame.iloc[:900].copy(), TrendlineParams(trend_filter="off"))
-    assert np.array_equal(cut.signal_buy.to_numpy(), plain.signal_buy.to_numpy()[:900])
+    assert np.array_equal(
+        cut.signal_buy.to_numpy(), plain.signal_buy.to_numpy()[:900]
+    )

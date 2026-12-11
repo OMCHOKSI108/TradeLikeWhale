@@ -57,20 +57,18 @@ def test_summary_sorts_rows_by_symbol_and_timeframe():
 def test_run_manifest_records_engine_identity_and_input_hashes(tmp_path):
     dataset = tmp_path / "EURUSD.csv"
     dataset.write_text("time_utc,open,high,low,close,volume,spread\n")
-    reports = [
-        {
-            "strategy": "Demo",
-            "symbol": "EURUSD",
-            "timeframe": "15min",
-            "config": {"symbol": "EURUSD", "timeframe": "15min"},
-            "parameters": {"rr": 2.0},
-            "data": {"path": str(dataset)},
-            "assumptions": {},
-            "metrics": {},
-            "parity": {"verdict": "WARN"},
-            "markdown": "EURUSD_15min.md",
-        }
-    ]
+    reports = [{
+        "strategy": "Demo",
+        "symbol": "EURUSD",
+        "timeframe": "15min",
+        "config": {"symbol": "EURUSD", "timeframe": "15min"},
+        "parameters": {"rr": 2.0},
+        "data": {"path": str(dataset)},
+        "assumptions": {},
+        "metrics": {},
+        "parity": {"verdict": "WARN"},
+        "markdown": "EURUSD_15min.md",
+    }]
 
     paths = write_summary(tmp_path / "run", "Demo", reports, {"run_id": "test-run"})
     manifest = json.loads((tmp_path / "run" / "run.json").read_text())

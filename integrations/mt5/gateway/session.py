@@ -28,7 +28,6 @@ class _BridgeModule:
     def __getattr__(self, name):
         attr = getattr(self._module, name)
         if name in self._REQUEST_DICT_CALLS:
-
             def call(request):
                 return attr(**request)
 

@@ -74,9 +74,7 @@ def run_live_smoke(
     if submitted.status == "unknown":
         reconciled = broker.reconcile(intent.request_id)
         if reconciled.status != "accepted":
-            raise RuntimeError(
-                "unknown submission outcome after reconciliation; no retry performed"
-            )
+            raise RuntimeError("unknown submission outcome after reconciliation; no retry performed")
         submitted = reconciled
     _accepted(submitted, "submission")
     ticket = submitted.broker_order_id

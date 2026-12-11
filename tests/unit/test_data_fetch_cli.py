@@ -17,24 +17,21 @@ class FakeFeed:
 def test_data_fetch_writes_canonical_source_layout_without_overwriting(tmp_path):
     output = tmp_path / "mt5" / "EURUSD" / "H1.csv"
 
-    assert (
-        main(
-            [
-                "data",
-                "fetch",
-                "--source",
-                "mt5",
-                "--symbol",
-                "EURUSD",
-                "--tf",
-                "H1",
-                "--output",
-                str(output),
-            ],
-            feed=FakeFeed(),
-        )
-        == 0
-    )
+    assert main(
+        [
+            "data",
+            "fetch",
+            "--source",
+            "mt5",
+            "--symbol",
+            "EURUSD",
+            "--tf",
+            "H1",
+            "--output",
+            str(output),
+        ],
+        feed=FakeFeed(),
+    ) == 0
     assert output.read_text().splitlines() == [
         "time_utc,open,high,low,close,volume,spread",
         "2025-01-01T00:00:00+00:00,100.0,101.0,99.0,100.5,12.0,0.2",
@@ -65,17 +62,6 @@ def test_data_fetch_requires_explicit_overwrite(tmp_path):
 
     with pytest.raises(FileExistsError):
         main(
-            [
-                "data",
-                "fetch",
-                "--source",
-                "delta",
-                "--symbol",
-                "BTCUSD",
-                "--tf",
-                "1h",
-                "--output",
-                str(output),
-            ],
+            ["data", "fetch", "--source", "delta", "--symbol", "BTCUSD", "--tf", "1h", "--output", str(output)],
             feed=FakeFeed(),
         )

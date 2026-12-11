@@ -68,7 +68,7 @@ risks and conflicts, and establish a reproducible baseline.
 | `research/catalog/*` | Fourteen research/catalog ideas with the same bundle shape, migrated from `strategies/research` | `research/catalog` | Compatibility-only; not discoverable by the production registry. |
 | `research/backtesting/*` | Separate workflow, ensemble, trendline, PDHL, and MA/ATR engines; data, fills, metrics, sizing, reporting, optimization | One tested `backtester/` plus strategy-local signal code | Must be extracted by engine with golden outputs; assumptions are not interchangeable. |
 | `backend/brokers/paper` | Deterministic paper broker and quote/fill state | `backend/brokers/paper` | Reusable; preserve paper-only default and restart-disarmed behavior. |
-| `integrations/delta` | Independent REST/HMAC broker adapter with product lookup, bracket submission, reconciliation, and ambiguity-safe bracket modification | `backend/brokers/delta` | Reusable adapter; stop/target modification resolves exactly one open bracket order by product before editing. |
+| `backend/brokers/delta` | Independent REST/HMAC broker adapter with product lookup, bracket submission, reconciliation, and ambiguity-safe bracket modification | `backend/brokers/delta` | Reusable adapter; stop/target modification resolves exactly one open bracket order by product before editing. |
 | `integrations/mt5/client` | Linux HTTP client to gateway; no native MT5 import | `backend/brokers/mt5/client` | Reusable; keep gateway HTTP boundary. |
 | `integrations/mt5/gateway` | Native terminal session, reads, order conversion, journal, verification, gateway API | separate MT5 gateway service | Correct ownership for production path. Diagnostics under this tree also import native MT5 and must remain explicitly non-runtime or be isolated in a later boundary milestone. |
 | `shared/persistence` | SQLAlchemy engine/models/repositories, command queue, state, leases, migration bootstrap | `backend/platform` and repositories | Reusable persistence behavior; target introduces explicit service/repository separation. |
@@ -113,7 +113,7 @@ risks and conflicts, and establish a reproducible baseline.
    preservation requirement until hashes, manifests, and regeneration checks exist.
 6. The Delta stop/target modification gap identified during discovery is now
    resolved by the source-scoped bracket lookup/edit path in
-   `integrations/delta/bracket_orders.py`, with ambiguity rejection tests. Any
+   `backend/brokers/delta/bracket_orders.py`, with ambiguity rejection tests. Any
    remaining live behavior still requires an authorized account smoke test.
 7. The current architecture checker already fails on 17 hard file-size/boundary
    findings and reports 48 preferred-size warnings. These must be handled as
@@ -594,7 +594,7 @@ behavior is unchanged. Broker contract, paper, Delta, MT5 bridge, and execution
 tests passed (12 tests); Ruff and mypy passed for the changed boundary files.
 
 Completed Delta-auth slice: moved the pure HMAC canonicalization into
-`integrations.delta.auth`. The Delta adapter still owns HTTP transport, payload
+`backend.brokers.delta.auth`. The Delta adapter still owns HTTP transport, payload
 conversion, reconciliation, and unsupported stop modification behavior. A fixed
 signature contract test passed; Delta broker, broker contract, and execution
 tests passed (7 tests); Ruff and mypy passed.
@@ -607,7 +607,7 @@ broker-contract, and execution tests passed (9 tests); Ruff and mypy passed.
 Architecture findings decreased from 12 to 11 errors.
 
 Completed Delta-constants slice: moved timeframe-to-resolution mappings into
-`integrations.delta.constants`, keeping the adapter’s request, payload, and
+`backend.brokers.delta.constants`, keeping the adapter’s request, payload, and
 reconciliation responsibilities intact. Delta-focused tests passed (8 tests),
 Ruff/mypy passed, and architecture findings decreased to 10 errors.
 
@@ -1486,7 +1486,7 @@ backtester independently testable.
 Objective: isolate read-only market-data operations from broker mutation code
 while preserving the broker-neutral adapter contract.
 
-Delta reads now live in `integrations/delta/market_data.py`; deterministic paper
+Delta reads now live in `backend/brokers/delta/market_data.py`; deterministic paper
 reads live in `backend/brokers/paper/market_data.py`. The brokers retain order,
 position, reconciliation, and mutation responsibilities. A regression test
 ensures PaperBroker keeps the dedicated market-data mixin. Broker-focused tests
@@ -1904,3 +1904,25 @@ Acceptance: complete for the PaperBroker boundary. Delta and MT5 remain
 independent adapters in their existing `integrations/` boundaries for later
 dedicated migration slices. External MT5 Tester exports, Delta account/base
 URL smoke configuration, and the manual dashboard walkthrough remain open.
+
+## Completed milestone — Delta broker backend ownership
+
+Objective: move the independent Delta REST/HMAC broker and market-data adapter
+to the canonical backend broker boundary without changing order, reconciliation,
+bracket, or historical-data behavior.
+
+Moved `integrations/delta/` to `backend/brokers/delta/` and updated the worker,
+data-fetch CLI, unit/integration tests, Docker image copy path, and tracker
+references. Delta remains an independent adapter; it does not import or share
+MT5 gateway implementation details.
+
+RED: the ownership test failed before the target package existed with
+`ModuleNotFoundError`. GREEN: the focused Delta and broker-contract suite
+passed 16 tests; the full suite passed 542 tests with two documented skips.
+Ruff lint/format, Mypy (155 source files), architecture checks (0 errors/40
+warnings), and diff checks passed. No broker endpoint or order mutation was
+invoked.
+
+Acceptance: complete for the Delta client boundary. The native MT5 gateway
+remains under `integrations/mt5/gateway/` as the sole allowed owner of the
+MetaTrader5 package; its separate client migration is a subsequent milestone.

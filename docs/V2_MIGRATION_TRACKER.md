@@ -1381,6 +1381,32 @@ pass. No live order was placed.
 - History route-boundary verification: the performance route has no `get_db`, SQLAlchemy session, or direct query dependency; the focused architecture test and full route suite pass.
 - Formatting note: `ruff check .` passed and the milestone files pass `ruff format --check`; repository-wide `ruff format --check .` still reports 71 existing/unrelated files. They remain a separately scoped cleanup item to avoid broad formatting churn during the controlled migration.
 
+## Decision closure and final verification — 2026-12-11
+
+The supplied product decisions close the day-one strategy set: all six Python
+bundles remain registered with their existing status labels, every strategy
+symbol preset defaults to `enabled: false`, and the existing global trading gate
+remains disabled. The five null Pine/MQL5 contracts remain null and report parity
+as `N/A`; Trendline remains `WARN` until MT5 Tester exports arrive. LuxAlgoV1 is
+not registered; its existing sources are archived at `research/catalog/LuxAlgoV1.mq5`
+and `research/catalog/LuxAlgoV1.pine`. The product plan is now
+`docs/V2_PRODUCT_PLAN.md`.
+
+Verification: `python3 -m backtester backtest --all --no-write` completed all 16
+configurations with exit status 0; `pytest -q` finished with 517 passed and 2
+skipped; Ruff lint, Mypy (138 source files), architecture checks (0 errors),
+frontend lint/typecheck/build, and the no-cache Docker rebuild passed. The
+running stack has healthy API, gateway, PostgreSQL, and Redis services, with the
+frontend, trading worker, and research worker running. Docker volumes were
+retained.
+
+The approved `tlw data fetch` regeneration gate remains pending because the
+configured MT5 gateway returned HTTP 503 for candle history, while Delta has no
+configured base URL key. Therefore `data/` and generated `reports/` remain
+tracked; no `git rm --cached` operation was performed before successful
+regeneration. The dashboard walkthrough, MT5 Tester exports, and real-account
+smoke remain manual/external gates.
+
 ## Completion audit — current state
 
 This audit is deliberately requirement-scoped; a passing unit suite is not
@@ -1388,7 +1414,7 @@ treated as proof of an external broker or source-artifact requirement.
 
 | v2 requirement | Evidence | Status |
 | --- | --- | --- |
-| One complete package per production strategy | Six YAML bundles have canonical Python homes, changelogs, and backtest homes; five still have null/unauthoritative Pine or MQL5 artifacts, and the day-one strategy set is undecided | Incomplete — external source and product decisions required |
+| One complete package per production strategy | Six YAML bundles have canonical Python homes, changelogs, and backtest homes; five intentionally retain null compatibility artifacts per the product decision | Implemented for day one; parity N/A for null bundles |
 | Reproducible `tlw backtest --all` reports | 16 YAML combinations complete with `--no-write`; temporary batch writes produce manifests and Markdown reports; parity is WARN without MT5 exports | Code complete; parity evidence pending |
 | Shared live/backtest Python strategy source | YAML runtime dispatch and canonical backtest entry points are covered by tests | Implemented for retained bundles; legacy golden/parity closure pending |
 | Independent MT5 and Delta broker adapters | Separate adapters, normalized results, ambiguity-safe Delta bracket edits, and gateway-only native MT5 boundary are verified | Implemented; live account verification pending |
@@ -1396,8 +1422,8 @@ treated as proof of an external broker or source-artifact requirement.
 | MT5 and Delta dashboard toggles | Persisted independent controls and provider selection are exposed and enforced; the runtime owns one selected provider/account per deployment as required by the worker lease model | Implemented for the v2 plan; simultaneous multi-account execution is an unapproved extension, not a completion gate |
 | Paper-mode development path | `/api/config` persists paper mode, unknown modes fail closed, and the dashboard exposes paper/live selection | Implemented |
 | Watchlist follows selected source | Source-scoped service state, API/search parameters, worker snapshots, and source-correct frontend labels are tested | Implemented internally |
-| Data and generated reports out of git | Future paths are ignored, but historical datasets/reports remain tracked by preservation policy | Incomplete — explicit untracking approval and regeneration evidence required |
-| Real MT5 demo and Delta smoke lifecycle | Paper lifecycle and opt-in gates pass; no real account credentials or authorization are present | Not executed — external gate |
+| Data and generated reports out of git | Future paths are ignored, but historical datasets/reports remain tracked because the approved fetch regeneration could not complete | Blocked by feed availability |
+| Real MT5 demo and Delta smoke lifecycle | Paper lifecycle and opt-in gates pass; runtime remains paper/off and Delta has no configured base URL | Pending external broker/account gate |
 | Quality gates | 516 tests collected; full suite: 514 passed, 2 skipped; Ruff, configured Mypy, architecture hard checks, frontend lint/typecheck/build, and Docker checks pass | Implemented/verified |
 
 The temporary JSON cleanup requirement is separately verified: no repository
@@ -1405,31 +1431,28 @@ temporary/scratch JSON or `.tmp` files remain, and the retired
 `reports/startegy.json` snapshot has been removed. Historical reports and
 datasets were intentionally preserved.
 
-## Blocked milestone — external artifact and account closure
+## Blocked milestone — external feed and account closure
 
 Objective: close the remaining v2 requirements that cannot be completed from
-the repository alone: authoritative Pine/MQL5 artifacts, final day-one
-strategy selection, MT5 parity exports, authorized MT5/Delta accounts, and
-approval to untrack preserved historical datasets/reports.
+the repository alone: MT5 parity exports, successful `tlw data fetch`
+regeneration, authorized MT5/Delta smoke accounts, and the manual dashboard
+walkthrough.
 
-Dependencies: product-owner strategy selection, five authoritative source
-artifact sets, MT5 Strategy Tester exports, MT5 demo and Delta test/small
-account credentials, explicit live-smoke authorization, and explicit approval
-for historical-artifact untracking.
+Dependencies: MT5 Strategy Tester exports, an available MT5 candle-history feed,
+Delta base URL plus account/smoke authorization, and the operator dashboard
+walkthrough.
 
-Acceptance: blocked pending those external inputs. The repository has no
-remaining safe substitute for these requirements; inventing artifacts,
-credentials, parity results, or live-order evidence would violate the v2
-source-of-truth and trading safety invariants. No live order or destructive
-artifact operation has been performed.
+Acceptance: implementation is complete for the supplied decisions, but the
+fetch/untracking and real-account smoke gates remain pending. The repository has
+no safe substitute for those external inputs; inventing credentials, parity
+results, or live-order evidence would violate the trading safety invariants.
+No live order or destructive data/report deletion was performed.
 
 ## Recommended next milestone
 
-The next required milestone is external artifact and account closure: confirm
-the v2 day-one strategy set, provide authoritative Pine/MQL5 sources for the
-five bundles whose YAML artifacts are currently null, and generate real MT5
-exports for parity. Final live-smoke execution additionally requires an MT5
-demo account, a Delta test/small account, and explicit operator authorization
-satisfying the safety gate. Until those external inputs exist, legacy
-artifacts, datasets, reports, and unprefixed API aliases remain preserved; no
+The next required milestone is external feed/account closure: retry `tlw data
+fetch` when the MT5 gateway returns candle history, then regenerate and verify
+before using `git rm --cached` for `data/` and generated reports. Supply MT5
+Tester exports for Trendline parity, provide a configured Delta base URL and
+explicit live-smoke gate values, and complete the dashboard walkthrough. No
 live order testing is authorized automatically.

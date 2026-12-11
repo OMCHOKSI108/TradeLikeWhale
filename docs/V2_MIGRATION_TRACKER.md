@@ -1588,6 +1588,22 @@ Acceptance: complete for cost and funding ownership. Fill prices, commission,
 spread/slippage accounting, and UTC funding accrual remain covered by existing
 regression tests; simulator account ownership and report migration remain open.
 
+## Completed milestone — backtester simulator-account boundary
+
+Objective: move the deterministic simulator account out of the research
+workflow and into the dedicated backtester package.
+
+Moved `Simulator` to `backtester/account.py`, updated canonical engine and
+execution imports, and reduced `research/backtesting/workflow/account.py` to a
+compatibility export. The RED boundary test failed while the engine imported
+the workflow account; GREEN passed with 531 tests, Ruff, Mypy (146 source
+files), and architecture checks (0 errors, 40 advisory warnings).
+
+Acceptance: complete for simulator ownership. Position limits, margin checks,
+fills, exits, funding, reconciliation of duplicate request IDs, and trade
+records remain covered by existing regression tests; workflow report and
+signal-module migration remain separate slices.
+
 ## Remaining external gates — feed, account, and operator closure
 
 Objective: close the remaining v2 requirements that cannot be completed from

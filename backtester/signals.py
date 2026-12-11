@@ -6,8 +6,8 @@ import math
 
 import pandas as pd
 
-from research.backtesting.trendline.signals import prepare as prepare_trendline
 from strategies.runtime import build_strategy
+from strategies.TrendlineBreakTrendVol.python.signals import prepare as prepare_trendline
 from strategies.TrendlineBreakTrendVol.python.strategy_v1 import params_from
 
 

@@ -5,8 +5,8 @@ from dataclasses import fields
 
 import pandas as pd
 
-from research.backtesting.trendline.params import TrendlineParams
-from research.backtesting.trendline.signals import prepare
+from strategies.TrendlineBreakTrendVol.python.params import TrendlineParams
+from strategies.TrendlineBreakTrendVol.python.signals import prepare
 
 _ENGINE_FIELDS = {field.name for field in fields(TrendlineParams)}
 
@@ -19,7 +19,7 @@ def params_from(hyperparameters: dict) -> TrendlineParams:
         known["no_trade_weekdays"] = tuple(int(day) for day in known["no_trade_weekdays"])
     preset = hyperparameters.get("preset")
     if preset:
-        from research.backtesting.trendline.presets import build
+        from strategies.TrendlineBreakTrendVol.python.presets import build
 
         return build(str(preset), **known)
     return TrendlineParams(**known)

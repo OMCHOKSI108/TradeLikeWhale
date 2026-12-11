@@ -32,6 +32,12 @@ def test_registered_runtime_implementation_lives_inside_its_bundle():
     assert ensemble.__class__.__module__ == "strategies.EnsembleBestStrategy.python.strategy_v1"
 
 
+def test_trendline_bundle_owns_signal_dependencies():
+    source = Path("strategies/TrendlineBreakTrendVol/python/strategy_v1.py").read_text()
+
+    assert "research.backtesting.trendline" not in source
+
+
 def test_all_day_one_strategies_can_start_in_paper_mode():
     frame = pd.DataFrame(
         {

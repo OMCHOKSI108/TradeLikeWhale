@@ -45,7 +45,7 @@
       "default_json": "strategies/TrendlineBreakTrendVol/default.json",
       "default_json_sha256": "ee56bf2e1647e06672380046145cc124a97265a5ec4b081212383ec76f0a67e7",
       "implementation": "strategies/TrendlineBreakTrendVol/python/strategy_v1.py",
-      "implementation_sha256": "4043923584c2b1ffb946892d52eaac32090d0f00c0bfaddced8c2d1d6d06d97a"
+      "implementation_sha256": "f037b6406f46e932c000804ce65daeea21fd05ccf0b05675d82789e9593bbbd2"
     }
   },
   "strategy_hash_fixture": "tests/fixtures/strategy_hashes.json"

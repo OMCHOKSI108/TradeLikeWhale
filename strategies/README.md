@@ -1,9 +1,9 @@
 # Strategy registry and provenance
 
-Each of the five original presets has `strategy.md`, `default.json`, `schema.json`,
-`implementation.py`, and `changelog.md`. Defaults are immutable deployment artifacts;
-validated operator overrides are persisted in SQL. Adapters reference one authoritative
-ensemble implementation in `core/strategies/ensemble/implementation.py`.
+Each retained strategy bundle has a YAML contract, canonical Python entry point,
+schema/default metadata, and changelog. Defaults are immutable deployment artifacts;
+validated operator overrides are persisted in SQL. The six registered bundles reference
+their own authoritative Python implementation under `strategies/<id>/python/`.
 
 Preset names such as Scalping, Momentum, or DCA describe original configuration intent.
 They do not establish independent algorithms. No averaging or discretionary entry logic

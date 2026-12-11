@@ -87,9 +87,8 @@ python3 -m backtester data fetch --source mt5 --symbol XAUUSD --tf 15min --from 
 | `apps/frontend/` | Single Next.js dashboard (App Router, `src/`) |
 | `backend/` | Broker contracts, data feeds, backend services |
 | `backtester/` | Deterministic simulation engine, CLI, reporting |
-| `core/` | Contracts, risk, market data, strategy runtime and parameters |
-| `integrations/` | `mt5/` (client + gateway), `delta/`, `paper/` |
-| `research/` | `backtesting/`, `optimization/`, `catalog/`, `notebooks/` |
+| `backend/` | Contracts, risk, market data, broker adapters, and services |
+| `research/` | `optimization/`, `catalog/`, `notebooks/` |
 | `shared/` | Config, logging, clock, messaging, persistence |
 | `strategies/` | One folder per strategy bundle |
 | `scripts/` | `check_architecture.py`, `export_notebooks.py`, route ownership |
@@ -99,12 +98,10 @@ python3 -m backtester data fetch --source mt5 --symbol XAUUSD --tf 15min --from 
 
 `python3 scripts/check_architecture.py` fails on any of these:
 
-- `core/strategies/` must not import `apps`, `integrations`, `shared.persistence`,
-  `core.execution`, `fastapi`, `sqlalchemy`, or `redis`.
-- `apps/api/` must not import `apps.worker` or `integrations`.
-- `apps/worker/research/` must not import `apps.worker.trading` or `integrations`.
-- Any other `core/` module must not import `apps`, `integrations`, or
-  `shared.persistence`.
+- `backend/core/` must not import `apps`, `shared.persistence`, `fastapi`,
+  `sqlalchemy`, or `redis`.
+- `apps/api/` must not import `apps.worker`.
+- `apps/worker/research/` must not import `apps.worker.trading`.
 - Native `MetaTrader5` imports outside `backend/brokers/mt5/gateway/` are errors.
 - Retired duplicate runtimes (`server/`, `trading_backend/`, `dashboard.py`, ...)
   must not reappear.
@@ -114,10 +111,10 @@ python3 -m backtester data fetch --source mt5 --symbol XAUUSD --tf 15min --from 
 - Handwritten source prefers **150 lines** and has a **hard limit of 200** for
   `.py`, `.ts`, `.tsx`, `.js`, `.jsx`, `.mjs`, `.css`. Split by responsibility;
   never compress statements or add blanket exemptions to dodge the limit.
-- Ruff covers `tests/`, `shared/`, `core/`, `apps/`, `backend/`, `backtester/`,
-  `integrations/`, `strategies/registry.py`, `strategies/runtime.py`,
+- Ruff covers `tests/`, `shared/`, `apps/`, `backend/`, `backtester/`,
+  `strategies/registry.py`, `strategies/runtime.py`,
   `strategies/_template/`, and the quality scripts. `research/` is not linted.
-- Mypy covers the API, workers, `backend/`, `backtester/`, `core/`, `shared/`,
+- Mypy covers the API, workers, `backend/`, `backtester/`, `shared/`,
   `backend/brokers/mt5/client`, `backend/brokers/paper`, and the registry/runtime.
 - `backend/brokers/mt5/gateway/diagnostics` is excluded from Ruff and Bandit.
 - Line length is 100; Ruff selects `E4,E7,E9,F,I,UP,B` and ignores `B008`.

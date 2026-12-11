@@ -242,7 +242,7 @@ the dashboard shows either strategy in the same dropdown, because the run id is
 unique across engines. `trendline` runs keep their own root and reproduce
 script; nothing about an existing trendline run changes.
 
-Symbols are gated on `research/backtesting/contract_specs.py`. Only XAUUSD,
+Symbols are gated on `backtester/contract_specs.py`. Only XAUUSD,
 BTCUSD and ETHUSD have a verified contract size/point/leverage there; the API
 rejects anything else rather than guessing a contract size and silently
 producing wrong PnL. BTCUSD and ETHUSD feeds are bid-only, so their ask is

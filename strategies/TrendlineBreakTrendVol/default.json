@@ -7,7 +7,7 @@
     "signals": "strategies/TrendlineBreakTrendVol/python/signals.py",
     "simulator": "strategies/TrendlineBreakTrendVol/python/simulate.py",
     "presets": "strategies/TrendlineBreakTrendVol/python/presets.py",
-    "live_adapter": "core/strategies/trendline/implementation.py"
+    "live_adapter": "strategies/TrendlineBreakTrendVol/python/strategy_v1.py"
   },
   "live_execution": true,
   "walk_forward": {

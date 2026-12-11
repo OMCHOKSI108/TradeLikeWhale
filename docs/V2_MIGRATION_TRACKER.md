@@ -2095,10 +2095,15 @@ continues to use historical data and is never a live-price substitute.
 
 RED: the ownership test failed before the target package existed with
 `ModuleNotFoundError`. GREEN: focused replay/backtester/data-feed tests passed
-17 tests; the full suite passed 547 tests with two documented skips. Ruff
+17 tests; the full suite passed 550 tests with two documented skips. Ruff
 lint/format, Mypy (169 source files), architecture checks (0 errors/40
 warnings), notebook export verification, and diff checks passed. No broker or
 order path was invoked.
+
+The baseline manifest’s Ensemble implementation hash was refreshed after the
+behavior-preserving indicator import relocation; the immutable baseline commit
+and all signal/default fixtures remain unchanged, and the manifest regression
+test passes.
 
 Acceptance: complete for replay/file helper ownership. The remaining
 `core/market_data` directory contains only the compatibility indicator/replay

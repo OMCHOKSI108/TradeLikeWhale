@@ -15,7 +15,7 @@
       "default_json": "strategies/EnsembleBestStrategy/default.json",
       "default_json_sha256": "5ee485f70c12bccb5fec4be5ade52b008f9c1c4693771977c834bf97671a8229",
       "implementation": "strategies/EnsembleBestStrategy/python/strategy_v1.py",
-      "implementation_sha256": "2dbda0d22349882a131cf8a0b7f694cbebd050cc29185d4cb4bc31704a1ba97f"
+      "implementation_sha256": "5be335219132bc66cf0cf8013613ef57e46f9b1a3f00e59eb37310655dfb9b54"
     },
     "MomentumBreakoutV1": {
       "default_json": "strategies/MomentumBreakoutV1/default.json",

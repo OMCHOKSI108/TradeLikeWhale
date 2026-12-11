@@ -2,9 +2,9 @@ from decimal import Decimal
 
 import pytest
 
+from backend.brokers.paper.broker import PaperBroker
 from backend.live_smoke import LiveSmokeResult, run_live_smoke
 from core.contracts.trading import OrderIntent, OrderResult
-from integrations.paper.broker import PaperBroker
 
 
 def _intent() -> OrderIntent:

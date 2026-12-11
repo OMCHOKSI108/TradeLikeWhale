@@ -1,4 +1,4 @@
-from integrations.paper.broker import PaperBroker
+from backend.brokers.paper.broker import PaperBroker
 
 
 def test_paper_broker_quotes_returns_prices_and_daily_change():

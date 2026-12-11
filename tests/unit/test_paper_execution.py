@@ -2,8 +2,8 @@ from decimal import Decimal
 
 import pytest
 
+from backend.brokers.paper.broker import PaperBroker
 from core.contracts.trading import OrderIntent
-from integrations.paper.broker import PaperBroker
 
 
 def intent(request_id="order-1"):

@@ -67,7 +67,7 @@ risks and conflicts, and establish a reproducible baseline.
 | `strategies/*` | Seven named bundles with `default.json`, schema, implementation, docs/changelog; only `LuxAlgoV1` has an MQL5 file | One folder per strategy with YAML, Python, Pine, MQL5, reports | Existing bundles are valuable compatibility sources but do not yet satisfy the v2 package contract. |
 | `research/catalog/*` | Fourteen research/catalog ideas with the same bundle shape, migrated from `strategies/research` | `research/catalog` | Compatibility-only; not discoverable by the production registry. |
 | `research/backtesting/*` | Separate workflow, ensemble, trendline, PDHL, and MA/ATR engines; data, fills, metrics, sizing, reporting, optimization | One tested `backtester/` plus strategy-local signal code | Must be extracted by engine with golden outputs; assumptions are not interchangeable. |
-| `integrations/paper` | Deterministic paper broker and quote/fill state | `backend/brokers/paper` | Reusable; preserve paper-only default and restart-disarmed behavior. |
+| `backend/brokers/paper` | Deterministic paper broker and quote/fill state | `backend/brokers/paper` | Reusable; preserve paper-only default and restart-disarmed behavior. |
 | `integrations/delta` | Independent REST/HMAC broker adapter with product lookup, bracket submission, reconciliation, and ambiguity-safe bracket modification | `backend/brokers/delta` | Reusable adapter; stop/target modification resolves exactly one open bracket order by product before editing. |
 | `integrations/mt5/client` | Linux HTTP client to gateway; no native MT5 import | `backend/brokers/mt5/client` | Reusable; keep gateway HTTP boundary. |
 | `integrations/mt5/gateway` | Native terminal session, reads, order conversion, journal, verification, gateway API | separate MT5 gateway service | Correct ownership for production path. Diagnostics under this tree also import native MT5 and must remain explicitly non-runtime or be isolated in a later boundary milestone. |
@@ -1487,7 +1487,7 @@ Objective: isolate read-only market-data operations from broker mutation code
 while preserving the broker-neutral adapter contract.
 
 Delta reads now live in `integrations/delta/market_data.py`; deterministic paper
-reads live in `integrations/paper/market_data.py`. The brokers retain order,
+reads live in `backend/brokers/paper/market_data.py`. The brokers retain order,
 position, reconciliation, and mutation responsibilities. A regression test
 ensures PaperBroker keeps the dedicated market-data mixin. Broker-focused tests
 passed, with no live or network mutation.

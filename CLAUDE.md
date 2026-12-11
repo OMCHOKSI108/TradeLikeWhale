@@ -118,7 +118,7 @@ python3 -m backtester data fetch --source mt5 --symbol XAUUSD --tf 15min --from 
   `integrations/`, `strategies/registry.py`, `strategies/runtime.py`,
   `strategies/_template/`, and the quality scripts. `research/` is not linted.
 - Mypy covers the API, workers, `backend/`, `backtester/`, `core/`, `shared/`,
-  `integrations/mt5/client`, `integrations/paper`, and the registry/runtime.
+  `integrations/mt5/client`, `backend/brokers/paper`, and the registry/runtime.
 - `integrations/mt5/gateway/diagnostics` is excluded from Ruff and Bandit.
 - Line length is 100; Ruff selects `E4,E7,E9,F,I,UP,B` and ignores `B008`.
 

@@ -5,8 +5,8 @@ from datetime import UTC, datetime
 from typing import Any
 
 from backend.brokers.base import OrderIntent, OrderResult
+from backend.brokers.paper.market_data import PaperMarketData
 from core.risk.orders import validate_order
-from integrations.paper.market_data import PaperMarketData
 
 
 class PaperBroker(PaperMarketData):

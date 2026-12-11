@@ -49,7 +49,7 @@
 ### Task 2: PaperBroker Quotes & Trading Worker Watchlist Publisher
 
 **Files:**
-- Modify: `integrations/paper/broker.py`
+- Modify: `backend/brokers/paper/broker.py`
 - Create: `apps/worker/monitoring/watchlist.py`
 - Modify: `apps/worker/monitoring/snapshot.py`
 - Modify: `apps/worker/trading/runtime.py`

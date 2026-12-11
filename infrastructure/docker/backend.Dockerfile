@@ -12,7 +12,7 @@ COPY backend backend
 COPY backtester backtester
 COPY core core
 COPY shared shared
-COPY integrations/paper integrations/paper
+COPY backend/brokers/paper backend/brokers/paper
 COPY integrations/delta integrations/delta
 COPY integrations/mt5/client integrations/mt5/client
 COPY strategies strategies

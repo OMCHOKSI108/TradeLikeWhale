@@ -11,6 +11,7 @@ COPY infrastructure/requirements/gateway.txt /requirements/gateway.txt
 RUN pip install --no-cache-dir -r /requirements/api.txt -r /requirements/gateway.txt
 
 COPY core core
+COPY backend/core backend/core
 COPY backend/brokers/mt5/gateway backend/brokers/mt5/gateway
 COPY shared shared
 

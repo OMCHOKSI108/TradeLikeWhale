@@ -6,7 +6,7 @@ from typing import Any
 
 from backend.brokers.base import OrderIntent, OrderResult
 from backend.brokers.paper.market_data import PaperMarketData
-from core.risk.orders import validate_order
+from backend.core.risk.orders import validate_order
 
 
 class PaperBroker(PaperMarketData):

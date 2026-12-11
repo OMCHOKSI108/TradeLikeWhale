@@ -1,6 +1,6 @@
 import pytest
 
-from core.risk.orders import validate_order
+from backend.core.risk.orders import validate_order
 
 
 def test_fixed_lot_is_preserved_and_bounds_are_enforced():

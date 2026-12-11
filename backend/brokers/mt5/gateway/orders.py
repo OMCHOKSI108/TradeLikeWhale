@@ -5,7 +5,7 @@ from datetime import datetime, timedelta
 from backend.brokers.mt5.gateway import journal
 from backend.brokers.mt5.gateway.order_policy import filling_mode, step_round
 from backend.brokers.mt5.gateway.session import MAGIC, lock, terminal
-from core.risk.orders import validate_order
+from backend.core.risk.orders import validate_order
 
 
 def authorized():

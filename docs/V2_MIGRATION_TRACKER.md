@@ -1530,3 +1530,22 @@ The next required milestone is external closure: supply MT5 Tester exports for
 Trendline parity, provide a configured Delta base URL and explicit smoke-gate
 values if account testing is desired, and complete the dashboard walkthrough.
 No live order testing is authorized automatically.
+
+## Final verification snapshot — 2026-12-11
+
+- Repository gates: `pytest -q` = 525 passed, 2 skipped; `ruff check .` passed;
+  Mypy passed for 142 source files; architecture checks reported 0 errors and
+  40 preferred-size warnings.
+- Frontend gates: ESLint, TypeScript no-emit, and `next build` all passed.
+- Docker gates: no-cache API, trading-worker, and research-worker images built;
+  Compose restarted without removing volumes; API, frontend, Postgres, Redis,
+  MT5 gateway, research worker, and trading worker are running. API health is
+  `{"status":"ok","service":"api","trading_owner":"worker"}`.
+- Cleanup: tracked `data/` and `reports/` count is 0 while files remain on
+  disk; `.env` is ignored and untracked; requested caches are absent; retired
+  root `mql5_scripts/` and `pinescripts/` directories are absent; old import
+  path audit returned 0 hits.
+- Day-one safety audit: all six Python bundles are present and their default
+  symbol-enabled counts are zero; application live trading remains disabled.
+- Remaining gates are unchanged: MT5 Tester exports, Delta base URL/account
+  smoke configuration, and the operator dashboard walkthrough.

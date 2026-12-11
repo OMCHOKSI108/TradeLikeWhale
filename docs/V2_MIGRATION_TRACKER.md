@@ -1542,6 +1542,23 @@ Acceptance: complete for the sizing boundary. The simulator/account and report
 workflow remain separate migration slices; no fill, cost, risk, or trading
 behavior changed.
 
+## Completed milestone — backtester simulation-record boundary
+
+Objective: move the `Position` and `Trade` records into the dedicated
+backtester package without breaking legacy workflow callers.
+
+Added `backtester/models.py`, updated the simulator, engine, fills, and funding
+modules to consume it, and reduced
+`research.backtesting.workflow.models` to a compatibility re-export. The RED
+boundary test failed while `backtester/engine.py` imported the research model;
+GREEN passed with 528 tests, Ruff, Mypy (142 source files), and architecture
+checks (0 errors, 40 advisory warnings).
+
+Acceptance: complete for the simulation-record boundary. Accounting, fills,
+funding, and trade serialization behavior remain covered by the regression and
+engine tests; the remaining workflow account/cost/report migration is tracked
+as separate slices.
+
 ## Remaining external gates — feed, account, and operator closure
 
 Objective: close the remaining v2 requirements that cannot be completed from

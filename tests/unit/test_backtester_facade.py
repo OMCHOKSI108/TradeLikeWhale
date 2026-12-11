@@ -52,3 +52,11 @@ def test_simulator_cost_and_funding_mechanics_live_in_backtester():
 
     assert CostModel.__module__ == "backtester.cost_model"
     assert accrue.__module__ == "backtester.funding"
+
+
+def test_backtester_engine_owns_simulator_accounting():
+    source = Path("backtester/engine.py").read_text()
+    assert "research.backtesting.workflow.account" not in source
+    from backtester.account import Simulator
+
+    assert Simulator.__module__ == "backtester.account"

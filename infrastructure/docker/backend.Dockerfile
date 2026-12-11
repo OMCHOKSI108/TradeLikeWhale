@@ -10,13 +10,11 @@ COPY apps/api apps/api
 COPY apps/worker apps/worker
 COPY backend backend
 COPY backtester backtester
-COPY core core
 COPY shared shared
 COPY backend/brokers/paper backend/brokers/paper
 COPY backend/brokers/delta backend/brokers/delta
 COPY backend/brokers/mt5 backend/brokers/mt5
 COPY strategies strategies
-COPY research/backtesting research/backtesting
 COPY research/optimization research/optimization
 RUN mkdir -p /app/reports /app/data /app/models && chown -R whale:whale /app
 

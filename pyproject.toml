@@ -51,7 +51,7 @@ namespace_packages = true
 explicit_package_bases = true
 
 [[tool.mypy.overrides]]
-module = ["backend.core.contracts.*", "core.contracts.*", "backend.core.execution.activation", "core.execution.activation", "backend.core.risk.orders", "core.risk.orders", "shared.config.*", "scripts.check_architecture"]
+module = ["backend.core.contracts.*", "backend.core.execution.activation", "backend.core.risk.orders", "shared.config.*", "scripts.check_architecture"]
 disallow_untyped_defs = true
 disallow_untyped_calls = true
 warn_return_any = true

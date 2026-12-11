@@ -1,0 +1,170 @@
+id: EnsembleBestStrategy
+version: "1.0"
+status: paper
+implementation: python/strategy_v1.py
+runtime: strategies.runtime:EnsembleLiveStrategy
+artifacts:
+  pinescript: null
+  mql5: null
+symbols: [USDJPY, BTCUSD#]
+timeframes: [15min, 1hr]
+
+# Migrated from the legacy parameter snapshot. These
+# values are source-controlled strategy defaults; dashboard/database overrides
+# are applied later by core.strategies.resolution.
+overrides:
+  EURUSD:
+    timeframe: 4hr
+    params:
+      ema_fast: 71
+      ema_slow: 295
+      rsi_period: 18
+      rsi_upper: 79
+      rsi_lower: 37
+      stoch_lower: 13
+      stoch_upper: 70
+      macd_fast: 16
+      macd_slow: 31
+      macd_sig: 11
+      bb_period: 20
+      bb_std: 2.5462249593805772
+      adx_threshold: 41
+      momentum_period: 18
+      momentum_threshold: 0.0019878384165038414
+      volume_period: 28
+      volume_threshold: 1.5028251830620156
+      signal_threshold: 0.8811222549407116
+      w_trend: 0.24897636396441386
+      w_rsi: 2.403122422887985
+      w_stoch: 0.6408398104045474
+      w_macd: 1.6854252014526883
+      w_bb: 2.033978426137798
+      w_momentum: 0.4118186830237856
+      w_volume: 0.5416740950298018
+      use_multitf_filter: false
+      sl_atr: 1.0253664698718656
+      tp_atr: 1.7998722728857088
+  GBPUSD:
+    timeframe: 4hr
+    params:
+      ema_fast: 89
+      ema_slow: 292
+      rsi_period: 14
+      rsi_upper: 82
+      rsi_lower: 16
+      stoch_lower: 15
+      stoch_upper: 78
+      macd_fast: 9
+      macd_slow: 33
+      macd_sig: 8
+      bb_period: 20
+      bb_std: 1.4959274729722052
+      adx_threshold: 43
+      momentum_period: 10
+      momentum_threshold: 0.0034827806310315473
+      volume_period: 20
+      volume_threshold: 1.340773054607788
+      signal_threshold: 0.8431705093836732
+      w_trend: 2.218907813002055
+      w_rsi: 0.9525936909752146
+      w_stoch: 0.6816469825263207
+      w_macd: 0.261533421716113
+      w_bb: 1.8265659957878844
+      w_momentum: 1.7554908176539976
+      w_volume: 1.408732354739271
+      use_multitf_filter: false
+      sl_atr: 1.0556513588723626
+      tp_atr: 2.9930507305986573
+  USDJPY:
+    timeframe: 15min
+    params:
+      ema_fast: 90
+      ema_slow: 179
+      rsi_period: 5
+      rsi_upper: 83
+      rsi_lower: 14
+      stoch_lower: 26
+      stoch_upper: 89
+      macd_fast: 14
+      macd_slow: 20
+      macd_sig: 12
+      bb_period: 11
+      bb_std: 2.17392822556413
+      adx_threshold: 29
+      momentum_period: 8
+      momentum_threshold: 0.000286603954531098
+      volume_period: 27
+      volume_threshold: 1.0070717818638817
+      signal_threshold: 1.4398807638262465
+      w_trend: 1.9137140719788728
+      w_rsi: 2.3232466609473503
+      w_stoch: 2.499367692486352
+      w_macd: 0.007118020564194777
+      w_bb: 0.36723905826032266
+      w_momentum: 0.024229638139984855
+      w_volume: 1.3384056674692746
+      use_multitf_filter: false
+      sl_atr: 0.8144430854168487
+      tp_atr: 1.862618463453606
+  BTCUSD#:
+    timeframe: 1hr
+    params:
+      ema_fast: 85
+      ema_slow: 332
+      rsi_period: 10
+      rsi_upper: 76
+      rsi_lower: 18
+      stoch_lower: 35
+      stoch_upper: 88
+      macd_fast: 9
+      macd_slow: 32
+      macd_sig: 9
+      bb_period: 20
+      bb_std: 2.4529911027462816
+      adx_threshold: 45
+      momentum_period: 20
+      momentum_threshold: 0.0028610776486250994
+      volume_period: 14
+      volume_threshold: 1.900363360451761
+      signal_threshold: 0.7475792582006102
+      w_trend: 2.218622561314378
+      w_rsi: 2.312327584759058
+      w_stoch: 1.7426109470889009
+      w_macd: 0.43139399543904433
+      w_bb: 0.5988168358680951
+      w_momentum: 0.10469117993961137
+      w_volume: 1.4680881918371855
+      use_multitf_filter: false
+      sl_atr: 0.5
+      tp_atr: 2.9
+  ETHUSD#:
+    timeframe: 1hr
+    params:
+      ema_fast: 16
+      ema_slow: 323
+      rsi_period: 16
+      rsi_upper: 87
+      rsi_lower: 28
+      stoch_lower: 35
+      stoch_upper: 77
+      macd_fast: 7
+      macd_slow: 20
+      macd_sig: 13
+      bb_period: 18
+      bb_std: 2.9030380636977835
+      adx_threshold: 16
+      momentum_period: 5
+      momentum_threshold: 0.004090469555946914
+      volume_period: 29
+      volume_threshold: 1.8494905163455522
+      signal_threshold: 0.6243929304512476
+      w_trend: 1.032139061939894
+      w_rsi: 2.06317622927253
+      w_stoch: 2.4908517185054992
+      w_macd: 1.441467209530412
+      w_bb: 0.01129364410182987
+      w_momentum: 0.20003679281459127
+      w_volume: 0.82347260647812
+      use_multitf_filter: false
+      sl_atr: 0.8053022529309593
+      tp_atr: 1.4198019212041249

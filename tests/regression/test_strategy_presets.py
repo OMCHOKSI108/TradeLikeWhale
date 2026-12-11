@@ -19,7 +19,8 @@ def test_all_existing_strategy_presets_are_preserved():
                 "strategy.md",
                 "default.json",
                 "schema.json",
-                "implementation.py",
+                "python/strategy_v1.py",
                 "changelog.md",
             ]
         )
+        assert not (Path("strategies") / name / "implementation.py").exists()

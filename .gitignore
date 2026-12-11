@@ -6,6 +6,7 @@ venv/
 __pycache__/
 /models/
 node_modules/
+node_modules/.cache/
 .next/
 .pytest_cache/
 .mypy_cache/
@@ -40,3 +41,8 @@ reports/*/equity.csv
 reports/*/drawdown.csv
 reports/portfolio_*/portfolio_equity.csv
 reports/portfolio_*/portfolio_drawdown.csv
+
+# v2 generated datasets and reports. Existing tracked historical artifacts are
+# intentionally preserved until the hash/regeneration migration is approved.
+data/
+reports/

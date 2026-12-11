@@ -1,0 +1,10 @@
+id: MomentumBreakoutV1
+version: "1.0"
+status: backtesting
+implementation: python/strategy_v1.py
+runtime: strategies.runtime:EnsembleLiveStrategy
+artifacts:
+  pinescript: null
+  mql5: null
+symbols: [EURUSD, GBPUSD]
+timeframes: [15min]

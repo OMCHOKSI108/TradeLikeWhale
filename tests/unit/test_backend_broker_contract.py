@@ -5,6 +5,7 @@ from core.contracts.trading import OrderResult as LegacyOrderResult
 from integrations.delta.broker import DeltaBroker
 from integrations.mt5.client.broker import GatewayBroker
 from integrations.paper.broker import PaperBroker
+from integrations.paper.market_data import PaperMarketData
 
 
 def test_backend_broker_contract_preserves_existing_order_models():
@@ -30,6 +31,13 @@ def test_broker_adapters_expose_the_v2_neutral_operations():
         assert callable(adapter.positions)
 
 
+def test_paper_broker_keeps_market_data_surface_in_dedicated_mixin():
+    assert issubclass(PaperBroker, PaperMarketData)
+    broker = PaperBroker()
+    assert broker.symbols()
+    assert broker.metadata("EURUSD")["digits"] == 5
+
+
 def test_order_result_normalization_maps_broker_payloads_to_safe_states():
     assert normalize_order_result("req-1", {"state": "filled", "id": 17}) == OrderResult(
         "req-1", "accepted", "17"
@@ -43,15 +51,29 @@ def test_order_result_normalization_maps_broker_payloads_to_safe_states():
 
 
 def test_paper_mutations_return_normalized_order_results():
-    broker = PaperBroker(state={
-        "balance": 10000,
-        "positions": {"7": {
-            "ticket": 7, "symbol": "EURUSD", "type": "BUY", "volume": 0.01,
-            "price": 1.1, "open_price": 1.1, "sl": 1.0, "tp": 1.2,
-            "profit": 0.0, "strategy": "test", "time": "2025-01-01T00:00:00+00:00",
-        }},
-        "history": [], "requests": {}, "quotes": {"EURUSD": {"bid": 1.1, "ask": 1.1001}},
-    })
+    broker = PaperBroker(
+        state={
+            "balance": 10000,
+            "positions": {
+                "7": {
+                    "ticket": 7,
+                    "symbol": "EURUSD",
+                    "type": "BUY",
+                    "volume": 0.01,
+                    "price": 1.1,
+                    "open_price": 1.1,
+                    "sl": 1.0,
+                    "tp": 1.2,
+                    "profit": 0.0,
+                    "strategy": "test",
+                    "time": "2025-01-01T00:00:00+00:00",
+                }
+            },
+            "history": [],
+            "requests": {},
+            "quotes": {"EURUSD": {"bid": 1.1, "ask": 1.1001}},
+        }
+    )
     assert broker.modify("7", 1.05, 1.15) == OrderResult("7", "accepted", "7")
     assert broker.close("7") == OrderResult("7", "accepted", "7")
     assert broker.close("missing") == OrderResult("missing", "rejected")

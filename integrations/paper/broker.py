@@ -6,9 +6,10 @@ from typing import Any
 
 from backend.brokers.base import OrderIntent, OrderResult
 from core.risk.orders import validate_order
+from integrations.paper.market_data import PaperMarketData
 
 
-class PaperBroker:
+class PaperBroker(PaperMarketData):
     name = "paper"
 
     def __init__(self, balance: float = 10000, state: dict[str, Any] | None = None) -> None:
@@ -24,23 +25,8 @@ class PaperBroker:
             }
         )
 
-    def symbols(self) -> list[str]:
-        return ["EURUSD", "GBPUSD", "USDJPY", "BTCUSD#", "ETHUSD#"]
-
     def account_id(self) -> str:
         return "paper"
-
-    def metadata(self, symbol: str) -> dict[str, float | int]:
-        digits = 2 if symbol.startswith(("BTC", "ETH", "GOLD", "XAU")) else (3 if "JPY" in symbol else 5)
-        point = 10 ** -digits
-        return {
-            "volume_min": 0.01, "volume_max": 100.0, "volume_step": 0.01,
-            "tick_size": point, "tick_value": point, "contract_size": self.contract_size(symbol),
-            "digits": digits, "point": point,
-        }
-
-    def symbol_info(self, symbol: str) -> dict[str, float | int]:
-        return self.metadata(symbol)
 
     def place(self, intent: OrderIntent) -> OrderResult:
         return self.submit(intent)
@@ -157,24 +143,3 @@ class PaperBroker:
         unrealized = sum(position["profit"] for position in self.positions())
         balance = float(self.state["balance"])
         return {"balance": balance, "equity": balance + unrealized, "margin_level": 0.0}
-
-    def quotes(self, symbols: list[str]) -> list[dict[str, Any]]:
-        refs, items = self.state.get("day_references", {}), []
-        for symbol in symbols[:50]:
-            q = self.state["quotes"].get(symbol)
-            if not q:
-                items.append({"symbol": symbol, "available": False})
-                continue
-            bid, ask = float(q["bid"]), float(q["ask"])
-            digits = 2 if symbol.startswith(("BTC", "ETH", "GOLD", "XAU")) else (3 if "JPY" in symbol else 5)
-            ref = float(refs.get(symbol, bid) or bid)
-            change = round(bid - ref, digits)
-            items.append({
-                "symbol": symbol, "broker_symbol": symbol, "available": True,
-                "bid": bid, "ask": ask, "price": bid, "digits": digits,
-                "spread": round(max(0.0, ask - bid), digits), "description": symbol,
-                "day_open": ref, "prev_close": ref, "change": change,
-                "change_percent": round((change / ref) * 100, 4) if ref else 0.0,
-                "server_time": int(datetime.now(UTC).timestamp()),
-            })
-        return items

@@ -3,7 +3,7 @@
 import json
 from hashlib import sha256
 
-from backtester.report import write_reports
+from backtester.report import build_report, write_reports
 from research.backtesting.workflow.engine import run
 from tests.unit.backtest_support import config, make_frame
 
@@ -20,6 +20,12 @@ def test_report_writer_emits_markdown_and_reproduction_manifest(tmp_path):
     assert manifest["engine"] == "backtester"
     assert manifest["config_hash"].startswith("sha256:")
     assert manifest["dataset"]["path"] == "<in-memory>"
+
+
+def test_canonical_report_identifies_the_backtester_engine():
+    report = build_report(run(config(), frame=make_frame(420)), "crypto")
+
+    assert report["engine"] == "backtester"
 
 
 def test_run_manifest_hashes_yaml_declared_strategy_source(tmp_path):

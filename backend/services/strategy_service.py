@@ -83,7 +83,7 @@ def backtest_runs(name: str) -> list[dict[str, Any]]:
         if not isinstance(report, dict):
             continue
         if (
-            report.get("engine") != "research.backtesting.workflow"
+            report.get("engine") not in {"research.backtesting.workflow", "backtester"}
             or report.get("strategy") != name
         ):
             continue

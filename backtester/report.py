@@ -63,7 +63,7 @@ def build_report(
             strategy_version = None
     report = {
         "schema_version": 1,
-        "engine": "research.backtesting.workflow",
+        "engine": "backtester",
         "simulation_only": True,
         "live_trading": False,
         "strategy": config.strategy or "custom",

@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from backtester import BacktestConfig, BacktestResult, History, build_report, run
 from research.backtesting.workflow.engine import (
     BacktestResult as LegacyBacktestResult,
@@ -12,3 +14,13 @@ def test_backtester_exports_the_existing_workflow_without_duplicate_engine_logic
     assert BacktestConfig.__module__ == "backtester.config"
     assert History.__module__ == "backtester.data"
     assert build_report.__module__ == "backtester.report"
+
+
+def test_backtester_execution_owns_position_sizing_helpers():
+    source = Path("backtester/execution.py").read_text()
+    assert "research.backtesting.workflow.sizing" not in source
+    from backtester.sizing import fixed_volume, risk_volume, stop_distance
+
+    assert fixed_volume(0.019, step=0.01, minimum=0.01, maximum=100) == 0.01
+    assert risk_volume(10000, 0.01, 100, 1, step=0.01, minimum=0.01, maximum=100) == 1.0
+    assert stop_distance(2.0, 1.5) == 3.0

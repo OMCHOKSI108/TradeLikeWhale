@@ -6,8 +6,8 @@ import pandas as pd
 
 from backtester.config import BacktestConfig
 from backtester.data import History, validate_frame
+from backtester.sizing import fixed_volume, risk_volume, stop_distance
 from research.backtesting.workflow.account import Simulator
-from research.backtesting.workflow.sizing import fixed_volume, risk_volume, stop_distance
 
 
 def memory_history(frame: pd.DataFrame, config: BacktestConfig) -> History:

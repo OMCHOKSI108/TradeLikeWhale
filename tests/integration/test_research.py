@@ -3,6 +3,12 @@ from pathlib import Path
 import pytest
 
 from apps.worker.research.jobs import execute
+from tests.artifacts import skip_without
+
+pytestmark = skip_without(
+    "data/15min_time/EURUSD_15min.csv",
+    "data/1hr_time/BTCUSD#_1hr.csv",
+)
 
 
 @pytest.mark.parametrize("kind", ["backtest", "ma_atr"])

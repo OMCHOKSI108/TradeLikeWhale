@@ -3,10 +3,17 @@
 import json
 from pathlib import Path
 
+import pytest
+
+from tests.artifacts import missing_artifacts, requires_artifacts
+
 GOLDEN = json.loads(Path("tests/fixtures/v2_golden_results.json").read_text())
 
 
 def test_stored_golden_results_are_present_and_unchanged():
+    missing = missing_artifacts([item["path"] for item in GOLDEN["stored"]])
+    if missing:
+        pytest.skip("untracked report artifacts missing: " + ", ".join(missing))
     for item in GOLDEN["stored"]:
         report = json.loads(Path(item["path"]).read_text())
         for key, expected in item["expected"].items():
@@ -26,6 +33,10 @@ def test_golden_fixture_covers_each_engine_family():
     }
 
 
+@requires_artifacts(
+    "data/15min_time/EURUSD_15min.csv",
+    "data/1hr_time/BTCUSD#_1hr.csv",
+)
 def test_generated_golden_results_match_current_engine_outputs(tmp_path, monkeypatch):
     from apps.worker.research.jobs import execute
 

@@ -4,6 +4,7 @@ import pandas as pd
 import pytest
 
 from research.backtesting.workflow.data import DataUnavailable, load_history
+from tests.artifacts import requires_artifacts
 
 HEADER = "ts,open,high,low,close,volume\n"
 
@@ -77,6 +78,7 @@ def test_retired_and_unknown_symbols_are_rejected(tmp_path):
         load_history("AUDUSD", "1hr", data_dir=tmp_path)
 
 
+@requires_artifacts("data/15min_time/XAUUSD_15min.csv")
 def test_missing_xau_30min_history_is_derived_from_complete_15min_pairs():
     history = load_history("XAUUSD", "30min", data_dir="data")
 

@@ -1,6 +1,7 @@
 from types import SimpleNamespace
 
 import pandas as pd
+import pytest
 
 from apps.worker.trading.evaluate import _closed_bar_start, _risk_volume
 from core.strategies.live import build_strategy
@@ -9,7 +10,22 @@ from core.strategies.trendline.implementation import TrendlineStrategy
 
 def test_build_strategy_dispatches_by_name():
     assert isinstance(build_strategy("TrendlineBreakTrendVol", {}), TrendlineStrategy)
-    assert build_strategy("EnsembleBestStrategy", {}).__class__.__name__ == "EnsembleLiveStrategy"
+    ensemble = build_strategy("EnsembleBestStrategy", {})
+    assert ensemble.__class__.__name__ == "EnsembleLiveStrategy"
+    assert ensemble.__class__.__module__ == "strategies.runtime"
+
+
+def test_build_strategy_fails_closed_for_unknown_named_strategy():
+    with pytest.raises(ValueError, match="Unknown strategy"):
+        build_strategy("does-not-exist", {})
+
+
+def test_build_strategy_preserves_legacy_none_fallback():
+    assert build_strategy(None, {}).__class__.__name__ == "EnsembleLiveStrategy"
+
+
+def test_build_strategy_preserves_the_persisted_technical_ensemble_alias():
+    assert build_strategy("Technical_Ensemble", {}).__class__.__name__ == "EnsembleLiveStrategy"
 
 
 def test_trendline_adapter_holds_without_enough_history():

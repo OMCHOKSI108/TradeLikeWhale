@@ -17,65 +17,18 @@ Two capital modes:
 The module never touches a broker: it consumes local bid/ask frames.
 """
 
-from dataclasses import dataclass, field
-
 import pandas as pd
 
+from research.backtesting.trendline.bar import Bar as _Bar  # noqa: F401
 from research.backtesting.trendline.breaker import DrawdownBreaker
-from research.backtesting.trendline.execution import close_position, open_position
-from research.backtesting.trendline.models import OpenPosition, PortfolioResult
+from research.backtesting.trendline.execution import close_position
+from research.backtesting.trendline.models import PortfolioResult
 from research.backtesting.trendline.params import TrendlineParams
+from research.backtesting.trendline.partial import maybe_partial as _maybe_partial  # noqa: F401
+from research.backtesting.trendline.portfolio_execution import process_group as _process_group
+from research.backtesting.trendline.portfolio_reporting import monthly_rows as _monthly_rows
+from research.backtesting.trendline.portfolio_state import PortfolioState as _State
 from research.backtesting.trendline.signals import prepare
-from research.backtesting.trendline.simulate import _Bar, _maybe_partial
-from research.backtesting.trendline.stops import resolve_exit, update_trailing
-
-ARRAYS = (
-    "open",
-    "high",
-    "low",
-    "close",
-    "ask_open",
-    "ask_high",
-    "ask_low",
-    "ask_close",
-)
-
-
-@dataclass
-class _State:
-    symbol: str
-    params: TrendlineParams
-    data: pd.DataFrame
-    arrays: dict = field(default_factory=dict)
-    signals: dict = field(default_factory=dict)
-    position: OpenPosition | None = None
-    pending: dict | None = None
-    mark: float = 0.0
-    last_index: int = 0
-
-    def __post_init__(self) -> None:
-        self.arrays = {name: self.data[name].to_numpy() for name in ARRAYS}
-        self.signals = {
-            "buy": self.data["signal_buy"].to_numpy(),
-            "sell": self.data["signal_sell"].to_numpy(),
-            "warmup": self.data["warmup"].to_numpy(),
-            "atr_sl": self.data["atr_sl"].to_numpy(),
-            "atr_trail": self.data["atr_trail"].to_numpy(),
-            "last_ph": self.data["last_ph"].to_numpy(),
-            "last_pl": self.data["last_pl"].to_numpy(),
-            "times": self.data["ts"].dt.strftime("%Y-%m-%d %H:%M:%S").to_numpy(),
-            "stamps": pd.DatetimeIndex(pd.to_datetime(self.data["ts"], utc=True)),
-            "weekday": pd.to_datetime(self.data["ts"], utc=True).dt.dayofweek.to_numpy(),
-        }
-        self.last_index = len(self.data) - 1
-        self.mark = float(self.arrays["close"][0]) if len(self.data) else 0.0
-
-    def floating(self) -> float:
-        pos = self.position
-        if pos is None:
-            return 0.0
-        direction = 1.0 if pos.side == "BUY" else -1.0
-        return (self.mark - pos.entry_price) * direction * self.params.contract_size * pos.volume
 
 
 def run_portfolio(
@@ -157,94 +110,10 @@ def run_portfolio(
 
         breaker.clear_if_expired(stamp_ns)
 
-        # Pass 1: fill pending orders, then manage open positions.
-        for _ts, symbol, i in group:
-            state = states[symbol]
-            bar = _Bar(i, state.arrays)
-            spread = state.arrays["ask_open"][i] - state.arrays["open"][i]
-            time_label = state.signals["times"][i]
-            blocked = bool(state.signals["weekday"][i] in state.params.no_trade_weekdays)
-
-            if state.pending is not None and state.position is None:
-                side = state.pending["side"]
-                if blocked:
-                    skipped.append(
-                        {
-                            "time": time_label,
-                            "symbol": symbol,
-                            "side": side,
-                            "reason": "no-trade day",
-                        }
-                    )
-                elif breaker.paused:
-                    skipped.append(
-                        {
-                            "time": time_label,
-                            "symbol": symbol,
-                            "side": side,
-                            "reason": "circuit_breaker",
-                        }
-                    )
-                elif (
-                    state.params.max_spread_points > 0
-                    and spread > state.params.max_spread_points * state.params.point
-                ):
-                    skipped.append(
-                        {"time": time_label, "symbol": symbol, "side": side, "reason": "spread"}
-                    )
-                else:
-                    state.position = open_position(
-                        side,
-                        i,
-                        time_label,
-                        bar,
-                        state.pending,
-                        balance,
-                        state.params,
-                        spread,
-                        skipped,
-                        equity=equity_now(),
-                        used_margin=used_margin(),
-                        open_risk=open_risk(),
-                    )
-                state.pending = None
-
-            pos = state.position
-            if pos is not None:
-                hit = resolve_exit(pos, bar)
-                if hit is not None:
-                    trade, balance = close_position(
-                        pos, hit[1], time_label, hit[0], i, balance, state.params
-                    )
-                    trades.append(trade)
-                    state.position = None
-                    pos = None
-                elif i == state.last_index:
-                    close_px = bar.bid_close if pos.side == "BUY" else bar.ask_close
-                    trade, balance = close_position(
-                        pos, close_px, time_label, "END", i, balance, state.params
-                    )
-                    trades.append(trade)
-                    state.position = None
-                    pos = None
-
-            if pos is not None and state.params.partial_close_r > 0 and not pos.partial_done:
-                leg = _maybe_partial(pos, bar, i, time_label, state.params, balance)
-                if leg is not None:
-                    trades.append(leg)
-                    balance += leg.net_pnl
-
-            if pos is not None:
-                update_trailing(
-                    pos,
-                    bar,
-                    state.params,
-                    state.arrays["ask_close"][i] - state.arrays["close"][i],
-                    float(state.signals["atr_trail"][i]),
-                )
-                state.mark = bar.bid_close if pos.side == "BUY" else bar.ask_close
-            else:
-                state.mark = bar.close
+        balance = _process_group(
+            group, states, breaker, skipped, trades, balance,
+            equity_now, used_margin, open_risk,
+        )
 
         # Pass 2: new closed-bar signals become next-bar pendings.
         for _ts, symbol, i in group:
@@ -287,59 +156,7 @@ def run_portfolio(
         # Rolling drawdown breaker on shared equity.
         breaker.update(stamp, stamp_ns, equity)
 
-    starts: dict[str, float] = {}
-    ends: dict[str, float] = {}
-    eq_peak: dict[str, float] = {}
-    eq_trough: dict[str, float] = {}
-    for point in curve:
-        month = point["time"][:7]
-        starts.setdefault(month, point["balance"])
-        ends[month] = point["balance"]
-        # Peak-to-trough in chronological order: a month that only rises must
-        # show 0 drawdown, so the running peak has to be taken first.
-        running_peak = max(eq_peak.get(month, point["equity"]), point["equity"])
-        eq_peak[month] = running_peak
-        if running_peak > 0:
-            depth = 100.0 * (point["equity"] / running_peak - 1.0)
-            eq_trough[month] = min(eq_trough.get(month, 0.0), depth)
-
-    trade_months: dict[str, list] = {}
-    for trade in trades:
-        trade_months.setdefault(trade.exit_time[:7], []).append(trade)
-    skip_months: dict[str, dict[str, int]] = {}
-    for row in skipped:
-        bucket = skip_months.setdefault(row["time"][:7], {})
-        bucket[row["reason"]] = bucket.get(row["reason"], 0) + 1
-
-    monthly = []
-    for month in sorted(starts):
-        legs = trade_months.get(month, [])
-        entries = [t for t in legs if t.exit_reason != "PARTIAL"]
-        wins = [t for t in entries if t.net_pnl > 0]
-        losses = [t for t in entries if t.net_pnl < 0]
-        gross_profit = sum(t.net_pnl for t in wins)
-        gross_loss = -sum(t.net_pnl for t in losses)
-        start = starts[month]
-        end = ends[month]
-        monthly.append(
-            {
-                "month": month,
-                "start_balance": round(start, 4),
-                "end_balance": round(end, 4),
-                "net_pnl": round(end - start, 4),
-                "return_pct": round(100.0 * (end / start - 1.0), 4) if start else 0.0,
-                "trades": len(entries),
-                "partial_legs": len(legs) - len(entries),
-                "wins": len(wins),
-                "losses": len(losses),
-                "win_rate": round(100.0 * len(wins) / len(entries), 2) if entries else 0.0,
-                "profit_factor": round(gross_profit / gross_loss, 4)
-                if gross_loss
-                else (round(gross_profit, 4) if gross_profit else 0.0),
-                "max_intramonth_dd_pct": round(eq_trough.get(month, 0.0), 4),
-                "skipped": skip_months.get(month, {}),
-            }
-        )
+    monthly = _monthly_rows(curve, trades, skipped)
 
     return PortfolioResult(
         params=params,

@@ -64,3 +64,11 @@ def finish(identifier, result, status="completed"):
             raise ValueError("Unknown command identifier")
         row.status = status
         row.result = result
+
+
+def get_for_user(identifier, email):
+    """Return a command only when it belongs to the requesting user."""
+    with SessionLocal() as db:
+        return (
+            db.query(Command).filter(Command.id == identifier, Command.user_email == email).first()
+        )

@@ -1,7 +1,3 @@
-import json
-import os
-import re
-from pathlib import Path
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -10,24 +6,22 @@ from pydantic import BaseModel, Field
 
 from apps.api.auth import verify_token
 from apps.api.routes.control import command
+from backend.services.backtest_service import (
+    RUN_FILES,
+    ReportNotFound,
+    RunNotFound,
+    list_datasets,
+    list_reports,
+    list_runs,
+    read_json,
+    report_file,
+    run_directory,
+)
 from core.strategies.parameters import validate_parameters
 from research.backtesting.contract_specs import SYMBOL_SPECS
 from shared.persistence.state import read_state
 
 router = APIRouter()
-
-# Files a stored run is allowed to serve. Anything else in the folder (or any
-# path traversal attempt) is rejected.
-RUN_FILES = {
-    "manifest.json",
-    "summary.json",
-    "detail.json",
-    "trades.csv",
-    "equity.csv",
-    "job.json",
-    "reproduce.sh",
-}
-RUN_ID = r"^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"
 
 
 class ResearchJob(BaseModel):
@@ -97,22 +91,15 @@ def status(email=Depends(verify_token)):
 
 @router.get("/reports")
 def reports(email=Depends(verify_token)):
-    root = Path(os.getenv("REPORTS_DIR", "reports"))
-    return {
-        "reports": [
-            {"name": p.name, "bytes": p.stat().st_size}
-            for p in sorted(root.glob("*"))
-            if p.is_file() and p.suffix in {".json", ".csv"}
-        ]
-    }
+    return {"reports": list_reports()}
 
 
 @router.get("/reports/{name}")
 def report(name: str, email=Depends(verify_token)):
-    root = Path(os.getenv("REPORTS_DIR", "reports")).resolve()
-    path = (root / name).resolve()
-    if path.parent != root or path.suffix not in {".json", ".csv"} or not path.is_file():
-        raise HTTPException(404, "Report not found")
+    try:
+        path = report_file(name)
+    except ReportNotFound as error:
+        raise HTTPException(404, str(error)) from error
     return FileResponse(path, filename=path.name)
 
 
@@ -122,79 +109,9 @@ def report(name: str, email=Depends(verify_token)):
 # --------------------------------------------------------------------------- #
 
 
-# Every engine writes its own folder under reports/; a stored run id is unique
-# across engines, so lookups just search each root in turn.
-ENGINE_ROOTS = (("trendline", "BACKTEST_DIR"), ("pdhl", "PDHL_BACKTEST_DIR"))
-
-
-def _runs_roots() -> list[Path]:
-    reports = Path(os.getenv("REPORTS_DIR", "reports"))
-    roots = []
-    for folder, variable in ENGINE_ROOTS:
-        configured = os.getenv(variable)
-        roots.append(Path(configured) if configured else reports / folder)
-    return roots
-
-
-def _read_json(path: Path) -> dict:
-    with path.open() as handle:
-        return json.load(handle)
-
-
-def _run_directory(run_id: str) -> Path:
-    if not re.fullmatch(RUN_ID, run_id):
-        raise HTTPException(404, "Run not found")
-    for candidate in _runs_roots():
-        root = candidate.resolve()
-        directory = (root / run_id).resolve()
-        if directory.parent == root and directory.is_dir():
-            return directory
-    raise HTTPException(404, "Run not found")
-
-
 @router.get("/research/backtests/datasets")
 def backtest_datasets(email=Depends(verify_token)):
-    """Symbols/timeframes that actually have a CSV on disk."""
-    root = Path(os.getenv("DATA_DIR", "data"))
-    found: dict[tuple[str, str], dict] = {}
-    for folder in sorted(root.glob("*_time")):
-        timeframe = folder.name[: -len("_time")]
-        suffix = f"_{timeframe}"
-        for path in sorted(folder.glob("*.csv")):
-            on_disk = path.stem
-            if on_disk.endswith(suffix):
-                on_disk = on_disk[: -len(suffix)]
-            if on_disk not in SYMBOL_SPECS and f"{on_disk}#" in SYMBOL_SPECS:
-                on_disk = f"{on_disk}#"
-            key = (on_disk.rstrip("#"), timeframe)
-            spec = SYMBOL_SPECS.get(on_disk.rstrip("#"))
-            # Prefer the plain symbol file (XAUUSD over XAUUSD#); both resolve
-            # to the same contract spec, the plain one carries real asks.
-            if key in found and on_disk.endswith("#"):
-                continue
-            found[key] = {
-                "symbol": on_disk,
-                "timeframe": timeframe,
-                "bytes": path.stat().st_size,
-                "supported": spec is not None,
-                "ask_source": spec["ask_source"] if spec else None,
-            }
-    datasets = [found[key] for key in sorted(found)]
-    # Higher traded timeframes are built on demand from the M15 feed (see
-    # research/backtesting/feed.py), so advertise them wherever a supported M15
-    # file exists and no native file shadows it.
-    present = {(row["symbol"].rstrip("#"), row["timeframe"]) for row in datasets}
-    derived = []
-    for row in datasets:
-        base = row["symbol"].rstrip("#")
-        if row["timeframe"] != "15min" or not row["supported"]:
-            continue
-        for timeframe in ("30min", "1hr", "4hr"):
-            if (base, timeframe) in present:
-                continue
-            derived.append({**row, "timeframe": timeframe, "derived_from": "15min"})
-            present.add((base, timeframe))
-    datasets = sorted(datasets + derived, key=lambda row: (row["symbol"], row["timeframe"]))
+    datasets = list_datasets()
     return {
         "datasets": datasets,
         "presets": [
@@ -210,34 +127,32 @@ def backtest_datasets(email=Depends(verify_token)):
 
 @router.get("/research/backtests")
 def backtest_runs(email=Depends(verify_token)):
-    runs = []
-    for root in _runs_roots():
-        for manifest in sorted(root.glob("*/manifest.json")):
-            try:
-                runs.append(_read_json(manifest))
-            except (OSError, ValueError):
-                continue
-    runs.sort(key=lambda item: item.get("created_at") or "", reverse=True)
-    return {"runs": runs}
+    return {"runs": list_runs()}
 
 
 @router.get("/research/backtests/{run_id}")
 def backtest_detail(run_id: str, email=Depends(verify_token)):
-    directory = _run_directory(run_id)
+    try:
+        directory = run_directory(run_id)
+    except RunNotFound as error:
+        raise HTTPException(404, str(error)) from error
     detail = directory / "detail.json"
     if detail.is_file():
-        return _read_json(detail)
+        return read_json(detail)
     manifest = directory / "manifest.json"
     if not manifest.is_file():
         raise HTTPException(404, "Run not found")
-    return {"manifest": _read_json(manifest)}
+    return {"manifest": read_json(manifest)}
 
 
 @router.get("/research/backtests/{run_id}/files/{name}")
 def backtest_file(run_id: str, name: str, email=Depends(verify_token)):
     if name not in RUN_FILES:
         raise HTTPException(404, "File not found")
-    directory = _run_directory(run_id)
+    try:
+        directory = run_directory(run_id)
+    except RunNotFound as error:
+        raise HTTPException(404, str(error)) from error
     path = directory / name
     if not path.is_file():
         raise HTTPException(404, "File not found")

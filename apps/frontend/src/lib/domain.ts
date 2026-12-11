@@ -7,7 +7,10 @@ export interface UserConfiguration {
   is_running: boolean;
   active_strategy_name?: string | null;
   trading_mode: 'paper' | 'live';
+  trading_provider: 'mt5' | 'delta';
   trading_enabled: boolean;
+  mt5_trading_enabled: boolean;
+  delta_trading_enabled: boolean;
   allow_live_trading: boolean;
   risk_per_trade: number;
   max_positions: number;

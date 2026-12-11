@@ -19,6 +19,8 @@ class Settings:
     environment: str = "development"
     trading_mode: Literal["paper", "live"] = "paper"
     trading_enabled: bool = False
+    mt5_trading_enabled: bool = True
+    delta_trading_enabled: bool = False
     allow_live_trading: bool = False
     risk_per_trade: float = 0.01
     max_positions: int = 5
@@ -61,6 +63,8 @@ class Settings:
             environment=environment,
             trading_mode=cast(Literal["paper", "live"], mode),
             trading_enabled=boolean(values, "TRADING_ENABLED"),
+            mt5_trading_enabled=boolean(values, "MT5_TRADING_ENABLED", True),
+            delta_trading_enabled=boolean(values, "DELTA_TRADING_ENABLED", False),
             allow_live_trading=boolean(values, "ALLOW_LIVE_TRADING"),
             risk_per_trade=risk,
             max_positions=positions,

@@ -16,19 +16,23 @@ already produced. If a value is missing it is written as null rather than being
 filled in with a guess.
 """
 
-import json
-import math
-import re
-from collections.abc import Callable
 from dataclasses import asdict
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any
 
-import numpy as np
 import pandas as pd
 
-SAFE_ID = re.compile(r"[^A-Za-z0-9_.-]+")
+from backtester import artifacts as _artifact_values
+from backtester.artifacts import (
+    bucket,
+    equity_series,
+    extremes,
+    metrics,
+    write_json,
+)
+
+plain = _artifact_values.plain
+safe_run_id = _artifact_values.safe_run_id
 
 FILES = {
     "manifest": "manifest.json",
@@ -39,120 +43,6 @@ FILES = {
     "config": "job.json",
     "reproduce": "reproduce.sh",
 }
-
-
-def safe_run_id(identifier: Any) -> str:
-    cleaned = SAFE_ID.sub("_", str(identifier)).strip("._")
-    return (cleaned or "run")[:80]
-
-
-def bucket(trades, key: Callable[[Any], str]) -> list[dict]:
-    """Net PnL / counts grouped by an arbitrary key (day, month, year)."""
-    rows: dict[str, dict] = {}
-    for trade in trades:
-        entry = rows.setdefault(key(trade), {"net": 0.0, "trades": 0, "wins": 0})
-        entry["net"] += float(trade.net_pnl)
-        entry["trades"] += 1
-        entry["wins"] += int(trade.net_pnl > 0)
-    out = []
-    for name in sorted(rows):
-        entry = rows[name]
-        n = entry["trades"]
-        out.append(
-            {
-                "key": name,
-                "net_pnl": round(entry["net"], 2),
-                "trades": n,
-                "wins": entry["wins"],
-                "losses": n - entry["wins"],
-                "win_rate": round(100.0 * entry["wins"] / n, 2) if n else 0.0,
-                "avg_pnl": round(entry["net"] / n, 2) if n else 0.0,
-            }
-        )
-    return out
-
-
-def equity_series(curve: list[dict], limit: int = 1200) -> list[dict]:
-    """Down-sample the per-bar curve for the chart, keeping the first/last bars."""
-    points = curve if len(curve) <= limit else curve[:: max(1, len(curve) // limit)]
-    if points and points[-1] is not curve[-1]:
-        points = [*points, curve[-1]]
-    peak = 0.0
-    out = []
-    for point in points:
-        equity = point["equity"]
-        peak = max(peak, equity)
-        out.append(
-            {
-                "time": point["time"],
-                "balance": round(point["balance"], 2),
-                "equity": round(equity, 2),
-                "drawdown_pct": round(100.0 * (equity - peak) / peak, 3) if peak else 0.0,
-            }
-        )
-    return out
-
-
-def extremes(trades) -> dict:
-    if not trades:
-        return {}
-    best = max(trades, key=lambda t: t.net_pnl)
-    worst = min(trades, key=lambda t: t.net_pnl)
-    best_r = max(trades, key=lambda t: t.r_multiple)
-    worst_r = min(trades, key=lambda t: t.r_multiple)
-    return {
-        "best_trade": asdict(best),
-        "worst_trade": asdict(worst),
-        "best_r": asdict(best_r),
-        "worst_r": asdict(worst_r),
-        "max_win": round(best.net_pnl, 2),
-        "max_loss": round(worst.net_pnl, 2),
-    }
-
-
-def metrics(summary: dict) -> dict:
-    keys = (
-        "net_profit",
-        "return_pct",
-        "profit_factor",
-        "max_drawdown",
-        "max_drawdown_pct",
-        "total_trades",
-        "win_rate",
-        "expectancy",
-        "total_r",
-        "sharpe",
-        "exposure_pct",
-        "positive_months",
-        "total_months",
-        "max_losing_streak",
-        "best_trade",
-        "worst_trade",
-    )
-    return {key: summary.get(key) for key in keys}
-
-
-def plain(value: Any) -> Any:
-    """Recursively convert numpy/pandas scalars so ``json`` accepts them."""
-    if isinstance(value, dict):
-        return {str(key): plain(item) for key, item in value.items()}
-    if isinstance(value, (list, tuple)):
-        return [plain(item) for item in value]
-    if isinstance(value, np.ndarray):
-        return [plain(item) for item in value.tolist()]
-    if isinstance(value, np.generic):
-        value = value.item()
-    if isinstance(value, pd.Timestamp):
-        return value.isoformat()
-    if isinstance(value, float) and not math.isfinite(value):
-        return None
-    return value
-
-
-def write_json(path: Path, value: Any) -> None:
-    temporary = path.with_suffix(path.suffix + ".tmp")
-    temporary.write_text(json.dumps(plain(value), allow_nan=False, indent=2))
-    temporary.replace(path)
 
 
 def _costs(params, spread_note: str) -> dict:

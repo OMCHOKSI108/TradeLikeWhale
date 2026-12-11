@@ -1,0 +1,15 @@
+paper:
+  spread_bps: 0.0
+  slippage_bps: 0.0
+  commission_per_lot: 0.0
+  funding_per_lot_per_day: 0.0
+mt5:
+  spread_bps: 2.0
+  slippage_bps: 1.0
+  commission_per_lot: 7.0
+  funding_per_lot_per_day: 0.0
+delta:
+  spread_bps: 5.0
+  slippage_bps: 2.0
+  commission_per_lot: 0.0
+  funding_per_lot_per_day: 0.0

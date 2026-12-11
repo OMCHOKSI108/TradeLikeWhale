@@ -1,9 +1,7 @@
-import json
-from pathlib import Path
 from typing import Any
 
 from core.strategies.parameters import validate_parameters
-from core.strategies.registry import load, names
+from strategies.registry import load, names, spec
 
 DEFAULTS = {
     "ema_fast": 50,
@@ -17,18 +15,36 @@ DEFAULTS = {
     "tp_atr": 2,
 }
 
+YAML_ALIASES = {"Technical_Ensemble": "EnsembleBestStrategy"}
+
+
+def _yaml_defaults(strategy_name: str, symbol: str) -> tuple[dict[str, Any], str | None]:
+    canonical_name = YAML_ALIASES.get(strategy_name, strategy_name)
+    if canonical_name not in names():
+        return {}, None
+
+    overrides = spec(canonical_name).get("overrides", {})
+    if not isinstance(overrides, dict):
+        return {}, None
+    entry = overrides.get(symbol, {})
+    if not isinstance(entry, dict):
+        return {}, None
+    parameters = entry.get("params", entry)
+    if not isinstance(parameters, dict):
+        return {}, None
+    timeframe = entry.get("timeframe")
+    if timeframe is not None and not isinstance(timeframe, str):
+        raise ValueError(f"Strategy {canonical_name} has an invalid timeframe override")
+    return dict(parameters), timeframe
+
 
 def resolve(config, symbol, document=None):
     parameters: dict[str, Any] = DEFAULTS.copy()
     timeframe = "1hr"
-    report = Path("reports/startegy.json")
-    if report.is_file():
-        original = json.loads(report.read_text())
-        entry = original.get(
-            symbol, original.get(symbol.replace("#", "").replace(".m", "").replace("c", ""), {})
-        )
-        parameters.update(entry.get("params", entry))
-        timeframe = entry.get("best_timeframe", timeframe)
+    yaml_parameters, yaml_timeframe = _yaml_defaults(config.active_strategy_name, symbol)
+    parameters.update(yaml_parameters)
+    if yaml_timeframe is not None:
+        timeframe = yaml_timeframe
     if document is None and config.active_strategy_name in names():
         document = load(config.active_strategy_name)
     if document:

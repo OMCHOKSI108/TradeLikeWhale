@@ -9,35 +9,49 @@ logger = logging.getLogger(__name__)
 DEFAULT_WATCHLIST = ["EURUSD", "GBPUSD", "USDJPY", "BTCUSD#", "ETHUSD#", "GOLD.i#"]
 
 
+def _source(runtime) -> str:
+    return "delta" if getattr(runtime.broker, "name", "mt5") == "delta" else "mt5"
+
+
 def publish_watchlist(runtime, *, force: bool = False) -> None:
     now = time.monotonic()
     if not force and now - getattr(runtime, "last_watchlist_sync", 0.0) < 1.0:
         return
     runtime.last_watchlist_sync = now
-    config = read_state("watchlist", {})
-    symbols = [s for s in (config.get("symbols") or DEFAULT_WATCHLIST) if isinstance(s, str) and s.strip()]
+    source = _source(runtime)
+    config = read_state(f"watchlist:{source}", None)
+    if config is None and source == "mt5":
+        config = read_state("watchlist", {})
+    config = config if isinstance(config, dict) else {}
+    default_symbols = DEFAULT_WATCHLIST if source == "mt5" else []
+    symbols = [
+        s for s in (config.get("symbols") or default_symbols) if isinstance(s, str) and s.strip()
+    ]
     if not symbols:
         symbols = list(DEFAULT_WATCHLIST)
     try:
         items = runtime.broker.quotes(symbols)
-        write_state(
-            "watchlist_quotes",
-            {
-                "items": items,
-                "updated_at": datetime.now(UTC).isoformat(),
-                "mode": runtime.settings.trading_mode,
-                "error": None,
-            },
-        )
+        payload = {
+            "items": items,
+            "updated_at": datetime.now(UTC).isoformat(),
+            "mode": runtime.settings.trading_mode,
+            "error": None,
+        }
+        write_state(f"watchlist_quotes:{source}", payload)
+        if source == "mt5":
+            write_state(
+                "watchlist_quotes",
+                payload,
+            )
     except Exception as error:
         logger.warning("Watchlist quote refresh failed: %s", error)
-        previous = read_state("watchlist_quotes", {})
-        write_state(
-            "watchlist_quotes",
-            {
-                "items": previous.get("items", []),
-                "updated_at": previous.get("updated_at"),
-                "mode": runtime.settings.trading_mode,
-                "error": str(error),
-            },
-        )
+        previous = read_state(f"watchlist_quotes:{source}", {})
+        payload = {
+            "items": previous.get("items", []),
+            "updated_at": previous.get("updated_at"),
+            "mode": runtime.settings.trading_mode,
+            "error": str(error),
+        }
+        write_state(f"watchlist_quotes:{source}", payload)
+        if source == "mt5":
+            write_state("watchlist_quotes", payload)

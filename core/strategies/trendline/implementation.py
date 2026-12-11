@@ -59,14 +59,18 @@ class TrendlineStrategy:
 
     def decide(self, bars) -> dict:
         frame = _engine_frame(bars)
+        prepared = prepare(frame, self.params)
+        return self.decide_prepared(prepared)
+
+    def decide_prepared(self, prepared: pd.DataFrame, index: int = -2) -> dict:
+        """Evaluate one closed bar from a frame prepared once by the caller."""
         result = {"action": "HOLD", "params": self.params, "atr": 0.0}
         # The engine needs enough history for the 2*length swing window, the
         # HTF EMA and the ADX warm-up.
-        if len(frame) < 200:
+        if len(prepared) < 200:
             return result
 
-        prepared = prepare(frame, self.params)
-        bar = prepared.iloc[-2]  # last closed bar; [-1] is still forming
+        bar = prepared.iloc[index]  # last closed bar by default
         atr = float(bar["atr_sl"])
         if not math.isfinite(atr) or atr <= 0:
             return result

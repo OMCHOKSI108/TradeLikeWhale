@@ -53,3 +53,27 @@ def test_failed_reactivation_stops_previously_active_gate():
     with pytest.raises(PermissionError):
         gate.activate(account_id="wrong")
     assert not gate.active
+
+
+def test_activation_requires_the_selected_broker_toggle():
+    settings = Settings.from_env({"TRADING_ENABLED": "true"})
+    settings = replace(settings, mt5_trading_enabled=False)
+
+    with pytest.raises(PermissionError, match="MT5 broker is disabled"):
+        ActivationGate(settings).activate(broker_name="mt5")
+
+
+def test_delta_activation_uses_delta_toggle_and_account_identity():
+    settings = Settings.from_env({"TRADING_MODE": "live", "TRADING_ENABLED": "true"})
+    settings = replace(
+        settings,
+        trading_provider="delta",
+        delta_trading_enabled=True,
+        allow_live_trading=True,
+        delta_account_id="delta-1",
+    )
+    gate = ActivationGate(settings)
+
+    gate.activate(account_id="delta-1", broker_name="delta")
+
+    assert gate.active

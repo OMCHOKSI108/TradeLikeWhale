@@ -56,3 +56,46 @@ def test_disabled_deployment_rejects_start_without_placing_orders(runtime):
     assert runtime.broker.positions() == []
     with SessionLocal() as db:
         assert db.get(Command, "rejected-start").status == "failed"
+
+
+def test_worker_disarms_when_selected_broker_toggle_is_disabled(runtime):
+    enqueue("start", {}, "operator", "broker-start")
+    runtime.tick()
+    assert runtime.gate.active
+
+    config = load_config()
+    config.mt5_trading_enabled = False
+    save_config(config)
+    runtime.tick()
+
+    assert not runtime.gate.active
+    assert load_config().is_running is False
+    assert read_state("worker")["last_error"] == "MT5 broker disabled"
+
+
+def test_worker_reads_persisted_provider_selection_before_paper_start(runtime):
+    config = load_config()
+    config.trading_provider = "delta"
+    config.delta_trading_enabled = True
+    save_config(config)
+
+    runtime.tick()
+
+    assert runtime.settings.trading_provider == "delta"
+    assert runtime.broker.name == "paper"
+
+
+def test_worker_requires_stop_before_switching_provider(runtime):
+    enqueue("start", {}, "operator", "provider-start")
+    runtime.tick()
+    assert runtime.gate.active
+
+    config = load_config()
+    config.trading_provider = "delta"
+    config.delta_trading_enabled = True
+    save_config(config)
+    runtime.tick()
+
+    assert not runtime.gate.active
+    assert load_config().is_running is False
+    assert "before changing broker provider" in read_state("worker")["last_error"]

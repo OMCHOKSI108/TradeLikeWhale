@@ -3,43 +3,16 @@ import re
 import sys
 from pathlib import Path
 
-import bcrypt
-import pytest
-
-from apps.api.main import create_app
 from shared.persistence.database import SessionLocal
-from shared.persistence.migrate import migrate
-from shared.persistence.models import User
 from shared.persistence.models.runtime import Command
-from tests.asgi_client import ASGIClient
-
-
-@pytest.fixture
-def client(tmp_path, monkeypatch):
-    url = f"sqlite:///{tmp_path / 'test.db'}"
-    monkeypatch.setenv("DATABASE_URL", url)
-    migrate(url)
-    with SessionLocal.begin() as db:
-        db.add(
-            User(
-                email="test@example.local",
-                is_active=True,
-                hashed_password=bcrypt.hashpw(b"test-password", bcrypt.gensalt(4)).decode(),
-            )
-        )
-    client = ASGIClient(create_app(url))
-    token = client.post(
-        "/token", data={"username": "test@example.local", "password": "test-password"}
-    )
-    assert token.status_code == 200, token.text
-    client.headers["Authorization"] = f"Bearer {token.json()['access_token']}"
-    yield client
 
 
 def test_api_boots_without_mt5_and_does_not_queue_trades(client):
     assert "MetaTrader5" not in sys.modules
     assert client.get("/health").json()["trading_owner"] == "worker"
+    assert client.get("/api/health").json()["trading_owner"] == "worker"
     assert client.get("/stats").json()["running"] is False
+    assert client.get("/api/stats").json()["running"] is False
     with SessionLocal() as db:
         assert db.query(Command).count() == 0
 
@@ -73,6 +46,13 @@ def test_control_queues_and_deduplicates_without_executing(client):
         ).status_code
         == 409
     )
+
+
+def test_api_namespace_aliases_preserve_control_and_risk_contracts(client):
+    assert client.get("/api/config").status_code == 200
+    assert client.get("/api/risk/status").status_code == 200
+    response = client.post("/api/control", json={"action": "stop"})
+    assert response.status_code == 202, response.text
 
 
 def test_strategy_selection_never_starts_worker(client):

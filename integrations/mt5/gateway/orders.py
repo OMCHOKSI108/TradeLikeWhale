@@ -4,30 +4,8 @@ from datetime import datetime, timedelta
 
 from core.risk.orders import validate_order
 from integrations.mt5.gateway import journal
+from integrations.mt5.gateway.order_policy import filling_mode, step_round
 from integrations.mt5.gateway.session import MAGIC, lock, terminal
-
-
-def _step_round(value, step, minimum, maximum):
-    """Normalize broker volume to its min/max/step constraints."""
-    step = float(step or 0.01)
-    minimum = float(minimum or step)
-    maximum = float(maximum or value)
-    value = max(minimum, min(maximum, float(value)))
-    normalized = math.floor((value - minimum) / step + 1e-9) * step + minimum
-    return round(max(minimum, min(maximum, normalized)), 8)
-
-
-def _filling_mode(mt5, info):
-    """Select the first supported broker filling mode from the symbol bitmask."""
-    mask = int(info.filling_mode or 0)
-    # symbol_info().filling_mode is a bitmask: FOK=1, IOC=2.
-    # The request enum values are FOK=0, IOC=1, RETURN=2, so do not
-    # use the enum values as bit positions.
-    if mask & 1:
-        return mt5.ORDER_FILLING_FOK
-    if mask & 2:
-        return mt5.ORDER_FILLING_IOC
-    return mt5.ORDER_FILLING_RETURN
 
 
 def authorized():
@@ -82,7 +60,7 @@ def submit(payload):
         requested_price = float(payload.get("price", 0))
         pending = requested_price > 0
         price = round(requested_price, digits) if pending else market_price
-        volume = _step_round(payload["volume"], info.volume_step, info.volume_min, info.volume_max)
+        volume = step_round(payload["volume"], info.volume_step, info.volume_min, info.volume_max)
         sl, tp = (float(payload[key]) for key in ["stop_loss", "take_profit"])
         point = float(info.point)
         minimum_distance = max(int(getattr(info, "trade_stops_level", 0) or 0), 0) * point
@@ -103,7 +81,7 @@ def submit(payload):
         tag, previous = journal.reserve(payload)
         if previous:
             return previous
-        filling = _filling_mode(mt5, info)
+        filling = filling_mode(mt5, info)
         if pending:
             if side == "BUY":
                 order_type = mt5.ORDER_TYPE_BUY_LIMIT if price < market_price else mt5.ORDER_TYPE_BUY_STOP

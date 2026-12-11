@@ -2,6 +2,7 @@
 
 import os
 import secrets
+from datetime import datetime
 
 from fastapi import APIRouter, Depends, FastAPI, Header, HTTPException
 from pydantic import BaseModel, Field, field_validator
@@ -75,6 +76,8 @@ def create_app():
         timeframe: str = "1hr",
         request_id: str = "",
         symbols: str = "",
+        start: datetime | None = None,
+        end: datetime | None = None,
     ):
         try:
             with lock:
@@ -83,7 +86,7 @@ def create_app():
                 if operation == "metadata":
                     return reads.metadata(symbol)
                 if operation == "candles" and timeframe in reads.TIMEFRAMES:
-                    return reads.candles(symbol, timeframe)
+                    return reads.candles(symbol, timeframe, start=start, end=end)
                 if operation == "quotes":
                     return reads.quotes([s for s in symbols.split(",") if s.strip()])
                 if operation == "reconcile":

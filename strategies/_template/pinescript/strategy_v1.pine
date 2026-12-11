@@ -1,0 +1,3 @@
+//@version=5
+// Template only: keep the visual reference versioned with the Python strategy.
+strategy("Replace With Strategy", overlay=true)

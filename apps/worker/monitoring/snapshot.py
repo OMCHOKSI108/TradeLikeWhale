@@ -38,7 +38,11 @@ def publish(runtime):
 
 def synchronize(runtime):
     try:
-        write_state("symbols", runtime.broker.symbols())
+        symbols = runtime.broker.symbols()
+        source = "delta" if getattr(runtime.broker, "name", "mt5") == "delta" else "mt5"
+        write_state(f"symbols:{source}", symbols)
+        if source == "mt5":
+            write_state("symbols", symbols)
     except Exception:
         pass
     for deal in runtime.broker.history():

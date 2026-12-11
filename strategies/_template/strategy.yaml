@@ -1,0 +1,6 @@
+id: replace_with_strategy_id
+version: "1.0"
+status: draft
+implementation: python/strategy_v1.py
+symbols: []
+timeframes: []

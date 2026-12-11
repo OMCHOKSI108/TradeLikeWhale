@@ -27,27 +27,25 @@ class TradingRuntime:
             return PaperBroker(state=read_state("paper"))
         if self.settings.trading_provider == "delta":
             return DeltaBroker(
-                self.settings.delta_api_url, self.settings.delta_api_key,
-                self.settings.delta_api_secret, self.settings.delta_account_id,
+                self.settings.delta_api_url,
+                self.settings.delta_api_key,
+                self.settings.delta_api_secret,
+                self.settings.delta_account_id,
             )
         return GatewayBroker(self.settings.mt5_gateway_url, self.settings.mt5_gateway_token)
 
     def _account_id(self):
         if self.settings.trading_mode == "paper":
             return "paper"
-        return self.settings.delta_account_id if self.settings.trading_provider == "delta" else self.settings.mt5_account_id
+        return (
+            self.settings.delta_account_id
+            if self.settings.trading_provider == "delta"
+            else self.settings.mt5_account_id
+        )
 
     def __init__(self, settings):
         config = load_config()
-        self.settings = replace(
-            settings,
-            trading_mode=config.trading_mode,
-            trading_enabled=config.trading_enabled,
-            allow_live_trading=config.allow_live_trading,
-            risk_per_trade=config.risk_per_trade,
-            max_positions=config.max_positions,
-            max_drawdown=config.max_drawdown_percent / 100,
-        )
+        self.settings = replace(settings, **self._config_values(config))
         self.gate = ActivationGate(self.settings)
         self.broker = self._broker()
         self.feed = ReplayFeed()
@@ -65,40 +63,43 @@ class TradingRuntime:
         self.last_sync = 0.0
         self.last_watchlist_sync = 0.0
 
+    @staticmethod
+    def _config_values(config):
+        return {
+            "trading_mode": config.trading_mode,
+            "trading_provider": config.trading_provider,
+            "trading_enabled": config.trading_enabled,
+            "mt5_trading_enabled": config.mt5_trading_enabled,
+            "delta_trading_enabled": config.delta_trading_enabled,
+            "allow_live_trading": config.allow_live_trading,
+            "risk_per_trade": config.risk_per_trade,
+            "max_positions": config.max_positions,
+            "max_drawdown": config.max_drawdown_percent / 100,
+        }
+
     def tick(self):
         if not renew_lease(self.account, self.owner):
             self.gate.stop()
             raise RuntimeError("Account execution lease lost")
         config = load_config()
-        self.gate.update_settings(
-            replace(
-                self.settings,
-                trading_enabled=config.trading_enabled,
-                allow_live_trading=config.allow_live_trading,
-                risk_per_trade=config.risk_per_trade,
-                max_positions=config.max_positions,
-                max_drawdown=config.max_drawdown_percent / 100,
-            )
-        )
+        self.gate.update_settings(replace(self.settings, **self._config_values(config)))
         command = claim(KINDS)
         if command:
             dispatch(command, self.broker, self.gate)
         config = load_config()
-        requested_settings = replace(
-            self.settings,
-            trading_mode=config.trading_mode,
-            trading_enabled=config.trading_enabled,
-            allow_live_trading=config.allow_live_trading,
-            risk_per_trade=config.risk_per_trade,
-            max_positions=config.max_positions,
-            max_drawdown=config.max_drawdown_percent / 100,
-        )
-        if requested_settings.trading_mode != self.settings.trading_mode:
+        requested_settings = replace(self.settings, **self._config_values(config))
+        provider_changed = requested_settings.trading_provider != self.settings.trading_provider
+        mode_changed = requested_settings.trading_mode != self.settings.trading_mode
+        if mode_changed or provider_changed:
             if self.gate.active or self.broker.positions():
                 self.gate.stop()
                 config.is_running = False
                 save_config(config)
-                self.last_error = "Stop trading and close positions before changing execution mode"
+                self.last_error = (
+                    "Stop trading and close positions before changing broker provider"
+                    if provider_changed
+                    else "Stop trading and close positions before changing execution mode"
+                )
                 publish(self)
                 return
             if hasattr(self.broker, "close_connection"):
@@ -112,6 +113,15 @@ class TradingRuntime:
         else:
             self.settings = requested_settings
         self.gate.update_settings(self.settings)
+        broker_name = getattr(self.broker, "name", None)
+        provider = (
+            broker_name if broker_name in {"mt5", "delta"} else self.settings.trading_provider
+        )
+        if self.gate.active and not getattr(self.settings, f"{provider}_trading_enabled", False):
+            self.gate.stop()
+            config.is_running = False
+            self.last_error = f"{provider.upper()} broker disabled"
+            save_config(config)
         self.max_positions = config.max_positions
         self.max_drawdown = config.max_drawdown_percent / 100
         drawdown = publish(self)

@@ -1,80 +1,47 @@
-from datetime import UTC, datetime
-
 from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import BaseModel, Field
 
 from apps.api.auth import verify_token
+from backend.services.readiness_service import ReadinessService
+from backend.services.status_service import StatusService
+from shared.persistence.health import check_database
 from shared.persistence.repositories.config import load_config
 from shared.persistence.repositories.recent import get_recent_trades_db
 from shared.persistence.state import read_state
 
 router = APIRouter()
+status_service = StatusService(
+    read_state=read_state,
+    recent_trades=get_recent_trades_db,
+    load_config=load_config,
+)
+readiness_service = ReadinessService(check_database=check_database)
 
 
 @router.get("/health")
+@router.get("/api/health")
 def health():
     return {"status": "ok", "service": "api", "trading_owner": "worker"}
 
 
 @router.get("/ready")
+@router.get("/api/ready")
 def ready():
-    from sqlalchemy import text
-
-    from shared.persistence.database import SessionLocal
-
-    with SessionLocal() as db:
-        db.execute(text("SELECT 1"))
-    return {"status": "ready"}
+    return readiness_service.check()
 
 
 @router.get("/stats")
+@router.get("/api/stats")
 def stats(email=Depends(verify_token)):
-    snapshot = read_state("worker", {})
-    stamp = snapshot.get("updated_at")
-    stale = not stamp or (datetime.now(UTC) - datetime.fromisoformat(stamp)).total_seconds() > 15
-    return {
-        "balance": 0,
-        "equity": 0,
-        "daily_pnl": 0,
-        "active_trades": 0,
-        "open_positions": [],
-        "last_error": None,
-        **snapshot,
-        "running": bool(snapshot.get("running")) and not stale,
-        "stale": stale,
-        "history": get_recent_trades_db(50),
-    }
+    return status_service.stats()
 
 
 @router.get("/risk/status")
 @router.get("/api/risk-status")
+@router.get("/api/risk/status", operation_id="risk_api_risk_status_canonical_get")
 def risk(response: Response, email=Depends(verify_token)):
     response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
-    snapshot = stats(email)
-    config = load_config()
-    loss = abs(min(0, snapshot["daily_pnl"]))
-    return {
-        "daily_loss_limit": config.daily_loss_limit,
-        "current_pnl": snapshot["daily_pnl"],
-        "daily_loss": loss,
-        "balance": snapshot["balance"],
-        "equity": snapshot["equity"],
-        "margin_level": snapshot.get("margin_level", 0),
-        "risk_status": "limit_exceeded"
-        if config.daily_sl_enabled and loss >= config.daily_loss_limit
-        else "normal",
-        "stale": snapshot["stale"],
-        "max_drawdown": snapshot.get("drawdown", 0) * 100,
-        "dashboard": {
-            "daily_loss": loss,
-            "daily_loss_limit": config.daily_loss_limit,
-            "total_open_positions": snapshot["active_trades"],
-            "total_margin_used": snapshot.get("margin", 0),
-            "account_balance": snapshot["balance"],
-            "account_equity": snapshot["equity"],
-            "risk_level": "critical" if loss >= config.daily_loss_limit else "low",
-        },
-    }
+    return status_service.risk()
 
 
 class SizeRequest(BaseModel):
@@ -85,19 +52,10 @@ class SizeRequest(BaseModel):
 
 @router.post("/api/risk/position-size")
 def position_size(body: SizeRequest, email=Depends(verify_token)):
-    snapshot = stats(email)
-    metadata = snapshot.get("symbol_metadata", {}).get(body.symbol)
-    if not metadata or snapshot["stale"]:
-        raise HTTPException(503, "Fresh broker symbol metadata is required")
-    risk_amount = snapshot["equity"] * body.risk_percent / 100
-    per_lot = body.sl_distance / metadata["tick_size"] * metadata["tick_value"]
-    step = metadata["volume_step"]
-    volume = min(metadata["volume_max"], int(risk_amount / per_lot / step) * step)
-    return {
-        "lot_size": volume if volume >= metadata["volume_min"] else 0,
-        "risk_amount": risk_amount,
-        "risk_percent": body.risk_percent,
-    }
+    try:
+        return status_service.position_size(body.symbol, body.risk_percent, body.sl_distance)
+    except ValueError as exc:
+        raise HTTPException(503, str(exc)) from exc
 
 
 @router.get("/api/strategy/active")

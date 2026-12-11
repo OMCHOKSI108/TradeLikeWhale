@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 from datetime import datetime
 from decimal import Decimal
-from typing import Literal, Protocol
+from typing import Any, Literal, Protocol, runtime_checkable
 
 
 @dataclass(frozen=True, slots=True)
@@ -36,11 +36,30 @@ class OrderResult:
     broker_order_id: str | None = None
 
 
+@runtime_checkable
 class Broker(Protocol):
-    """Implementations must reconcile unknown outcomes before any resubmission."""
+    """Broker-neutral operations used by services and the trading worker."""
+
+    name: str
 
     def account_id(self) -> str: ...
 
+    def account(self) -> dict[str, float]: ...
+
+    def symbols(self) -> list[str]: ...
+
+    def metadata(self, symbol: str) -> dict[str, Any]: ...
+
+    def symbol_info(self, symbol: str) -> dict[str, Any]: ...
+
     def submit(self, intent: OrderIntent) -> OrderResult: ...
 
+    def place(self, intent: OrderIntent) -> OrderResult: ...
+
     def reconcile(self, request_id: str) -> OrderResult: ...
+
+    def positions(self) -> list[dict[str, Any]]: ...
+
+    def modify(self, ticket: str, sl: float | None, tp: float | None) -> OrderResult: ...
+
+    def close(self, ticket: str) -> OrderResult: ...

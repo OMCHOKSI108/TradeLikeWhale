@@ -58,8 +58,8 @@ export function DashboardPageSection5() {
             <FlaskConical className="h-5 w-5" />
             Backtests
           </CardTitle>
-          <Button variant="terminal-secondary" size="sm" onClick={() => router.push('/dashboard/backtests')}>
-            Open lab
+          <Button variant="terminal-secondary" size="sm" onClick={() => router.push('/dashboard/strategies')}>
+            Open strategies
             <ArrowUpRight className="ml-1 h-3.5 w-3.5" />
           </Button>
         </div>
@@ -67,12 +67,12 @@ export function DashboardPageSection5() {
       <CardContent className="space-y-3">
         {stored.length === 0 ? (
           <p className="text-sm text-[var(--terminal-gray-600)]">
-            No stored runs yet. Open the lab to backtest a symbol over any window.
+            No stored runs yet. Open Strategies to run a backtest for a configured symbol.
           </p>
         ) : (
           <>
             <Select
-              onValueChange={value => router.push(`/dashboard/backtests?run=${value}`)}
+              onValueChange={value => router.push(`/dashboard/strategies?run=${value}`)}
             >
               <SelectTrigger className="h-auto min-h-11 w-full border-[var(--border-subtle)] bg-[var(--card)] py-2 text-left">
                 <SelectValue placeholder="Pick a stored backtest…" />

@@ -9,6 +9,9 @@ class ASGIClient:
     def __init__(self, app):
         self.app = app
         self.headers = {}
+        # Reusing one runner avoids closing an asyncio loop while AnyIO's
+        # threadpool still owns request cleanup work (Python 3.14).
+        self._runner = asyncio.Runner()
 
     def request(self, method, path, **kwargs):
         headers = {**self.headers, **kwargs.pop("headers", {})}
@@ -19,7 +22,7 @@ class ASGIClient:
             ) as client:
                 return await client.request(method, path, headers=headers, **kwargs)
 
-        return asyncio.run(send())
+        return self._runner.run(send())
 
     def get(self, path, **kwargs):
         return self.request("GET", path, **kwargs)

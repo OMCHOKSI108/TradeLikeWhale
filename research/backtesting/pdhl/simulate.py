@@ -15,11 +15,13 @@ Execution mirrors the trendline engine so results are comparable:
 import numpy as np
 import pandas as pd
 
+from research.backtesting.pdhl.execution import open_position as _open
+from research.backtesting.pdhl.execution import update_trailing as _trail
 from research.backtesting.pdhl.params import PdhParams
 from research.backtesting.pdhl.signals import prepare
+from research.backtesting.trendline.bar import Bar as _Bar
 from research.backtesting.trendline.execution import close_position
 from research.backtesting.trendline.models import BacktestResult, OpenPosition, Trade
-from research.backtesting.trendline.sizing import size_position
 from research.backtesting.trendline.stops import resolve_exit
 
 BARS = (
@@ -32,110 +34,6 @@ BARS = (
     "ask_low",
     "ask_close",
 )
-
-
-class _Bar:
-    __slots__ = (
-        "open",
-        "high",
-        "low",
-        "close",
-        "bid_open",
-        "bid_high",
-        "bid_low",
-        "bid_close",
-        "ask_open",
-        "ask_high",
-        "ask_low",
-        "ask_close",
-    )
-
-    def __init__(self, i: int, a: dict) -> None:
-        self.open, self.high, self.low, self.close = (
-            a["open"][i],
-            a["high"][i],
-            a["low"][i],
-            a["close"][i],
-        )
-        self.bid_open, self.bid_high = a["open"][i], a["high"][i]
-        self.bid_low, self.bid_close = a["low"][i], a["close"][i]
-        self.ask_open, self.ask_high = a["ask_open"][i], a["ask_high"][i]
-        self.ask_low, self.ask_close = a["ask_low"][i], a["ask_close"][i]
-
-
-def _open(
-    side: str,
-    index: int,
-    time: str,
-    bar: _Bar,
-    stop_price: float,
-    atr: float,
-    balance: float,
-    params: PdhParams,
-    spread: float,
-    skipped: list,
-) -> OpenPosition | None:
-    slip = params.slippage
-    entry = bar.ask_open + slip if side == "BUY" else bar.bid_open - slip
-    sl = round(float(stop_price), params.digits)
-    distance = abs(entry - sl)
-    minimum = max(params.min_stop_points * params.point, spread)
-    if distance < minimum:
-        sl = round(entry - minimum if side == "BUY" else entry + minimum, params.digits)
-        distance = minimum
-    if distance <= 0:
-        skipped.append({"time": time, "side": side, "reason": "invalid stop"})
-        return None
-    tp = round(
-        entry + params.rr * distance if side == "BUY" else entry - params.rr * distance,
-        params.digits,
-    )
-    if (side == "BUY" and not sl < entry < tp) or (side == "SELL" and not tp < entry < sl):
-        skipped.append({"time": time, "side": side, "reason": "invalid levels"})
-        return None
-    volume = size_position(entry, sl, balance, params)
-    if volume <= 0:
-        skipped.append({"time": time, "side": side, "reason": "zero lot"})
-        return None
-    margin = volume * params.contract_size * entry / params.leverage
-    if margin > balance * params.max_margin_usage:
-        skipped.append({"time": time, "side": side, "reason": "margin"})
-        return None
-    return OpenPosition(
-        side=side,
-        entry_time=time,
-        entry_price=entry,
-        volume=volume,
-        sl=sl,
-        tp=tp,
-        atr=atr,
-        entry_bar=index,
-        initial_risk=distance,
-        sl_initial=sl,
-        risk_money=distance * params.contract_size * volume,
-    )
-
-
-def _trail(pos: OpenPosition, bar: _Bar, params: PdhParams) -> None:
-    """Lock 50% of the best profit, ratcheting the stop one way only."""
-    r_unit = abs(pos.tp - pos.entry_price) / params.rr
-    if r_unit <= 0:
-        return
-    mark = bar.bid_close if pos.side == "BUY" else bar.ask_close
-    profit = (mark - pos.entry_price) if pos.side == "BUY" else (pos.entry_price - mark)
-    if profit < params.trail_trigger_r * r_unit:
-        return
-    lock = profit * params.trail_lock
-    candidate = pos.entry_price + lock if pos.side == "BUY" else pos.entry_price - lock
-    candidate = round(candidate, params.digits)
-    if pos.side == "BUY":
-        if candidate <= pos.sl:
-            return
-        pos.sl = min(candidate, round(pos.tp - params.point, params.digits))
-    else:
-        if candidate >= pos.sl:
-            return
-        pos.sl = max(candidate, round(pos.tp + params.point, params.digits))
 
 
 def run(frame: pd.DataFrame, params: PdhParams) -> BacktestResult:

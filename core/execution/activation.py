@@ -15,10 +15,16 @@ class ActivationGate:
     def active(self) -> bool:
         return self._active
 
-    def activate(self, *, account_id: str | None = None) -> None:
+    def activate(self, *, account_id: str | None = None, broker_name: str | None = None) -> None:
         self._active = False
         if not self._settings.trading_enabled:
             raise PermissionError("Trading is disabled by deployment configuration")
+        provider = (
+            broker_name if broker_name in {"mt5", "delta"} else self._settings.trading_provider
+        )
+        enabled = getattr(self._settings, f"{provider}_trading_enabled", False)
+        if not enabled:
+            raise PermissionError(f"{provider.upper()} broker is disabled")
         if self._settings.trading_mode == "live":
             if not self._settings.allow_live_trading:
                 raise PermissionError("Live execution is not authorized")

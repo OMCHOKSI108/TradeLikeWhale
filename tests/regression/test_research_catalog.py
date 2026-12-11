@@ -9,9 +9,10 @@ from core.strategies.research_source import ResearchSource
 
 
 def test_experiments_have_documented_read_only_bundles():
+    assert not Path("strategies/research").exists()
     notebooks = set(Path("research/notebooks/experiments").rglob("*.ipynb"))
     sources = set()
-    for directory in Path("strategies/research").iterdir():
+    for directory in Path("research/catalog").iterdir():
         document = json.loads((directory / "default.json").read_text())
         validate(document, json.loads((directory / "schema.json").read_text()))
         assert document["executable"] is False

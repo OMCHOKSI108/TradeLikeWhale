@@ -34,7 +34,7 @@ export function StrategyDetailsPanel({ context }: { context: Context }) {
   const [end, setEnd] = useState(new Date().toISOString().slice(0, 10));
   const [balance, setBalance] = useState(10000);
 
-  const required = strategy?.backtests?.required ?? [];
+  const required = useMemo(() => strategy?.backtests?.required ?? [], [strategy?.backtests?.required]);
   const symbols = useMemo(
     () => [...new Set(required.length ? required.map(item => item.symbol) : strategy?.symbols ?? [])],
     [required, strategy?.symbols],

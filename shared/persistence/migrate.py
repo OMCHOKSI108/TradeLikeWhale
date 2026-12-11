@@ -26,7 +26,10 @@ def migrate(url=None):
         columns = {column["name"] for column in inspect(connection).get_columns("config")}
         additions = {
             "trading_mode": "VARCHAR(16) NOT NULL DEFAULT 'live'",
+            "trading_provider": "VARCHAR(16) NOT NULL DEFAULT 'mt5'",
             "trading_enabled": "BOOLEAN NOT NULL DEFAULT FALSE",
+            "mt5_trading_enabled": "BOOLEAN NOT NULL DEFAULT TRUE",
+            "delta_trading_enabled": "BOOLEAN NOT NULL DEFAULT FALSE",
             "allow_live_trading": "BOOLEAN NOT NULL DEFAULT FALSE",
             "risk_per_trade": "DOUBLE PRECISION NOT NULL DEFAULT 0.01",
             "max_positions": "INTEGER NOT NULL DEFAULT 5",
@@ -35,7 +38,9 @@ def migrate(url=None):
         for name, definition in additions.items():
             if name not in columns:
                 connection.execute(text(f"ALTER TABLE config ADD COLUMN {name} {definition}"))
-        connection.execute(text("UPDATE config SET trading_mode = 'live' WHERE trading_mode = 'paper'"))
+        connection.execute(
+            text("UPDATE config SET trading_mode = 'live' WHERE trading_mode = 'paper'")
+        )
         existing = connection.execute(select(AppConfig.id).where(AppConfig.id == 1)).scalar()
         if existing is None:
             connection.execute(

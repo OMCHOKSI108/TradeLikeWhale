@@ -4,11 +4,13 @@ from dataclasses import asdict
 from datetime import UTC, datetime
 from typing import Any
 
-from core.contracts.trading import OrderIntent, OrderResult
+from backend.brokers.base import OrderIntent, OrderResult
 from core.risk.orders import validate_order
 
 
 class PaperBroker:
+    name = "paper"
+
     def __init__(self, balance: float = 10000, state: dict[str, Any] | None = None) -> None:
         self.state: dict[str, Any] = (
             state
@@ -27,6 +29,21 @@ class PaperBroker:
 
     def account_id(self) -> str:
         return "paper"
+
+    def metadata(self, symbol: str) -> dict[str, float | int]:
+        digits = 2 if symbol.startswith(("BTC", "ETH", "GOLD", "XAU")) else (3 if "JPY" in symbol else 5)
+        point = 10 ** -digits
+        return {
+            "volume_min": 0.01, "volume_max": 100.0, "volume_step": 0.01,
+            "tick_size": point, "tick_value": point, "contract_size": self.contract_size(symbol),
+            "digits": digits, "point": point,
+        }
+
+    def symbol_info(self, symbol: str) -> dict[str, float | int]:
+        return self.metadata(symbol)
+
+    def place(self, intent: OrderIntent) -> OrderResult:
+        return self.submit(intent)
 
     def quote(self, symbol: str, *, bid: float, ask: float) -> None:
         if bid <= 0 or ask < bid:
@@ -109,23 +126,29 @@ class PaperBroker:
     def contract_size(symbol: str) -> float:
         return 1 if symbol.startswith(("BTC", "ETH")) else 100000
 
-    def close(self, ticket: str) -> None:
+    def close(self, ticket: str) -> OrderResult:
         self.positions()
-        position = self.state["positions"].pop(str(ticket))
+        position = self.state["positions"].pop(str(ticket), None)
+        if position is None:
+            return OrderResult(str(ticket), "rejected")
         quote = self.state["quotes"][position["symbol"]]
         position["close_price"] = quote["bid"] if position["type"] == "BUY" else quote["ask"]
         position["close_time"] = datetime.now(UTC).isoformat()
         self.state["balance"] += position["profit"]
         self.state["history"].append(position)
+        return OrderResult(str(ticket), "accepted", str(ticket))
 
-    def modify(self, ticket: str, sl: float | None, tp: float | None) -> None:
-        position = self.state["positions"][str(ticket)]
+    def modify(self, ticket: str, sl: float | None, tp: float | None) -> OrderResult:
+        position = self.state["positions"].get(str(ticket))
+        if position is None:
+            return OrderResult(str(ticket), "rejected")
         quote = self.state["quotes"][position["symbol"]]
         price = quote["bid"] if position["type"] == "BUY" else quote["ask"]
         sl = position["sl"] if sl is None else sl
         tp = position["tp"] if tp is None else tp
         validate_order(position["type"], price, sl, tp, position["volume"], 0.01, 100, 0.01)
         position.update(sl=sl, tp=tp)
+        return OrderResult(str(ticket), "accepted", str(ticket))
 
     def history(self) -> list[dict[str, Any]]:
         return self.state["history"]

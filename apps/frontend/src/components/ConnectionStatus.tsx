@@ -43,13 +43,16 @@ export default function ConnectionStatus() {
   }, []);
 
   useEffect(() => {
-    checkConnection();
+    const initialCheck = window.setTimeout(() => {
+      void checkConnection();
+    }, 0);
     const interval = setInterval(checkConnection, 10000);
     const onRefresh = () => {
       void checkConnection();
     };
     window.addEventListener('tlw:refresh', onRefresh);
     return () => {
+      window.clearTimeout(initialCheck);
       clearInterval(interval);
       window.removeEventListener('tlw:refresh', onRefresh);
     };

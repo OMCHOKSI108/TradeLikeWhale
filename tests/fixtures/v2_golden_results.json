@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "stored": [
+    {
+      "engine": "trendline",
+      "path": "reports/trendline/xauusd-m15-trend-vol-2026-ytd/summary.json",
+      "expected": {
+        "strategy": "Trendline Break (LuxAlgo port)",
+        "symbol": "XAUUSD",
+        "timeframe": "15min",
+        "total_trades": 340,
+        "net_profit": 3494.66,
+        "final_balance": 13494.66
+      }
+    },
+    {
+      "engine": "pdhl",
+      "path": "reports/pdhl/boomingbulls-pdhl-xauusd-m15-2023-2026/summary.json",
+      "expected": {
+        "strategy": "BoomingBulls PDHL",
+        "symbol": "XAUUSD",
+        "timeframe": "15min",
+        "total_trades": 406,
+        "net_profit": -1938.55,
+        "final_balance": 8061.45
+      }
+    },
+    {
+      "engine": "portfolio",
+      "path": "reports/portfolio_trend_vol/portfolio_summary.json",
+      "expected": {
+        "total_trades": 1547,
+        "net_profit": -9969.6101,
+        "final_balance": 30.3899
+      }
+    }
+  ],
+  "generated": [
+    {
+      "engine": "ensemble",
+      "symbol": "EURUSD",
+      "timeframe": "15min",
+      "candles": 500,
+      "seed": 42,
+      "expected": {
+        "profit": -1734.0,
+        "win_rate": 42.22,
+        "total_trades": 45,
+        "final_equity": 8266.0
+      }
+    },
+    {
+      "engine": "workflow",
+      "symbol": "BTCUSD",
+      "timeframe": "1hr",
+      "candles": 500,
+      "seed": 42,
+      "expected": {
+        "net_profit": 222.77295134,
+        "total_trades": 695,
+        "final_equity": 10222.77295134,
+        "win_rate_pct": 43.02158273
+      }
+    },
+    {
+      "engine": "ma_atr",
+      "symbol": "EURUSD",
+      "timeframe": "15min",
+      "candles": 500,
+      "seed": 42,
+      "expected": {
+        "total_trades": 7,
+        "win_rate": 28.57142857142857,
+        "max_drawdown": 0.0031488480685286633,
+        "final_equity": 99.99857217321438
+      }
+    }
+  ]
+}

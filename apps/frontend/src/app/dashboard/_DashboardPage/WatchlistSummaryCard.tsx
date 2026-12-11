@@ -15,6 +15,7 @@ import {
 
 export function WatchlistSummaryCard() {
   const { data, isLoading } = useWatchlist();
+  const sourceLabel = (data?.source ?? 'mt5').toUpperCase();
   const items = (data?.items ?? []).slice(0, 6);
 
   return (
@@ -24,7 +25,7 @@ export function WatchlistSummaryCard() {
           <Eye className="w-5 h-5 text-[var(--terminal-orange)]" />
           <div>
             <CardTitle className="text-base font-semibold">Market Watchlist</CardTitle>
-            <p className="text-xs text-[var(--text-secondary)]">Live MT5 quotes &amp; current-day change</p>
+            <p className="text-xs text-[var(--text-secondary)]">Live {sourceLabel} quotes &amp; current-day change</p>
           </div>
         </div>
         <div className="flex items-center gap-3">
@@ -46,7 +47,7 @@ export function WatchlistSummaryCard() {
           <p className="text-xs text-[var(--text-secondary)]">Loading watchlist quotes...</p>
         ) : items.length === 0 ? (
           <p className="text-xs text-[var(--text-secondary)]">
-            No pinned symbols yet. <Link href="/dashboard/watchlist" className="underline">Add MT5 symbols</Link>.
+            No pinned symbols yet. <Link href="/dashboard/watchlist" className="underline">Add {sourceLabel} symbols</Link>.
           </p>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">

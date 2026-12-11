@@ -97,7 +97,9 @@ def test_watchlist_crud_and_live_snapshot_merge(client):
     assert removed.status_code == 200
     assert "GOLD.i#" not in removed.json()["symbols"]
 
-    replaced = client.request("PUT", "/api/watchlist", json={"symbols": ["EURUSD", "EURUSD", "BTCUSD#"]})
+    replaced = client.request(
+        "PUT", "/api/watchlist", json={"symbols": ["EURUSD", "EURUSD", "BTCUSD#"]}
+    )
     assert replaced.status_code == 200
     assert replaced.json()["symbols"] == ["EURUSD", "BTCUSD#"]
 
@@ -106,7 +108,9 @@ def test_watchlist_validation_and_staleness(client):
     bad = client.request("POST", "/api/watchlist/symbols", json={"symbol": "../bad"})
     assert bad.status_code == 422
 
-    too_many = client.request("PUT", "/api/watchlist", json={"symbols": [f"SYM{i}" for i in range(31)]})
+    too_many = client.request(
+        "PUT", "/api/watchlist", json={"symbols": [f"SYM{i}" for i in range(31)]}
+    )
     assert too_many.status_code == 422
 
     write_state(
@@ -128,3 +132,30 @@ def test_symbols_search_prioritizes_prefix_and_respects_limit(client):
     data = resp.json()
     assert data["symbols"] == ["GOLD.i#", "GOLD_MINI"]
     assert data["total_available"] == 3
+
+
+def test_source_switch_keeps_watchlists_and_symbol_search_scoped(client):
+    write_state("symbols:delta", ["BTCUSD", "ETHUSD"])
+    write_state("symbols:mt5", ["EURUSD"])
+
+    delta = client.request("GET", "/api/watchlist", params={"source": "delta"})
+    assert delta.status_code == 200
+    assert delta.json()["source"] == "delta"
+
+    added = client.request(
+        "POST", "/api/watchlist/symbols", params={"source": "delta"}, json={"symbol": "BTCUSD"}
+    )
+    assert added.status_code == 200
+    assert added.json()["symbols"] == ["BTCUSD"]
+
+    rejected = client.request(
+        "POST", "/api/watchlist/symbols", params={"source": "delta"}, json={"symbol": "EURUSD"}
+    )
+    assert rejected.status_code == 422
+
+    mt5 = client.request("GET", "/api/watchlist", params={"source": "mt5"})
+    assert mt5.status_code == 200
+    assert mt5.json()["symbols"] != ["BTCUSD"]
+
+    search = client.request("GET", "/api/symbols/search", params={"source": "delta", "q": "BTC"})
+    assert search.json()["symbols"] == ["BTCUSD"]

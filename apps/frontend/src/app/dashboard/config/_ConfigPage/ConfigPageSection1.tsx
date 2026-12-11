@@ -12,7 +12,27 @@ const { riskConfig, setRiskConfig } = context;
 return (<div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               <div className="space-y-2">
                 <Label>Account Mode</Label>
-                <div className="border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-sm font-semibold uppercase tracking-wide">Real MT5 account</div>
+                <select
+                  aria-label="Execution provider"
+                  value={riskConfig.tradingProvider}
+                  onChange={(event) => setRiskConfig(prev => ({ ...prev, tradingProvider: event.target.value as 'mt5' | 'delta' }))}
+                  className="h-10 w-full border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 text-sm font-semibold uppercase tracking-wide"
+                >
+                  <option value="mt5">MT5 account</option>
+                  <option value="delta">Delta account</option>
+                </select>
+              </div>
+              <div className="space-y-2">
+                <Label>Execution mode</Label>
+                <select
+                  aria-label="Execution mode"
+                  value={riskConfig.tradingMode}
+                  onChange={(event) => setRiskConfig(prev => ({ ...prev, tradingMode: event.target.value as 'paper' | 'live' }))}
+                  className="h-10 w-full border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 text-sm font-semibold uppercase tracking-wide"
+                >
+                  <option value="paper">Paper / simulated</option>
+                  <option value="live">Live / real broker</option>
+                </select>
               </div>
               <div className="space-y-2">
                 <Label htmlFor="riskPerTrade">Risk Per Trade</Label>
@@ -46,6 +66,28 @@ return (<div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               <div className="space-y-2">
                 <Label>Trade</Label>
                 <button type="button" aria-pressed={riskConfig.tradingEnabled} onClick={() => setRiskConfig(prev => ({ ...prev, tradingEnabled: !prev.tradingEnabled }))} className="block border border-[var(--border-strong)] px-3 py-2 text-xs font-semibold uppercase tracking-wide">{riskConfig.tradingEnabled ? '▪ ENABLED' : '▫ DISABLED'}</button>
+              </div>
+              <div className="space-y-2">
+                <Label>MT5 Trading</Label>
+                <button
+                  type="button"
+                  aria-pressed={riskConfig.mt5TradingEnabled}
+                  onClick={() => setRiskConfig(prev => ({ ...prev, mt5TradingEnabled: !prev.mt5TradingEnabled }))}
+                  className="block border border-[var(--border-strong)] px-3 py-2 text-xs font-semibold uppercase tracking-wide"
+                >
+                  {riskConfig.mt5TradingEnabled ? '▪ ENABLED' : '▫ DISABLED'}
+                </button>
+              </div>
+              <div className="space-y-2">
+                <Label>Delta Trading</Label>
+                <button
+                  type="button"
+                  aria-pressed={riskConfig.deltaTradingEnabled}
+                  onClick={() => setRiskConfig(prev => ({ ...prev, deltaTradingEnabled: !prev.deltaTradingEnabled }))}
+                  className="block border border-[var(--border-strong)] px-3 py-2 text-xs font-semibold uppercase tracking-wide"
+                >
+                  {riskConfig.deltaTradingEnabled ? '▪ ENABLED' : '▫ DISABLED'}
+                </button>
               </div>
               <div className="space-y-2">
                 <Label>Live Trading Authorization</Label>

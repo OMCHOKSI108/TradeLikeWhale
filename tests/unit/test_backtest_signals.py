@@ -1,6 +1,7 @@
 import pandas as pd
 import pytest
 
+import backtester.signals as canonical_signals
 from core.strategies.ensemble.implementation import EnsembleStrategy
 from research.backtesting.workflow.signals import (
     prepare_frame,
@@ -72,3 +73,29 @@ def test_prepare_requires_ohlcv_and_preserves_utc():
     assert isinstance(prepared["ts"].dtype, pd.DatetimeTZDtype)
     with pytest.raises(ValueError, match="missing columns"):
         prepare_frame(frame.drop(columns=["volume"]), PARAMS)
+
+
+def test_signal_helpers_are_owned_by_backtester_boundary():
+    assert prepare_frame.__module__ == "backtester.signals"
+
+
+def test_trendline_backtest_uses_the_registry_runtime_for_closed_bars(monkeypatch):
+    calls = []
+
+    class Runtime:
+        def decide(self, bars):
+            calls.append(len(bars))
+            return {"action": "BUY" if len(bars) >= 3 else "HOLD"}
+
+    monkeypatch.setattr(canonical_signals, "build_strategy", lambda _name, _params: Runtime())
+    prepared = canonical_signals.prepare_frame(
+        make_frame(8), {}, "TrendlineBreakTrendVol"
+    )
+    actions = canonical_signals.signal_series(
+        prepared, {}, "TrendlineBreakTrendVol"
+    )
+
+    assert actions[0] == "HOLD"
+    assert actions[-2] == "BUY"
+    assert actions[-1] == "HOLD"
+    assert calls == list(range(2, 9))

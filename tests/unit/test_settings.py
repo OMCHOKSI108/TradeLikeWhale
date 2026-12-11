@@ -8,6 +8,8 @@ def test_defaults_are_paper_and_stopped():
     assert settings.trading_mode == "paper"
     assert not settings.trading_enabled
     assert not settings.allow_live_trading
+    assert settings.mt5_trading_enabled
+    assert not settings.delta_trading_enabled
 
 
 @pytest.mark.parametrize("mode", ["PAPER", "invalid", "demo", ""])

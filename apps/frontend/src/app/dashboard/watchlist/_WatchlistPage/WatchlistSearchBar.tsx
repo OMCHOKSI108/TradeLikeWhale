@@ -20,6 +20,7 @@ export function WatchlistSearchBar({ context }: { context: Context }) {
     pinnedSet,
     addMutation,
     handleAdd,
+    source,
   } = context;
 
   useEffect(() => {
@@ -48,8 +49,8 @@ export function WatchlistSearchBar({ context }: { context: Context }) {
         <Search className="w-4 h-4 text-[var(--terminal-gray-500)] absolute left-3 pointer-events-none" />
         <Input
           type="search"
-          aria-label="Search MT5 symbols"
-          placeholder="Search available MT5 symbols (e.g. GOLD, EURUSD, BTCUSD#, US100)..."
+          aria-label={`Search ${source.toUpperCase()} symbols`}
+          placeholder={`Search available ${source.toUpperCase()} symbols...`}
           value={searchQuery}
           onFocus={() => setDropdownOpen(true)}
           onChange={(e) => {
@@ -73,7 +74,7 @@ export function WatchlistSearchBar({ context }: { context: Context }) {
       {dropdownOpen && (
         <div className="absolute left-0 right-0 top-11 z-30 bg-[var(--bg-canvas)] border border-[var(--border-strong)] max-h-80 overflow-y-auto">
           <div className="px-3 py-2 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] flex items-center justify-between text-[11px] uppercase tracking-wider text-[var(--text-secondary)]">
-            <span>Available MT5 Symbols ({totalAvailable})</span>
+            <span>Available {source.toUpperCase()} Symbols ({totalAvailable})</span>
             <button type="button" onClick={() => setDropdownOpen(false)} className="hover:text-[var(--text-primary)]">
               Close
             </button>
@@ -82,7 +83,7 @@ export function WatchlistSearchBar({ context }: { context: Context }) {
             <div className="p-4 text-xs text-[var(--text-secondary)]">Searching broker symbols...</div>
           ) : matches.length === 0 ? (
             <div className="p-4 text-xs text-[var(--text-secondary)]">
-              No matching MT5 symbols found for &ldquo;{searchQuery}&rdquo;.
+              No matching {source.toUpperCase()} symbols found for &ldquo;{searchQuery}&rdquo;.
             </div>
           ) : (
             <ul className="divide-y divide-[var(--border-subtle)]">

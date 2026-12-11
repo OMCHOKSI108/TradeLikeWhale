@@ -8,6 +8,8 @@ RUN groupadd --gid $APP_GID whale && useradd --uid $APP_UID --gid whale --home /
 COPY infrastructure/requirements /requirements
 COPY apps/api apps/api
 COPY apps/worker apps/worker
+COPY backend backend
+COPY backtester backtester
 COPY core core
 COPY shared shared
 COPY integrations/paper integrations/paper

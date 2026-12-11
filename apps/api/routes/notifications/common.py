@@ -3,6 +3,9 @@ import logging
 from fastapi import APIRouter
 from pydantic import BaseModel
 
+from backend.services.notification_service import NotificationService, priority_from_level
+from shared.persistence.repositories.notifications import NotificationRepository
+
 router = APIRouter()
 
 
@@ -56,3 +59,5 @@ _DEFAULT_SETTINGS = {
     "notification_frequency": "immediate",
 }
 logger = logging.getLogger(__name__)
+_priority_from_level = priority_from_level
+notification_service = NotificationService(NotificationRepository())

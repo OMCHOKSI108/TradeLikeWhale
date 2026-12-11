@@ -1,32 +1,26 @@
-"""Delta Exchange India REST broker and market-data adapter.
-
-The adapter deliberately uses the REST API instead of CCXT so request signing,
-timeouts, and ambiguous order outcomes stay visible to the worker.  Delta
-orders use contract sizes (integer contracts), not MT5 lots.
-"""
+"""Delta Exchange India REST broker and market-data adapter."""
 
 from __future__ import annotations
 
-import hashlib
-import hmac
 import json
 import time
+from datetime import datetime
 from decimal import Decimal
-from typing import Any, Literal, cast
+from typing import Any
 from urllib.parse import urlencode
 
 import httpx
 
-from core.contracts.trading import OrderIntent, OrderResult
-
-TIMEFRAMES = {
-    "1min": "1m", "3min": "3m", "5min": "5m", "15min": "15m",
-    "30min": "30m", "1hr": "1h", "2hr": "2h", "4hr": "4h",
-    "6hr": "6h", "1day": "1d", "1week": "1w",
-}
+from backend.brokers.base import OrderIntent, OrderResult, normalize_order_result
+from integrations.delta.auth import build_request_signature
+from integrations.delta.candles import candle_query
+from integrations.delta.constants import TIMEFRAMES
+from integrations.delta.mutations import close_position, modify_position
 
 
 class DeltaBroker:
+    name = "delta"
+
     def __init__(self, base_url: str, api_key: str, api_secret: str, account_id: str) -> None:
         if not base_url or not api_key or not api_secret or not account_id:
             raise RuntimeError(
@@ -50,13 +44,17 @@ class DeltaBroker:
         headers = {"Content-Type": "application/json"} if payload is not None else {}
         if auth:
             timestamp = str(int(time.time()))
-            message = method.upper() + timestamp + path + query + body
             headers.update({
                 "api-key": self.api_key,
                 "timestamp": timestamp,
-                "signature": hmac.new(
-                    self.api_secret.encode(), message.encode(), hashlib.sha256
-                ).hexdigest(),
+                "signature": build_request_signature(
+                    method=method,
+                    timestamp=timestamp,
+                    path=path,
+                    query=query,
+                    body=body,
+                    api_secret=self.api_secret,
+                ),
             })
         response = self.client.request(method, path + query, content=body, headers=headers)
         response.raise_for_status()
@@ -102,6 +100,7 @@ class DeltaBroker:
             "point": tick,
         }
 
+    symbol_info = metadata
     def quotes(self, symbols: list[str]) -> list[dict[str, Any]]:
         items = []
         for symbol in symbols[:10]:
@@ -128,13 +127,20 @@ class DeltaBroker:
                 items.append({"symbol": symbol, "available": False})
         return items
 
-    def candles(self, symbol: str, timeframe: str) -> dict[str, Any]:
+    def candles(
+        self,
+        symbol: str,
+        timeframe: str,
+        *,
+        start: datetime | int | float | None = None,
+        end: datetime | int | float | None = None,
+    ) -> dict[str, Any]:
         resolution = TIMEFRAMES.get(timeframe, timeframe)
-        end = int(time.time())
-        seconds = {"1m": 60, "3m": 180, "5m": 300, "15m": 900, "30m": 1800,
-                   "1h": 3600, "2h": 7200, "4h": 14400, "6h": 21600, "1d": 86400, "1w": 604800}[resolution]
+        query = candle_query(resolution, start, end)
         result = self._request("GET", "/v2/history/candles", params={
-            "resolution": resolution, "symbol": symbol, "start": end - seconds * 1000, "end": end,
+            "resolution": resolution,
+            "symbol": symbol,
+            **query,
         })
         return {"bars": sorted(result, key=lambda bar: bar["time"])}
 
@@ -174,29 +180,16 @@ class DeltaBroker:
         except (httpx.TimeoutException, httpx.NetworkError):
             return OrderResult(intent.request_id, "unknown")
 
+    place = submit
     def reconcile(self, request_id: str) -> OrderResult:
         result = self._request("GET", f"/v2/orders/client_order_id/{request_id[:32]}", auth=True)
-        state = result.get("state")
-        status = cast(
-            Literal["accepted", "rejected", "unknown"],
-            "accepted" if state in {"open", "pending", "closed"} else "rejected" if state == "cancelled" else "unknown",
-        )
-        return OrderResult(request_id, status, str(result.get("id")) if result.get("id") else None)
+        return normalize_order_result(request_id, result)
 
-    def close(self, ticket: str) -> None:
-        position = next((p for p in self.positions() if str(p["ticket"]) == str(ticket)), None)
-        if not position:
-            return
-        product = self._product(position["symbol"])
-        self._request("POST", "/v2/orders", payload={
-            "product_id": product["id"], "product_symbol": position["symbol"],
-            "size": int(position["volume"]), "side": "sell" if position["type"] == "BUY" else "buy",
-            "order_type": "market_order", "reduce_only": True, "time_in_force": "ioc",
-            "client_order_id": f"close-{ticket}-{int(time.time())}"[:32],
-        }, auth=True)
+    def close(self, ticket: str) -> OrderResult:
+        return close_position(self, ticket)
 
-    def modify(self, ticket: str, sl: float | None, tp: float | None) -> None:
-        raise NotImplementedError("Delta stop modification requires the originating order id")
+    def modify(self, ticket: str, sl: float | None, tp: float | None) -> OrderResult:
+        return modify_position(self, ticket, sl, tp)
 
     def close_connection(self) -> None:
         self.client.close()

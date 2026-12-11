@@ -4,13 +4,20 @@ from fastapi import APIRouter, Depends, Header, HTTPException
 from pydantic import BaseModel, ConfigDict, Field
 
 from apps.api.auth import verify_token
-from shared.persistence.commands import enqueue
-from shared.persistence.database import SessionLocal
-from shared.persistence.models.runtime import Command
+from backend.services.command_status_service import CommandStatusService
+from backend.services.configuration_service import ConfigurationService
+from core.strategies.parameters import validate_parameters
+from shared.persistence.commands import enqueue, get_for_user
 from shared.persistence.repositories.config import UserConfig, load_config
 from shared.persistence.repositories.save_config import save_config
 
 router = APIRouter()
+configuration_service = ConfigurationService(
+    load_config=load_config,
+    save_config=save_config,
+    validate_parameters=validate_parameters,
+)
+command_status_service = CommandStatusService(load_command=get_for_user)
 
 
 class Control(BaseModel):
@@ -40,6 +47,7 @@ def command(kind, payload, email, key=None):
 
 
 @router.post("/control", status_code=202)
+@router.post("/api/control", status_code=202)
 def control(
     body: Control,
     email=Depends(verify_token),
@@ -49,37 +57,23 @@ def control(
 
 
 @router.get("/config")
+@router.get("/api/config")
 def configuration(email=Depends(verify_token)):
     return load_config()
 
 
 @router.post("/config")
+@router.post("/api/config")
 def update_configuration(body: Configuration, email=Depends(verify_token)):
-    from core.strategies.parameters import validate_parameters
-
-    if body.trading_mode != "live":
-        raise HTTPException(422, "Only live MT5 execution is supported by this deployment")
-
     try:
-        for value in body.strategy_params.values():
-            if isinstance(value, dict):
-                validate_parameters(value)
-        validate_parameters(
-            {k: v for k, v in body.strategy_params.items() if not isinstance(v, dict)}
-        )
+        return configuration_service.update(body)
     except ValueError as error:
         raise HTTPException(422, str(error)) from error
-    current = load_config()
-    body.active_strategy_name = current.active_strategy_name
-    body.is_running = current.is_running
-    save_config(body)
-    return body
 
 
 @router.get("/api/commands/{identifier}")
 def command_status(identifier: str, email=Depends(verify_token)):
-    with SessionLocal() as db:
-        row = db.get(Command, identifier)
-        if row is None or row.user_email != email:
-            raise HTTPException(404, "Command not found")
-        return {"id": row.id, "status": row.status, "result": row.result}
+    try:
+        return command_status_service.get(identifier, email)
+    except LookupError as error:
+        raise HTTPException(404, str(error)) from error

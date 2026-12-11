@@ -74,4 +74,16 @@ def test_retired_and_unknown_symbols_are_rejected(tmp_path):
     with pytest.raises(ValueError, match="Retired symbol"):
         load_history("BTCUSDm", "1hr", data_dir=tmp_path)
     with pytest.raises(ValueError, match="Unsupported backtest symbol"):
-        load_history("EURUSD", "1hr", data_dir=tmp_path)
+        load_history("AUDUSD", "1hr", data_dir=tmp_path)
+
+
+def test_missing_xau_30min_history_is_derived_from_complete_15min_pairs():
+    history = load_history("XAUUSD", "30min", data_dir="data")
+
+    assert "data/15min_time/XAUUSD" in history.path
+    assert history.path.endswith("_15min.csv")
+    assert history.meta()["derived_from"] == "15min"
+    assert history.rows > 1000
+    gaps = history.frame["ts"].diff().dropna().dt.total_seconds()
+    assert (gaps > 0).all()
+    assert (gaps % (30 * 60) == 0).all()

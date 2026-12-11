@@ -1,5 +1,5 @@
 import json
-from typing import Any
+from typing import Any, Literal, cast
 
 from pydantic import BaseModel
 
@@ -16,7 +16,10 @@ class UserConfig(BaseModel):
     lot_size: float = 0.01
     active_strategy_name: str | None = None
     trading_mode: str = "live"
+    trading_provider: Literal["mt5", "delta"] = "mt5"
     trading_enabled: bool = False
+    mt5_trading_enabled: bool = True
+    delta_trading_enabled: bool = False
     allow_live_trading: bool = False
     risk_per_trade: float = 0.01
     max_positions: int = 5
@@ -52,7 +55,13 @@ def load_config() -> UserConfig:
             lot_size=config.lot_size,
             active_strategy_name=config.active_strategy_name,
             trading_mode=config.trading_mode,
+            trading_provider=cast(
+                Literal["mt5", "delta"],
+                config.trading_provider if config.trading_provider in {"mt5", "delta"} else "mt5",
+            ),
             trading_enabled=config.trading_enabled,
+            mt5_trading_enabled=config.mt5_trading_enabled,
+            delta_trading_enabled=config.delta_trading_enabled,
             allow_live_trading=config.allow_live_trading,
             risk_per_trade=config.risk_per_trade,
             max_positions=config.max_positions,

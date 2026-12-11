@@ -1,10 +1,9 @@
-from uuid import uuid4
-
 from fastapi import APIRouter, Body, Depends, Header, Response
 from pydantic import BaseModel, ConfigDict, Field
 
 from apps.api.auth import verify_token
 from apps.api.routes.control import command
+from backend.services.trade_service import queue_manual_order
 from shared.persistence.state import read_state
 
 router = APIRouter()
@@ -34,7 +33,7 @@ class ManualOrder(BaseModel):
 
 @router.post("/api/trades/order", status_code=202)
 def manual_order(body: ManualOrder, email=Depends(verify_token)):
-    return command("manual-submit", {**body.model_dump(), "request_id": str(uuid4())}, email)
+    return queue_manual_order(body.model_dump(), email)
 
 
 @router.get("/api/trades")

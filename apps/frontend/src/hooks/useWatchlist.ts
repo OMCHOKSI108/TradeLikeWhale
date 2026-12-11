@@ -22,6 +22,7 @@ export interface WatchlistQuoteItem {
 }
 
 export interface WatchlistResponse {
+  source: 'mt5' | 'delta';
   symbols: string[];
   items: WatchlistQuoteItem[];
   stale: boolean;
@@ -37,14 +38,16 @@ export interface SymbolSearchResponse {
 }
 
 export function useWatchlist() {
-  return useQuery<WatchlistResponse>({
-    queryKey: ['watchlist'],
-    queryFn: async () => (await api.get<WatchlistResponse>('/api/watchlist')).data,
+  const [source, setSource] = useState<'mt5' | 'delta'>('mt5');
+  const query = useQuery<WatchlistResponse>({
+    queryKey: ['watchlist', source],
+    queryFn: async () => (await api.get<WatchlistResponse>('/api/watchlist', { params: { source } })).data,
     refetchInterval: 1000,
   });
+  return { ...query, source, setSource };
 }
 
-export function useSymbolSearch(query: string) {
+export function useSymbolSearch(query: string, source: 'mt5' | 'delta') {
   const [debounced, setDebounced] = useState(query);
   useEffect(() => {
     const timer = setTimeout(() => setDebounced(query), 180);
@@ -52,30 +55,30 @@ export function useSymbolSearch(query: string) {
   }, [query]);
 
   return useQuery<SymbolSearchResponse>({
-    queryKey: ['symbols-search', debounced],
+    queryKey: ['symbols-search', source, debounced],
     queryFn: async () =>
-      (await api.get<SymbolSearchResponse>('/api/symbols/search', { params: { q: debounced, limit: 40 } })).data,
+      (await api.get<SymbolSearchResponse>('/api/symbols/search', { params: { q: debounced, limit: 40, source } })).data,
   });
 }
 
-export function useAddWatchlistSymbol() {
+export function useAddWatchlistSymbol(source: 'mt5' | 'delta') {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (symbol: string) =>
-      (await api.post<WatchlistResponse>('/api/watchlist/symbols', { symbol })).data,
+      (await api.post<WatchlistResponse>('/api/watchlist/symbols', { symbol }, { params: { source } })).data,
     onSuccess: (data) => {
-      queryClient.setQueryData(['watchlist'], data);
+      queryClient.setQueryData(['watchlist', source], data);
     },
   });
 }
 
-export function useRemoveWatchlistSymbol() {
+export function useRemoveWatchlistSymbol(source: 'mt5' | 'delta') {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (symbol: string) =>
-      (await api.delete<WatchlistResponse>('/api/watchlist/symbols', { params: { symbol } })).data,
+      (await api.delete<WatchlistResponse>('/api/watchlist/symbols', { params: { symbol, source } })).data,
     onSuccess: (data) => {
-      queryClient.setQueryData(['watchlist'], data);
+      queryClient.setQueryData(['watchlist', source], data);
     },
   });
 }

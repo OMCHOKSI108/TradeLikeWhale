@@ -1,9 +1,10 @@
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
 
 from apps.api.auth import verify_token
-from shared.persistence.state import read_state
+from backend.services.market_data_service import MarketDataService
 
 router = APIRouter()
+service = MarketDataService()
 
 
 @router.get("/symbols")
@@ -11,22 +12,10 @@ router = APIRouter()
 def symbols(
     q: str = Query("", max_length=80),
     limit: int = Query(50, ge=1, le=200),
+    source: str | None = Query(None),
     email=Depends(verify_token),
 ):
-    snapshot = read_state("worker", {})
-    names = read_state("symbols", list(snapshot.get("symbol_metadata", {})))
-    if not names:
-        names = ["EURUSD", "GBPUSD", "USDJPY", "BTCUSD#", "ETHUSD#"]
-    needle = q.strip().upper()
-    if needle:
-        matched = [name for name in names if needle in name.upper()]
-        matched.sort(key=lambda name: (name.upper() != needle, not name.upper().startswith(needle), name.upper()))
-    else:
-        matched = list(names)
-    limited = matched[:limit]
-    return {
-        "symbols": limited,
-        "count": len(limited),
-        "total_available": len(matched),
-        "categories": {"Available": limited},
-    }
+    try:
+        return service.search(q, limit, source)
+    except ValueError as error:
+        raise HTTPException(422, str(error)) from error

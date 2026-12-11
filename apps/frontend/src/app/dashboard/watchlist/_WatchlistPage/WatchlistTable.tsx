@@ -17,14 +17,15 @@ type Context = ReturnType<typeof useWatchlistPageState>;
 
 export function WatchlistTable({ context }: { context: Context }) {
   const { items, data, removeMutation, handleRemove, watchlistQuery } = context;
+  const sourceLabel = (data?.source ?? 'mt5').toUpperCase();
 
   return (
     <Card className="terminal-card">
       <CardHeader className="border-b border-[var(--border-subtle)] flex flex-row items-center justify-between gap-4">
         <div>
-          <CardTitle className="text-base font-semibold">Live MT5 Watchlist</CardTitle>
+          <CardTitle className="text-base font-semibold">Live {sourceLabel} Watchlist</CardTitle>
           <p className="text-xs text-[var(--text-secondary)] mt-0.5">
-            Current-day performance vs previous daily close from MT5 terminal
+            Current-day performance vs previous daily close from {sourceLabel} feed
           </p>
         </div>
         <div className="flex items-center gap-2 text-xs">
@@ -41,14 +42,14 @@ export function WatchlistTable({ context }: { context: Context }) {
       <CardContent className="p-0">
         {data?.error && (
           <div role="alert" className="px-4 py-2.5 text-xs border-b border-red-200 bg-red-50 text-red-700">
-            MT5 quote feed notice: {data.error}
+            {sourceLabel} quote feed notice: {data.error}
           </div>
         )}
         {watchlistQuery.isLoading ? (
-          <div className="p-6 text-sm text-[var(--text-secondary)]">Loading live MT5 quotes...</div>
+          <div className="p-6 text-sm text-[var(--text-secondary)]">Loading live {sourceLabel} quotes...</div>
         ) : items.length === 0 ? (
           <div className="p-8 text-center text-sm text-[var(--text-secondary)]">
-            No matching symbols in your Watchlist. Use the search bar above to add MT5 symbols.
+            No matching symbols in your Watchlist. Use the search bar above to add {sourceLabel} symbols.
           </div>
         ) : (
           <div className="overflow-x-auto">

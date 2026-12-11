@@ -98,6 +98,7 @@ def compute_metrics(
         "total_commission": _round(sum(float(t.commission) for t in trades)),
         "total_spread_cost": _round(sum(float(t.spread_cost) for t in trades)),
         "total_slippage_cost": _round(sum(float(t.slippage_cost) for t in trades)),
+        "total_funding_cost": _round(sum(float(getattr(t, "funding_cost", 0.0)) for t in trades)),
         "rejected_orders": int(rejected_orders),
         "exit_reasons": _exit_reasons(trades),
     }

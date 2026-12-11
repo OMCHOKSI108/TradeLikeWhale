@@ -1,7 +1,7 @@
 from dataclasses import asdict
 from decimal import Decimal
 
-from core.contracts.trading import OrderIntent
+from backend.brokers.base import OrderIntent
 from core.risk.orders import validate_order
 from shared.persistence.state import read_state, write_state
 

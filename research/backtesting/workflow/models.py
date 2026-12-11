@@ -20,6 +20,8 @@ class Position:
     entry_spread: float
     entry_slippage: float
     strategy: str
+    funding_cost: float = 0.0
+    funding_last_time: str = ""
 
 
 @dataclass(slots=True)
@@ -41,5 +43,6 @@ class Trade:
     commission: float
     spread_cost: float
     slippage_cost: float
+    funding_cost: float
     exit_reason: str
     strategy: str

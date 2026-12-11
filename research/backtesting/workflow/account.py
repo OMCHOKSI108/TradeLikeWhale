@@ -4,6 +4,7 @@ import math
 
 from research.backtesting.workflow.config import BacktestConfig
 from research.backtesting.workflow.fills import CostModel
+from research.backtesting.workflow.funding import accrue
 from research.backtesting.workflow.models import Position, Trade
 from research.backtesting.workflow.specs import SymbolSpec
 
@@ -35,6 +36,11 @@ class Simulator:
 
     def _reject(self, request_id: str, reason: str, **detail) -> None:
         self.rejections.append({"request_id": request_id, "reason": reason, **detail})
+
+    def _accrue_funding(self, position: Position, time: str) -> float:
+        cost = accrue(position, time, self.config.costs.funding_per_lot_per_day)
+        self.balance -= cost
+        return cost
 
     def open_position(
         self,
@@ -99,6 +105,7 @@ class Simulator:
             entry_spread=self.costs.spread_cost(raw_price, volume, self.spec.contract_size),
             entry_slippage=self.costs.slippage_cost(raw_price, volume, self.spec.contract_size),
             strategy=self.config.strategy or "ensemble",
+            funding_last_time=time,
         )
         self.balance -= commission
         self.positions.append(position)
@@ -107,6 +114,7 @@ class Simulator:
     def close_position(
         self, position: Position, raw_price: float, time: str, bar: int, reason: str
     ) -> Trade:
+        self._accrue_funding(position, time)
         exit_price = self.costs.fill_price(position.side, raw_price, entering=False)
         direction = 1 if position.side == "BUY" else -1
         gross = (
@@ -131,12 +139,13 @@ class Simulator:
             sl=position.sl,
             tp=position.tp,
             gross_pnl=gross,
-            pnl=gross - position.entry_commission - commission,
+            pnl=gross - position.entry_commission - commission - position.funding_cost,
             commission=position.entry_commission + commission,
             spread_cost=position.entry_spread
             + self.costs.spread_cost(raw_price, position.volume, position.contract_size),
             slippage_cost=position.entry_slippage
             + self.costs.slippage_cost(raw_price, position.volume, position.contract_size),
+            funding_cost=position.funding_cost,
             exit_reason=reason,
             strategy=position.strategy,
         )
@@ -147,6 +156,7 @@ class Simulator:
     def apply_bar(self, candle: dict, bar: int) -> list[Trade]:
         closed: list[Trade] = []
         for position in list(self.positions):
+            self._accrue_funding(position, candle["ts"])
             open_, high, low = candle["open"], candle["high"], candle["low"]
             hit: tuple[float, str] | None = None
             if position.side == "BUY":

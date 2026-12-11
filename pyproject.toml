@@ -1,3 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tradelikewhale"
+version = "2.0.0"
+description = "TradeLikeWhale trading platform and reproducible backtester"
+requires-python = ">=3.12"
+dependencies = [
+  "PyYAML>=6,<7",
+  "numpy>=1.26,<3",
+  "pandas>=2.2,<4",
+]
+
+[project.scripts]
+tlw = "backtester.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["apps*", "backend*", "backtester*", "core*", "integrations*", "research*", "shared*", "strategies*"]
+exclude = ["tests*", "apps.frontend*"]
+
+[tool.setuptools.package-data]
+backtester = ["*.yaml"]
+strategies = ["*/strategy.yaml"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
@@ -7,7 +33,7 @@ markers = ["regression: captures behavior before migration"]
 [tool.ruff]
 target-version = "py312"
 line-length = 100
-include = ["tests/**/*.py", "shared/**/*.py", "core/**/*.py", "apps/**/*.py", "integrations/**/*.py", "scripts/check_architecture.py", "scripts/export_notebooks.py"]
+include = ["tests/**/*.py", "shared/**/*.py", "core/**/*.py", "apps/**/*.py", "backend/**/*.py", "backtester/**/*.py", "integrations/**/*.py", "strategies/registry.py", "strategies/runtime.py", "strategies/_template/**/*.py", "scripts/check_architecture.py", "scripts/export_notebooks.py"]
 
 extend-exclude = ["integrations/mt5/gateway/diagnostics"]
 
@@ -17,7 +43,7 @@ ignore = ["B008"]
 
 [tool.mypy]
 python_version = "3.12"
-files = ["apps/api", "apps/worker", "core", "shared", "integrations/mt5/client", "integrations/paper", "scripts/check_architecture.py", "scripts/export_notebooks.py"]
+files = ["apps/api", "apps/worker", "backend", "backtester", "core", "shared", "integrations/mt5/client", "integrations/paper", "strategies/registry.py", "strategies/runtime.py", "scripts/check_architecture.py", "scripts/export_notebooks.py"]
 check_untyped_defs = true
 ignore_missing_imports = true
 namespace_packages = true

@@ -4,15 +4,15 @@ Single-symbol path. The shared-account portfolio lives in ``portfolio.py`` and
 reuses the same signal, stop, sizing and broker helpers.
 """
 
-import math
-
 import numpy as np
 import pandas as pd
 
+from research.backtesting.trendline.bar import Bar as _Bar
 from research.backtesting.trendline.breaker import DrawdownBreaker, next_monday
 from research.backtesting.trendline.execution import close_position, open_position
 from research.backtesting.trendline.models import BacktestResult, OpenPosition, Trade
 from research.backtesting.trendline.params import TrendlineParams
+from research.backtesting.trendline.partial import maybe_partial as _maybe_partial
 from research.backtesting.trendline.signals import prepare
 from research.backtesting.trendline.stops import resolve_exit, update_trailing
 
@@ -26,35 +26,6 @@ BARS = (
     "ask_low",
     "ask_close",
 )
-
-
-class _Bar:
-    __slots__ = (
-        "open",
-        "high",
-        "low",
-        "close",
-        "bid_open",
-        "bid_high",
-        "bid_low",
-        "bid_close",
-        "ask_open",
-        "ask_high",
-        "ask_low",
-        "ask_close",
-    )
-
-    def __init__(self, i: int, a: dict) -> None:
-        self.open, self.high, self.low, self.close = (
-            a["open"][i],
-            a["high"][i],
-            a["low"][i],
-            a["close"][i],
-        )
-        self.bid_open, self.bid_high = a["open"][i], a["high"][i]
-        self.bid_low, self.bid_close = a["low"][i], a["close"][i]
-        self.ask_open, self.ask_high = a["ask_open"][i], a["ask_high"][i]
-        self.ask_low, self.ask_close = a["ask_low"][i], a["ask_close"][i]
 
 
 def run(
@@ -203,39 +174,6 @@ def run(
     )
     result.signals["bars_in_market"] = in_market
     return result
-
-
-def _maybe_partial(
-    pos: OpenPosition, bar, index: int, time: str, params, balance: float
-) -> Trade | None:
-    """Close part of the position at +partial_close_r R (min-lot aware)."""
-    r_unit = abs(pos.tp - pos.entry_price) / params.rr
-    if r_unit <= 0:
-        return None
-    trigger = (
-        pos.entry_price + params.partial_close_r * r_unit
-        if pos.side == "BUY"
-        else pos.entry_price - params.partial_close_r * r_unit
-    )
-    reached = bar.bid_high >= trigger if pos.side == "BUY" else bar.ask_low <= trigger
-    if not reached:
-        return None
-    step = params.lot_step
-    want = pos.volume * params.partial_close_fraction
-    lots = math.floor(want / step + 1e-9) * step
-    lots = min(lots, pos.volume - params.lot_min)
-    if lots < params.lot_min:
-        pos.partial_done = True
-        return None
-    trade, _ = close_position(
-        pos, trigger, time, "PARTIAL", index, balance, params, volume=round(lots, 8)
-    )
-    pos.volume = round(pos.volume - lots, 8)
-    pos.partial_done = True
-    if params.use_breakeven:
-        be = pos.entry_price
-        pos.sl = max(pos.sl, be) if pos.side == "BUY" else min(pos.sl, be)
-    return trade
 
 
 __all__ = ["run", "next_monday"]

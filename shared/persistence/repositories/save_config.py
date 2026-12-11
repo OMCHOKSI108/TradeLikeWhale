@@ -21,7 +21,10 @@ def save_config(new_conf: UserConfig):
         config.lot_size = new_conf.lot_size
         config.active_strategy_name = new_conf.active_strategy_name
         config.trading_mode = new_conf.trading_mode
+        config.trading_provider = new_conf.trading_provider
         config.trading_enabled = new_conf.trading_enabled
+        config.mt5_trading_enabled = new_conf.mt5_trading_enabled
+        config.delta_trading_enabled = new_conf.delta_trading_enabled
         config.allow_live_trading = new_conf.allow_live_trading
         config.risk_per_trade = new_conf.risk_per_trade
         config.max_positions = new_conf.max_positions

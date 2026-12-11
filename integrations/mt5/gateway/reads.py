@@ -1,5 +1,5 @@
 import math
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 
 from integrations.mt5.gateway.session import lock, terminal
 
@@ -97,10 +97,25 @@ def quotes(symbols):
     return [_quote_item(mt5, s.strip()) for s in symbols if s and s.strip()][:50]
 
 
-def candles(symbol, timeframe):
+def candles(symbol, timeframe, *, start: datetime | None = None, end: datetime | None = None):
     with lock:
         mt5 = terminal()
-        rates = mt5.copy_rates_from_pos(symbol, getattr(mt5, TIMEFRAMES[timeframe]), 0, 1000)
+        mt5_timeframe = getattr(mt5, TIMEFRAMES[timeframe])
+        if start is not None or end is not None:
+            if start is None or end is None:
+                raise ValueError("MT5 candle range requires both start and end")
+            if start.tzinfo is None or end.tzinfo is None:
+                raise ValueError("MT5 candle range must be timezone-aware")
+            if start >= end:
+                raise ValueError("MT5 candle start must be before end")
+            rates = mt5.copy_rates_range(
+                symbol,
+                mt5_timeframe,
+                start.astimezone(UTC),
+                end.astimezone(UTC),
+            )
+        else:
+            rates = mt5.copy_rates_from_pos(symbol, mt5_timeframe, 0, 1000)
         tick = mt5.symbol_info_tick(symbol)
         if rates is None or tick is None:
             raise ValueError("Market data unavailable")

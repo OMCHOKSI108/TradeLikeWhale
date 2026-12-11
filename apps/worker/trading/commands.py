@@ -12,18 +12,26 @@ def dispatch(command, broker, gate):
     kind, payload = command["kind"], command["payload"]
     try:
         if kind == "start":
-            gate.activate(account_id=broker.account_id())
+            gate.activate(
+                account_id=broker.account_id(),
+                broker_name=getattr(broker, "name", None),
+            )
         elif kind == "manual-submit":
-            result = broker.submit(OrderIntent(
-                request_id=payload["request_id"], strategy_id="frontend-manual",
-                symbol=payload["symbol"], action=payload["action"],
-                volume=Decimal(str(payload["volume"])),
-                stop_loss=Decimal(str(payload["stop_loss"])),
-                take_profit=Decimal(str(payload["take_profit"])),
-                stop_loss_points=Decimal(str(payload.get("stop_loss_points", 0))),
-                take_profit_points=Decimal(str(payload.get("take_profit_points", 0))),
-                price=Decimal(str(payload.get("price", 0))),
-            ))
+            gate.require_active()
+            result = broker.submit(
+                OrderIntent(
+                    request_id=payload["request_id"],
+                    strategy_id="frontend-manual",
+                    symbol=payload["symbol"],
+                    action=payload["action"],
+                    volume=Decimal(str(payload["volume"])),
+                    stop_loss=Decimal(str(payload["stop_loss"])),
+                    take_profit=Decimal(str(payload["take_profit"])),
+                    stop_loss_points=Decimal(str(payload.get("stop_loss_points", 0))),
+                    take_profit_points=Decimal(str(payload.get("take_profit_points", 0))),
+                    price=Decimal(str(payload.get("price", 0))),
+                )
+            )
             if result.status not in {"accepted", "rejected"}:
                 raise RuntimeError(f"Order result requires reconciliation: {result.status}")
         elif kind in {"stop", "emergency-stop"}:

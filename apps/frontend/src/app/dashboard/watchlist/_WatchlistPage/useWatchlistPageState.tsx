@@ -15,9 +15,10 @@ export function useWatchlistPageState() {
   const [actionError, setActionError] = useState<string | null>(null);
 
   const watchlistQuery = useWatchlist();
-  const searchResult = useSymbolSearch(searchQuery);
-  const addMutation = useAddWatchlistSymbol();
-  const removeMutation = useRemoveWatchlistSymbol();
+  const { source, setSource } = watchlistQuery;
+  const searchResult = useSymbolSearch(searchQuery, source);
+  const addMutation = useAddWatchlistSymbol(source);
+  const removeMutation = useRemoveWatchlistSymbol(source);
 
   const data = watchlistQuery.data;
   const pinnedSet = new Set(data?.symbols ?? []);
@@ -63,6 +64,8 @@ export function useWatchlistPageState() {
     pinnedSet,
     items,
     data,
+    source,
+    setSource,
     handleAdd,
     handleRemove,
   };

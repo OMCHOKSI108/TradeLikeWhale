@@ -1812,6 +1812,29 @@ Acceptance: complete for the PDHL research-only relocation. The remaining
 `research/archive/ma_atr` and workflow compatibility packages require
 separate migration slices; no PDHL behavior was intentionally changed.
 
+## Completed milestone — MA/ATR research archive ownership
+
+Objective: preserve the non-day-one MA/ATR research engine while removing the
+obsolete `research/backtesting/ma_atr` package boundary.
+
+Moved the MA/ATR backtester, optimizer, configuration, and strategy modules to
+`research/archive/ma_atr/`. The worker job, research integration path,
+regression test, notebook export metadata, and source documentation now use
+the archive location. MA/ATR remains available as a research-only job and is
+not registered as a day-one strategy bundle.
+
+RED: the archive-ownership test failed before the archive package existed.
+GREEN: focused MA/ATR/research tests passed 7 tests; the full suite passed 538
+tests with two documented skips. Ruff lint/format, configured Mypy (147
+files), architecture checks (0 errors/40 warnings), and diff checks passed.
+The affected worker images rebuilt with `--no-cache`; volumes were retained.
+No broker mutation or real-money order was performed.
+
+Acceptance: complete for the MA/ATR research-only relocation. The remaining
+backtesting compatibility package is `research/backtesting/workflow`, which
+is addressed separately because its public imports are compatibility façades
+over the canonical `backtester/` package.
+
 ## Final verification snapshot — 2026-12-11
 
 - Repository gates: `pytest -q` = 525 passed, 2 skipped; `ruff check .` passed;

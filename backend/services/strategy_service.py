@@ -39,6 +39,17 @@ def source_files(name: str) -> list[dict[str, str]]:
     return files
 
 
+def read_source(name: str, filename: str) -> str:
+    """Read a source file only when the strategy manifest links it."""
+    allowed = {item["path"] for item in source_files(name)}
+    if filename not in allowed:
+        raise ValueError("Source file is not linked to this strategy")
+    path = ROOT.parent / filename
+    if not path.is_file():
+        raise ValueError("Source file not found")
+    return path.read_text()
+
+
 def load_strategy(name: str) -> dict[str, Any]:
     """Load a validated strategy and apply persisted dashboard state."""
     original = load(name)
@@ -60,7 +71,9 @@ def backtest_runs(name: str) -> list[dict[str, Any]]:
                 manifest = json.loads(manifest_path.read_text())
             except (OSError, ValueError):
                 continue
-            if (name == "TrendlineBreakTrendVol" and manifest.get("engine") == "trendline") or manifest.get("strategy") == name:
+            if (
+                name == "TrendlineBreakTrendVol" and manifest.get("engine") == "trendline"
+            ) or manifest.get("strategy") == name:
                 runs.append(manifest)
     for report_path in reports.glob("*.json"):
         try:
@@ -69,7 +82,10 @@ def backtest_runs(name: str) -> list[dict[str, Any]]:
             continue
         if not isinstance(report, dict):
             continue
-        if report.get("engine") != "research.backtesting.workflow" or report.get("strategy") != name:
+        if (
+            report.get("engine") != "research.backtesting.workflow"
+            or report.get("strategy") != name
+        ):
             continue
         data = report.get("data", {})
         runs.append(
@@ -83,7 +99,11 @@ def backtest_runs(name: str) -> list[dict[str, Any]]:
                 "start": data.get("start"),
                 "end": data.get("end"),
                 "created_at": report_path.stat().st_mtime,
-                "window": {"start": data.get("start"), "end": data.get("end"), "rows": data.get("rows")},
+                "window": {
+                    "start": data.get("start"),
+                    "end": data.get("end"),
+                    "rows": data.get("rows"),
+                },
                 "metrics": report.get("metrics", {}),
                 "costs": report.get("assumptions", {}),
                 "files": {},
@@ -107,10 +127,12 @@ def enriched(name: str) -> dict[str, Any]:
         "source_files": source_files(name),
         "backtests": {
             "status": "verified" if required and required.issubset(covered) else "needs_run",
-            "required": [{"symbol": symbol, "timeframe": timeframe} for symbol, timeframe in sorted(required)],
+            "required": [
+                {"symbol": symbol, "timeframe": timeframe} for symbol, timeframe in sorted(required)
+            ],
             "runs": runs,
         },
     }
 
 
-__all__ = ["backtest_runs", "enriched", "load_strategy", "names", "source_files"]
+__all__ = ["backtest_runs", "enriched", "load_strategy", "names", "read_source", "source_files"]

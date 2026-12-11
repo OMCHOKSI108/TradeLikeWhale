@@ -82,17 +82,33 @@ def extremes(trades) -> dict:
     best_r = max(trades, key=lambda t: t.r_multiple)
     worst_r = min(trades, key=lambda t: t.r_multiple)
     return {
-        "best_trade": asdict(best), "worst_trade": asdict(worst),
-        "best_r": asdict(best_r), "worst_r": asdict(worst_r),
-        "max_win": round(best.net_pnl, 2), "max_loss": round(worst.net_pnl, 2),
+        "best_trade": asdict(best),
+        "worst_trade": asdict(worst),
+        "best_r": asdict(best_r),
+        "worst_r": asdict(worst_r),
+        "max_win": round(best.net_pnl, 2),
+        "max_loss": round(worst.net_pnl, 2),
     }
 
 
 def metrics(summary: dict) -> dict:
     keys = (
-        "net_profit", "return_pct", "profit_factor", "max_drawdown", "max_drawdown_pct",
-        "total_trades", "win_rate", "expectancy", "total_r", "sharpe", "exposure_pct",
-        "positive_months", "total_months", "max_losing_streak", "best_trade", "worst_trade",
+        "net_profit",
+        "return_pct",
+        "profit_factor",
+        "max_drawdown",
+        "max_drawdown_pct",
+        "total_trades",
+        "win_rate",
+        "expectancy",
+        "total_r",
+        "sharpe",
+        "exposure_pct",
+        "positive_months",
+        "total_months",
+        "max_losing_streak",
+        "best_trade",
+        "worst_trade",
     )
     return {key: summary.get(key) for key in keys}
 

@@ -13,10 +13,19 @@ def test_backtester_cli_exposes_simulation_only_parser() -> None:
 
 
 def test_documented_positional_strategy_and_timeframe_aliases_are_supported():
-    args = parser().parse_args([
-        "TrendlineBreakTrendVol", "--symbol", "XAUUSD", "--tf", "1hr",
-        "--from", "2025-01-01", "--to", "2025-02-01",
-    ])
+    args = parser().parse_args(
+        [
+            "TrendlineBreakTrendVol",
+            "--symbol",
+            "XAUUSD",
+            "--tf",
+            "1hr",
+            "--from",
+            "2025-01-01",
+            "--to",
+            "2025-02-01",
+        ]
+    )
 
     assert args.strategy_id == "TrendlineBreakTrendVol"
     assert args.timeframe == "1hr"

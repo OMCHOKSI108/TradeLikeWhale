@@ -49,7 +49,15 @@ def render_summary(strategy: str, reports: list[dict[str, Any]]) -> str:
             f"{metrics.get('net_profit', '')} | {metrics.get('total_trades', '')} | "
             f"{parity.get('verdict', 'WARN')} | [{report_name}]({report}) |"
         )
-    lines.extend(["", "## Best timeframe by symbol", "", "| Symbol | Timeframe | Net profit |", "| --- | --- | ---: |"])
+    lines.extend(
+        [
+            "",
+            "## Best timeframe by symbol",
+            "",
+            "| Symbol | Timeframe | Net profit |",
+            "| --- | --- | ---: |",
+        ]
+    )
     best: dict[str, dict[str, Any]] = {}
     for row in rows:
         symbol = str(row["symbol"])
@@ -112,9 +120,16 @@ def run_all(args: Any, configs: list[Any], errors: list[str]) -> list[str]:
             output_dir = (
                 Path(args.output or "strategies") / str(config.strategy) / "backtests" / run_id
             )
-            paths = None if args.no_write else write_reports(
-                result, calendar, name=f"{config.symbol}_{config.timeframe}",
-                output_dir=output_dir, parity=parity,
+            paths = (
+                None
+                if args.no_write
+                else write_reports(
+                    result,
+                    calendar,
+                    name=f"{config.symbol}_{config.timeframe}",
+                    output_dir=output_dir,
+                    parity=parity,
+                )
             )
             report = normalize(build_report(result, calendar, parity=parity))
             report["markdown"] = (
@@ -130,13 +145,22 @@ def run_all(args: Any, configs: list[Any], errors: list[str]) -> list[str]:
     if not args.no_write:
         for strategy, reports in batch_reports.items():
             root = Path(args.output or "strategies") / strategy / "backtests" / run_id
-            write_summary(root, strategy, reports, {
-                "schema_version": 1,
-                "strategy": strategy,
-                "run_id": run_id,
-                "reports": [
-                    {"symbol": row["symbol"], "timeframe": row["timeframe"], "parity": row["parity"]}
-                    for row in reports
-                ],
-            })
+            write_summary(
+                root,
+                strategy,
+                reports,
+                {
+                    "schema_version": 1,
+                    "strategy": strategy,
+                    "run_id": run_id,
+                    "reports": [
+                        {
+                            "symbol": row["symbol"],
+                            "timeframe": row["timeframe"],
+                            "parity": row["parity"],
+                        }
+                        for row in reports
+                    ],
+                },
+            )
     return errors

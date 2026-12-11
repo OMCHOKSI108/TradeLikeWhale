@@ -46,8 +46,6 @@ def load_trade_export(path: str | Path) -> list[dict[str, Any]]:
     return [dict(row) for row in rows]
 
 
-
-
 def _time(value: Any) -> datetime:
     if isinstance(value, datetime):
         return value
@@ -71,9 +69,7 @@ def compare_trades(
     max_time_bars = int(configured["max_time_bars"] if max_time_bars is None else max_time_bars)
     bar_seconds = int(configured["bar_seconds"] if bar_seconds is None else bar_seconds)
     price_ticks = configured["price_ticks"]
-    pnl_tolerance = (
-        configured["pnl_pct"] / 100 if pnl_tolerance is None else pnl_tolerance
-    )
+    pnl_tolerance = configured["pnl_pct"] / 100 if pnl_tolerance is None else pnl_tolerance
     available = list(enumerate(mt5_trades))
     matched: list[dict[str, Any]] = []
     unmatched_python = 0
@@ -95,10 +91,21 @@ def compare_trades(
             ),
         )
         available = [(candidate, trade) for candidate, trade in available if candidate != index]
-        price_delta_ticks = abs(float(mt5["entry_price"]) - float(python["entry_price"])) / tick_size
+        price_delta_ticks = (
+            abs(float(mt5["entry_price"]) - float(python["entry_price"])) / tick_size
+        )
         pnl_base = max(abs(float(python.get("net_pnl", 0.0))), 1.0)
-        pnl_delta_pct = abs(float(mt5.get("net_pnl", 0.0)) - float(python.get("net_pnl", 0.0))) / pnl_base
-        matched.append({"side": python["side"], "entry_time": python["entry_time"], "price_delta_ticks": price_delta_ticks, "pnl_delta_pct": pnl_delta_pct})
+        pnl_delta_pct = (
+            abs(float(mt5.get("net_pnl", 0.0)) - float(python.get("net_pnl", 0.0))) / pnl_base
+        )
+        matched.append(
+            {
+                "side": python["side"],
+                "entry_time": python["entry_time"],
+                "price_delta_ticks": price_delta_ticks,
+                "pnl_delta_pct": pnl_delta_pct,
+            }
+        )
     unmatched_mt5 = len(available)
     trade_delta_pct = abs(len(python_trades) - len(mt5_trades)) / max(len(python_trades), 1)
     hard_mismatch = any(

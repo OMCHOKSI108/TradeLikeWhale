@@ -33,9 +33,9 @@ def test_generated_golden_results_match_current_engine_outputs(tmp_path, monkeyp
     monkeypatch.setenv("DATA_DIR", str(Path("data").resolve()))
     for item in GOLDEN["generated"]:
         payload = {
-            "kind": "backtest" if item["engine"] == "ensemble" else (
-                "strategy_backtest" if item["engine"] == "workflow" else item["engine"]
-            ),
+            "kind": "backtest"
+            if item["engine"] == "ensemble"
+            else ("strategy_backtest" if item["engine"] == "workflow" else item["engine"]),
             "symbol": item["symbol"],
             "timeframe": item["timeframe"],
             "candles": item["candles"],
@@ -45,22 +45,30 @@ def test_generated_golden_results_match_current_engine_outputs(tmp_path, monkeyp
             "seed": item["seed"],
         }
         if item["engine"] == "workflow":
-            payload.update({
-                "strategy": "EnsembleBestStrategy",
-                "initial_balance": 10000,
-                "sizing_mode": "fixed",
-                "lot": 0.01,
-                "risk_percent": 1.0,
-                "slippage_bps": 1.0,
-                "delay_bars": 1,
-                "sl_atr": 1.5,
-                "tp_atr": 2.0,
-                "max_positions": 5,
-            })
+            payload.update(
+                {
+                    "strategy": "EnsembleBestStrategy",
+                    "initial_balance": 10000,
+                    "sizing_mode": "fixed",
+                    "lot": 0.01,
+                    "risk_percent": 1.0,
+                    "slippage_bps": 1.0,
+                    "delay_bars": 1,
+                    "sl_atr": 1.5,
+                    "tp_atr": 2.0,
+                    "max_positions": 5,
+                }
+            )
         result = execute({"id": f"golden-{item['engine']}", "payload": payload})
         report = json.loads((tmp_path / result["report"]).read_text())
-        values = report["stats"] if item["engine"] == "ensemble" else (
-            report["metrics"] if item["engine"] == "workflow" else report["in_sample"]["performance"]["core"]
+        values = (
+            report["stats"]
+            if item["engine"] == "ensemble"
+            else (
+                report["metrics"]
+                if item["engine"] == "workflow"
+                else report["in_sample"]["performance"]["core"]
+            )
         )
         if item["engine"] == "ma_atr":
             values = {**values, "final_equity": report["in_sample"]["equity"][-1]["equity"]}

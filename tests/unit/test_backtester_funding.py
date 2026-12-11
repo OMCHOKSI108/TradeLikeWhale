@@ -8,8 +8,11 @@ from tests.unit.backtest_support import config
 
 def test_funding_is_charged_once_per_completed_day_and_recorded_on_trade():
     sim = Simulator(
-        config(costs=Costs(spread=0.0, slippage_bps=0.0, commission_per_lot=0.0,
-                           funding_per_lot_per_day=10.0)),
+        config(
+            costs=Costs(
+                spread=0.0, slippage_bps=0.0, commission_per_lot=0.0, funding_per_lot_per_day=10.0
+            )
+        ),
         spec_for("BTCUSD"),
     )
     position = sim.open_position(
@@ -25,13 +28,16 @@ def test_funding_is_charged_once_per_completed_day_and_recorded_on_trade():
     )
     assert position is not None
 
-    sim.apply_bar({
-        "ts": "2025-01-02T01:00:00+00:00",
-        "open": 100.0,
-        "high": 101.0,
-        "low": 99.0,
-        "close": 100.0,
-    }, 2)
+    sim.apply_bar(
+        {
+            "ts": "2025-01-02T01:00:00+00:00",
+            "open": 100.0,
+            "high": 101.0,
+            "low": 99.0,
+            "close": 100.0,
+        },
+        2,
+    )
     assert sim.balance == pytest.approx(9999.0)
 
     trade = sim.close_position(position, 100.0, "2025-01-02T01:00:00+00:00", 2, "END")
@@ -41,8 +47,11 @@ def test_funding_is_charged_once_per_completed_day_and_recorded_on_trade():
 
 def test_funding_credit_can_be_negative():
     sim = Simulator(
-        config(costs=Costs(spread=0.0, slippage_bps=0.0, commission_per_lot=0.0,
-                           funding_per_lot_per_day=-5.0)),
+        config(
+            costs=Costs(
+                spread=0.0, slippage_bps=0.0, commission_per_lot=0.0, funding_per_lot_per_day=-5.0
+            )
+        ),
         spec_for("BTCUSD"),
     )
     position = sim.open_position(

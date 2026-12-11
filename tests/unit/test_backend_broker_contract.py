@@ -43,15 +43,29 @@ def test_order_result_normalization_maps_broker_payloads_to_safe_states():
 
 
 def test_paper_mutations_return_normalized_order_results():
-    broker = PaperBroker(state={
-        "balance": 10000,
-        "positions": {"7": {
-            "ticket": 7, "symbol": "EURUSD", "type": "BUY", "volume": 0.01,
-            "price": 1.1, "open_price": 1.1, "sl": 1.0, "tp": 1.2,
-            "profit": 0.0, "strategy": "test", "time": "2025-01-01T00:00:00+00:00",
-        }},
-        "history": [], "requests": {}, "quotes": {"EURUSD": {"bid": 1.1, "ask": 1.1001}},
-    })
+    broker = PaperBroker(
+        state={
+            "balance": 10000,
+            "positions": {
+                "7": {
+                    "ticket": 7,
+                    "symbol": "EURUSD",
+                    "type": "BUY",
+                    "volume": 0.01,
+                    "price": 1.1,
+                    "open_price": 1.1,
+                    "sl": 1.0,
+                    "tp": 1.2,
+                    "profit": 0.0,
+                    "strategy": "test",
+                    "time": "2025-01-01T00:00:00+00:00",
+                }
+            },
+            "history": [],
+            "requests": {},
+            "quotes": {"EURUSD": {"bid": 1.1, "ask": 1.1001}},
+        }
+    )
     assert broker.modify("7", 1.05, 1.15) == OrderResult("7", "accepted", "7")
     assert broker.close("7") == OrderResult("7", "accepted", "7")
     assert broker.close("missing") == OrderResult("missing", "rejected")

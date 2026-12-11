@@ -11,8 +11,11 @@ def test_historical_feed_emits_candles_from_canonical_loader(tmp_path) -> None:
     pd.DataFrame(
         {
             "ts": pd.date_range("2026-01-01", periods=2, freq="min", tz="UTC"),
-            "open": [1.0, 1.1], "high": [1.1, 1.2], "low": [0.9, 1.0],
-            "close": [1.05, 1.15], "volume": [10, 11],
+            "open": [1.0, 1.1],
+            "high": [1.1, 1.2],
+            "low": [0.9, 1.0],
+            "close": [1.05, 1.15],
+            "volume": [10, 11],
         }
     ).to_csv(folder / "BTCUSD_1min.csv", index=False)
 

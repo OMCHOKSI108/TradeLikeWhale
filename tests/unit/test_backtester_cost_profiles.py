@@ -25,18 +25,22 @@ def test_cost_profile_is_recorded_in_validated_backtest_config():
 def test_funding_cost_is_validated_and_defaults_to_zero():
     config = config_from_mapping({"symbol": "BTCUSD", "timeframe": "1hr"})
     assert config.costs.funding_per_lot_per_day == 0.0
-    configured = config_from_mapping({
-        "symbol": "BTCUSD",
-        "timeframe": "1hr",
-        "costs": {"funding_per_lot_per_day": 3.5},
-    })
+    configured = config_from_mapping(
+        {
+            "symbol": "BTCUSD",
+            "timeframe": "1hr",
+            "costs": {"funding_per_lot_per_day": 3.5},
+        }
+    )
     assert configured.costs.funding_per_lot_per_day == 3.5
 
 
 def test_negative_funding_is_allowed_as_a_credit():
-    config = config_from_mapping({
-        "symbol": "BTCUSD",
-        "timeframe": "1hr",
-        "costs": {"funding_per_lot_per_day": -2.0},
-    })
+    config = config_from_mapping(
+        {
+            "symbol": "BTCUSD",
+            "timeframe": "1hr",
+            "costs": {"funding_per_lot_per_day": -2.0},
+        }
+    )
     assert config.costs.funding_per_lot_per_day == -2.0

@@ -112,13 +112,15 @@ def render_markdown(report: dict[str, Any]) -> str:
         lines.extend(["", *render_trade_sections(trades)])
     parity = report.get("parity")
     if parity is not None:
-        lines.extend([
-            "",
-            "## Parity",
-            "",
-            "| Metric | Value |",
-            "| --- | ---: |",
-        ])
+        lines.extend(
+            [
+                "",
+                "## Parity",
+                "",
+                "| Metric | Value |",
+                "| --- | ---: |",
+            ]
+        )
         for key in sorted(parity):
             if key == "matched":
                 continue
@@ -186,13 +188,17 @@ def write_reports(
     temporary.write_text(json.dumps(report, allow_nan=False, indent=2, sort_keys=True) + "\n")
     temporary.replace(json_path)
     markdown_path.write_text(render_markdown(report))
-    manifest_path.write_text(json.dumps(build_manifest(report), allow_nan=False, indent=2, sort_keys=True) + "\n")
+    manifest_path.write_text(
+        json.dumps(build_manifest(report), allow_nan=False, indent=2, sort_keys=True) + "\n"
+    )
     _csv(pd.DataFrame(result.snapshots), equity_path)
     _csv(pd.DataFrame(result.drawdown), drawdown_path)
     _csv(pd.DataFrame([asdict(trade) for trade in result.trades]), trades_path)
     return {
         "report": str(json_path),
-        "equity": str(equity_path), "drawdown": str(drawdown_path),
+        "equity": str(equity_path),
+        "drawdown": str(drawdown_path),
         "trades": str(trades_path),
-        "markdown": str(markdown_path), "manifest": str(manifest_path),
+        "markdown": str(markdown_path),
+        "manifest": str(manifest_path),
     }

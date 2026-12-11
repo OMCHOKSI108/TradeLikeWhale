@@ -6,7 +6,9 @@ from typing import Any, Literal
 from core.contracts.trading import Broker, OrderIntent, OrderResult
 
 
-def normalize_order_result(request_id: str, payload: OrderResult | Mapping[str, Any]) -> OrderResult:
+def normalize_order_result(
+    request_id: str, payload: OrderResult | Mapping[str, Any]
+) -> OrderResult:
     """Convert broker-specific order responses into the safe shared result states."""
     if isinstance(payload, OrderResult):
         return OrderResult(request_id, payload.status, payload.broker_order_id)
@@ -23,6 +25,9 @@ def normalize_order_result(request_id: str, payload: OrderResult | Mapping[str, 
         else "unknown"
     )
     broker_order_id = payload.get("broker_order_id", payload.get("order_id", payload.get("id")))
-    return OrderResult(request_id, status, str(broker_order_id) if broker_order_id is not None else None)
+    return OrderResult(
+        request_id, status, str(broker_order_id) if broker_order_id is not None else None
+    )
+
 
 __all__ = ["Broker", "OrderIntent", "OrderResult", "normalize_order_result"]

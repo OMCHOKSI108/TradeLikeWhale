@@ -9,12 +9,19 @@ from research.backtesting.trendline.params import TrendlineParams
 
 def _weekend_frame(n: int = 8) -> pd.DataFrame:
     base = np.full(n, 2000.0)
-    return pd.DataFrame({
-        "ts": pd.date_range("2024-01-05 23:15", periods=n, freq="15min", tz="UTC"),
-        "open": base, "high": base + 1, "low": base - 1, "close": base,
-        "ask_open": base + 0.4, "ask_high": base + 1.4,
-        "ask_low": base - 0.6, "ask_close": base + 0.4,
-    })
+    return pd.DataFrame(
+        {
+            "ts": pd.date_range("2024-01-05 23:15", periods=n, freq="15min", tz="UTC"),
+            "open": base,
+            "high": base + 1,
+            "low": base - 1,
+            "close": base,
+            "ask_open": base + 0.4,
+            "ask_high": base + 1.4,
+            "ask_low": base - 0.6,
+            "ask_close": base + 0.4,
+        }
+    )
 
 
 def _weekend_prepare(frame: pd.DataFrame, params: TrendlineParams) -> pd.DataFrame:

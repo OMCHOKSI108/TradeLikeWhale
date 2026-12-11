@@ -49,8 +49,12 @@ def _config(args: argparse.Namespace, base: dict | None = None):
         data["cost_profile"] = args.cost_profile
         costs.update(load_cost_profile(args.cost_profile))
     for field in (
-        "spread", "spread_bps", "slippage_bps", "commission_per_lot",
-        "funding_per_lot_per_day", "delay_bars",
+        "spread",
+        "spread_bps",
+        "slippage_bps",
+        "commission_per_lot",
+        "funding_per_lot_per_day",
+        "delay_bars",
     ):
         value = getattr(args, field)
         if value is not None:
@@ -75,9 +79,16 @@ def _all_plan(args: argparse.Namespace):
         for symbol in document.get("symbols", []):
             for timeframe in document.get("timeframes", []):
                 try:
-                    configs.append(_config(args, {
-                        "strategy": name, "symbol": symbol, "timeframe": timeframe,
-                    }))
+                    configs.append(
+                        _config(
+                            args,
+                            {
+                                "strategy": name,
+                                "symbol": symbol,
+                                "timeframe": timeframe,
+                            },
+                        )
+                    )
                 except ValueError as error:
                     errors.append(f"{name}/{symbol}/{timeframe}: {error}")
     return configs, errors
@@ -94,12 +105,18 @@ def all_config_errors(args: argparse.Namespace) -> list[str]:
 
 
 def parser() -> argparse.ArgumentParser:
-    result = argparse.ArgumentParser(description="Deterministic historical backtest (simulation only)")
+    result = argparse.ArgumentParser(
+        description="Deterministic historical backtest (simulation only)"
+    )
     result.add_argument("strategy_id", nargs="?", help="Strategy name (documented tlw syntax)")
     result.add_argument("--config", help="JSON configuration file")
-    result.add_argument("--all", action="store_true", help="Run every YAML strategy/symbol/timeframe")
+    result.add_argument(
+        "--all", action="store_true", help="Run every YAML strategy/symbol/timeframe"
+    )
     result.add_argument("--symbol", help="BTCUSD, ETHUSD, or XAUUSD")
-    result.add_argument("--timeframe", "--tf", dest="timeframe", help="1min, 5min, 15min, 30min, 1hr, 4hr, 1day")
+    result.add_argument(
+        "--timeframe", "--tf", dest="timeframe", help="1min, 5min, 15min, 30min, 1hr, 4hr, 1day"
+    )
     result.add_argument("--start", "--from", dest="start")
     result.add_argument("--end", "--to", dest="end")
     result.add_argument("--strategy")
@@ -131,7 +148,15 @@ def parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> int:
     args = parser().parse_args(argv)
     if args.all:
-        if args.config or args.symbol or args.timeframe or args.strategy or args.strategy_id or args.mt5_report or args.name:
+        if (
+            args.config
+            or args.symbol
+            or args.timeframe
+            or args.strategy
+            or args.strategy_id
+            or args.mt5_report
+            or args.name
+        ):
             parser().error("--all cannot be combined with a single-run selector or MT5 report")
         configs, errors = _all_plan(args)
         run_all(args, configs, errors)
@@ -157,11 +182,17 @@ def _run_one(args: argparse.Namespace, config) -> int:
             [normalize(trade) for trade in result.trades],
             load_trade_export(args.mt5_report),
         )
-    paths = None if args.no_write else write_reports(result, calendar, name=args.name, parity=parity)
+    paths = (
+        None if args.no_write else write_reports(result, calendar, name=args.name, parity=parity)
+    )
     metrics = result.metrics
     print(f"{config.symbol} {config.timeframe} {result.history.start} -> {result.history.end}")
-    print(f"rows={result.history.rows} trades={metrics['total_trades']} rejected={metrics['rejected_orders']}")
-    print(f"net_profit={metrics['net_profit']} return_pct={metrics['total_return_pct']} max_dd_pct={metrics['max_drawdown_pct']} sharpe={metrics['sharpe']}")
+    print(
+        f"rows={result.history.rows} trades={metrics['total_trades']} rejected={metrics['rejected_orders']}"
+    )
+    print(
+        f"net_profit={metrics['net_profit']} return_pct={metrics['total_return_pct']} max_dd_pct={metrics['max_drawdown_pct']} sharpe={metrics['sharpe']}"
+    )
     if paths:
         print(f"report={paths['report']}")
         print(f"equity={paths['equity']} drawdown={paths['drawdown']} trades={paths['trades']}")

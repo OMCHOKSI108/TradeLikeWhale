@@ -3,14 +3,14 @@ from fastapi.responses import PlainTextResponse
 from jsonschema import ValidationError
 
 from apps.api.auth import verify_token
-from backend.services.strategy_service import enriched, load_strategy, source_files
-from core.strategies.parameters import validate_parameters
+from backend.services.strategy_mutation_service import StrategyMutationService
+from backend.services.strategy_service import enriched, load_strategy, read_source
 from shared.persistence.repositories.config import load_config
 from shared.persistence.repositories.save_config import save_config
-from shared.persistence.state import write_state
-from strategies.registry import ROOT, names
+from strategies.registry import names
 
 router = APIRouter()
+strategy_mutation_service = StrategyMutationService(load_strategy)
 
 
 def strategy(name):
@@ -66,33 +66,19 @@ def strategy_source(
     file: str = Query(..., min_length=1, max_length=240),
     email=Depends(verify_token),
 ):
-    """Serve a linked strategy source file after checking it is in its manifest."""
-    allowed = {item["path"] for item in source_files(name)}
-    if file not in allowed:
-        raise HTTPException(404, "Source file is not linked to this strategy")
-    path = ROOT.parent / file
-    if not path.is_file():
-        raise HTTPException(404, "Source file not found")
-    return PlainTextResponse(path.read_text())
+    """Serve a linked strategy source file after checking its manifest."""
+    try:
+        return PlainTextResponse(read_source(name, file))
+    except ValueError as error:
+        raise HTTPException(404, str(error)) from error
 
 
 @router.post("/strategies/{name}")
 def update_strategy(name: str, document: dict = Body(), email=Depends(verify_token)):
-    import json
-
-    from jsonschema import validate
-
-    from strategies.registry import ROOT
-
-    strategy(name)
     try:
-        validate(document, json.loads((ROOT / name / "schema.json").read_text()))
-        for config in document["symbols"].values():
-            validate_parameters(config.get("hyperparameters", {}))
+        return strategy_mutation_service.update(name, document)
     except (ValidationError, ValueError) as error:
         raise HTTPException(422, str(error)) from error
-    write_state(f"strategy:{name}", document)
-    return {"status": "updated", "strategy": name}
 
 
 @router.post("/strategies/{name}/activate")

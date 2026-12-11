@@ -123,8 +123,11 @@ def run(
         _memory_history(frame, config)
         if frame is not None
         else load_history(
-            config.symbol, config.timeframe, data_dir=config.data_dir,
-            start=config.start, end=config.end,
+            config.symbol,
+            config.timeframe,
+            data_dir=config.data_dir,
+            start=config.start,
+            end=config.end,
         )
     )
     parameters = resolve_parameters(config)
@@ -135,9 +138,7 @@ def run(
             f"Need more than {warmup + config.costs.delay_bars + 1} candles; got {len(prepared)}"
         )
     actions = (
-        signal_fn(prepared)
-        if signal_fn
-        else signal_series(prepared, parameters, config.strategy)
+        signal_fn(prepared) if signal_fn else signal_series(prepared, parameters, config.strategy)
     )
     if len(actions) != len(prepared):
         raise ValueError("Signal function must return one action per bar")
@@ -164,13 +165,22 @@ def run(
             atr = float(row["atr"])
             if action in {"BUY", "SELL"} and math.isfinite(atr) and atr > 0:
                 _schedule_order(
-                    config, pending, bar + config.costs.delay_bars, action, atr, bar,
+                    config,
+                    pending,
+                    bar + config.costs.delay_bars,
+                    action,
+                    atr,
+                    bar,
                     f"{config.symbol}:{bar}:{action}",
                 )
     calendar = calendar or ("crypto" if config.symbol.startswith(("BTC", "ETH")) else "fx")
     metrics, drawdown, daily, monthly = compute_metrics(
-        sim.snapshots, sim.trades, config.initial_balance, config.timeframe,
-        calendar=calendar, rejected_orders=len(sim.rejections),
+        sim.snapshots,
+        sim.trades,
+        config.initial_balance,
+        config.timeframe,
+        calendar=calendar,
+        rejected_orders=len(sim.rejections),
     )
     counts = {
         "BUY": sum(1 for action in actions if action == "BUY"),
@@ -178,7 +188,15 @@ def run(
         "HOLD": sum(1 for action in actions if action == "HOLD"),
     }
     return BacktestResult(
-        config=config, history=history, parameters=parameters, trades=sim.trades,
-        rejections=sim.rejections, snapshots=sim.snapshots, metrics=metrics,
-        drawdown=drawdown, daily_returns=daily, monthly_returns=monthly, signals=counts,
+        config=config,
+        history=history,
+        parameters=parameters,
+        trades=sim.trades,
+        rejections=sim.rejections,
+        snapshots=sim.snapshots,
+        metrics=metrics,
+        drawdown=drawdown,
+        daily_returns=daily,
+        monthly_returns=monthly,
+        signals=counts,
     )

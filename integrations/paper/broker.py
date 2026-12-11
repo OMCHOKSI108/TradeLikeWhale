@@ -31,12 +31,19 @@ class PaperBroker:
         return "paper"
 
     def metadata(self, symbol: str) -> dict[str, float | int]:
-        digits = 2 if symbol.startswith(("BTC", "ETH", "GOLD", "XAU")) else (3 if "JPY" in symbol else 5)
-        point = 10 ** -digits
+        digits = (
+            2 if symbol.startswith(("BTC", "ETH", "GOLD", "XAU")) else (3 if "JPY" in symbol else 5)
+        )
+        point = 10**-digits
         return {
-            "volume_min": 0.01, "volume_max": 100.0, "volume_step": 0.01,
-            "tick_size": point, "tick_value": point, "contract_size": self.contract_size(symbol),
-            "digits": digits, "point": point,
+            "volume_min": 0.01,
+            "volume_max": 100.0,
+            "volume_step": 0.01,
+            "tick_size": point,
+            "tick_value": point,
+            "contract_size": self.contract_size(symbol),
+            "digits": digits,
+            "point": point,
         }
 
     def symbol_info(self, symbol: str) -> dict[str, float | int]:
@@ -166,15 +173,29 @@ class PaperBroker:
                 items.append({"symbol": symbol, "available": False})
                 continue
             bid, ask = float(q["bid"]), float(q["ask"])
-            digits = 2 if symbol.startswith(("BTC", "ETH", "GOLD", "XAU")) else (3 if "JPY" in symbol else 5)
+            digits = (
+                2
+                if symbol.startswith(("BTC", "ETH", "GOLD", "XAU"))
+                else (3 if "JPY" in symbol else 5)
+            )
             ref = float(refs.get(symbol, bid) or bid)
             change = round(bid - ref, digits)
-            items.append({
-                "symbol": symbol, "broker_symbol": symbol, "available": True,
-                "bid": bid, "ask": ask, "price": bid, "digits": digits,
-                "spread": round(max(0.0, ask - bid), digits), "description": symbol,
-                "day_open": ref, "prev_close": ref, "change": change,
-                "change_percent": round((change / ref) * 100, 4) if ref else 0.0,
-                "server_time": int(datetime.now(UTC).timestamp()),
-            })
+            items.append(
+                {
+                    "symbol": symbol,
+                    "broker_symbol": symbol,
+                    "available": True,
+                    "bid": bid,
+                    "ask": ask,
+                    "price": bid,
+                    "digits": digits,
+                    "spread": round(max(0.0, ask - bid), digits),
+                    "description": symbol,
+                    "day_open": ref,
+                    "prev_close": ref,
+                    "change": change,
+                    "change_percent": round((change / ref) * 100, 4) if ref else 0.0,
+                    "server_time": int(datetime.now(UTC).timestamp()),
+                }
+            )
         return items

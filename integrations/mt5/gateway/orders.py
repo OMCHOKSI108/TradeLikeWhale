@@ -84,9 +84,13 @@ def submit(payload):
         filling = filling_mode(mt5, info)
         if pending:
             if side == "BUY":
-                order_type = mt5.ORDER_TYPE_BUY_LIMIT if price < market_price else mt5.ORDER_TYPE_BUY_STOP
+                order_type = (
+                    mt5.ORDER_TYPE_BUY_LIMIT if price < market_price else mt5.ORDER_TYPE_BUY_STOP
+                )
             else:
-                order_type = mt5.ORDER_TYPE_SELL_LIMIT if price > market_price else mt5.ORDER_TYPE_SELL_STOP
+                order_type = (
+                    mt5.ORDER_TYPE_SELL_LIMIT if price > market_price else mt5.ORDER_TYPE_SELL_STOP
+                )
         else:
             order_type = mt5.ORDER_TYPE_BUY if side == "BUY" else mt5.ORDER_TYPE_SELL
         request = {

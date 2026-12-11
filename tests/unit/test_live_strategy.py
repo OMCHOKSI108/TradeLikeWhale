@@ -99,4 +99,3 @@ def test_risk_sizing_rounds_to_step_and_refuses_below_minimum():
 def test_closed_bar_start_uses_previous_interval():
     assert _closed_bar_start(10 * 3600 + 30, "1hr") == 9 * 3600
     assert _closed_bar_start(10 * 3600 + 30, "15min") == 9 * 3600 + 45 * 60
-

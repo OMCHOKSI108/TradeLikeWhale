@@ -1346,7 +1346,7 @@ pass. No live order was placed.
 - Research catalog migration: passed; all 14 compatibility-only bundles are now under `research/catalog`, their notebook/source hashes remain valid, and no active registry name changed.
 - Architecture checker: 0 hard errors and 41 preferred-size warnings; no native-MT5 or API-to-broker boundary violations were reported. The performance-metrics refactor removed the route warning and introduced no new warning.
 - Bundle runtime tests: 20 focused tests passed; YAML implementation loading, compatibility artifact validation, shared ensemble adapter behavior, and Trendline closed-bar runtime dispatch remain covered.
-- Full `pytest -q`: passed with 520 tests and 2 documented skips (dedicated PostgreSQL service and missing MQL5 sources). `tests/asgi_client.py` now reuses an `asyncio.Runner` for the client lifetime, preventing the Python 3.14/AnyIO worker-thread cleanup segmentation fault.
+- Full `pytest -q`: passed with 521 tests and 2 documented skips (dedicated PostgreSQL service and missing MQL5 sources). `tests/asgi_client.py` now reuses an `asyncio.Runner` for the client lifetime, preventing the Python 3.14/AnyIO worker-thread cleanup segmentation fault.
 - Temporary JSON audit: generated `apps/frontend/.next/**/*.json` build manifests and the retired `reports/startegy.json` snapshot were removed; no file matching the repository temporary/scratch JSON patterns or `*.tmp` remains outside dependency directories. Historical reports and datasets remain preserved.
 - Canonical Ensemble override migration: 23 focused tests passed; all 140 legacy parameter values and five timeframes matched YAML exactly before retirement, resolution works without the JSON snapshot, and explicit strategy/database overrides retain precedence.
 - YAML override validation: 13 focused registry/resolution tests passed; invalid timeframe types and parameter relationships fail closed before runtime construction.
@@ -1436,6 +1436,21 @@ The temporary JSON cleanup requirement is separately verified: no repository
 temporary/scratch JSON or `.tmp` files remain, and the retired
 `reports/startegy.json` snapshot has been removed. Historical reports and
 datasets were intentionally preserved.
+
+## Completed milestone — canonical worker strategy dispatch
+
+Objective: make the trading worker use the YAML-backed canonical strategy
+runtime directly while preserving the legacy import path for existing callers.
+
+The worker now imports `build_strategy` from `strategies.runtime`. The existing
+`core.strategies.live` module remains a compatibility re-export and was not
+removed. A boundary test prevents the worker from regressing to that legacy
+import. The focused RED test failed against the old import, then the GREEN
+implementation passed 10 focused tests, Ruff, and the architecture checker
+(0 hard errors and 41 existing preferred-size warnings).
+
+Acceptance: complete for this slice. No strategy behavior, broker boundary,
+status label, toggle, or live-order behavior changed.
 
 ## Remaining external gates — feed, account, and operator closure
 

@@ -2080,3 +2080,26 @@ order path was invoked.
 
 Acceptance: complete for the shared indicator implementation boundary. Replay
 and file-loading helpers remain a separate market-data milestone.
+
+## Completed milestone — replay and market-data file ownership
+
+Objective: move the deterministic historical replay and research CSV helper
+implementations into the canonical backend data-feed boundary without changing
+validation, timestamp normalization, file selection, or replay-window behavior.
+
+Moved `core/market_data/replay.py` and `core/market_data/files.py` to
+`backend/data_feeds/replay.py` and `backend/data_feeds/files.py`. Updated the
+trading/research workers, MT5 diagnostics, optimization jobs, and regenerated
+notebook exports. The old modules remain compatibility re-exports only; replay
+continues to use historical data and is never a live-price substitute.
+
+RED: the ownership test failed before the target package existed with
+`ModuleNotFoundError`. GREEN: focused replay/backtester/data-feed tests passed
+17 tests; the full suite passed 547 tests with two documented skips. Ruff
+lint/format, Mypy (169 source files), architecture checks (0 errors/40
+warnings), notebook export verification, and diff checks passed. No broker or
+order path was invoked.
+
+Acceptance: complete for replay/file helper ownership. The remaining
+`core/market_data` directory contains only the compatibility indicator/replay
+facades and will be retired after the broader compatibility audit.

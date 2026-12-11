@@ -2351,3 +2351,22 @@ warnings) passed. No broker or order path was invoked.
 
 Acceptance: complete for activation-facade retirement. Remaining `core/`
 compatibility exports are risk, market-data, and strategy-parameter facades.
+
+## Completed milestone — order-validation facade retirement
+
+Objective: remove the obsolete `core/risk/orders.py` export after confirming
+all broker adapters and execution paths use the canonical backend order policy.
+
+Deleted the facade and retained `backend.core.risk.orders.validate_order` as the
+only implementation. Existing mutation boundaries, invalid-order rejection,
+and paper/worker safety behavior are unchanged.
+
+RED: the ownership test failed because the legacy order-validation file still
+existed. GREEN: focused order-policy, paper-execution, integration, and worker
+tests passed 17 tests; the full suite passed 558 tests with two documented
+skips. Ruff lint/format, Mypy (168 source files), and architecture checks (0
+errors/40 warnings) passed. No broker or order mutation was performed.
+
+Acceptance: complete for order-validation facade retirement. Remaining `core/`
+compatibility exports are position sizing, market-data, and strategy-parameter
+facades.

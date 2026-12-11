@@ -1717,6 +1717,24 @@ compatibility/test consumers, so they are not safe deletion targets in this
 milestone. MT5 Tester exports, Delta base URL/account smoke configuration, and
 the manual dashboard walkthrough remain external gates.
 
+## Verification snapshot — day-one strategy inventory
+
+- All six approved Python bundles loaded through the `tlw` CLI and completed
+  paper-cost simulation with `--no-write`: TrendlineBreakTrendVol,
+  EnsembleBestStrategy, OptimizedUSDBest, TrendFollowerDCA, MomentumBreakoutV1,
+  and ScalpingProV2. Each command exited 0 and produced deterministic results
+  for its configured symbols/timeframes.
+- Every configured symbol entry in the six `default.json` files has
+  `enabled: false`; no bundle-level enable flag is present. `ALLOW_LIVE_TRADING`
+  remains false by default and the running worker performed read-only gateway
+  polling only.
+- `LuxAlgoV1` is not registered under `strategies/`; its archived MQL5 source
+  remains at `research/catalog/LuxAlgoV1.mq5`.
+
+Acceptance: complete for the day-one load/backtest/off-by-default check. The
+five bundles without authoritative Pine/MQL5 parity remain explicitly
+not-applicable, and Trendline MT5 parity remains WARN pending tester exports.
+
 ## Final verification snapshot — 2026-12-11
 
 - Repository gates: `pytest -q` = 525 passed, 2 skipped; `ruff check .` passed;

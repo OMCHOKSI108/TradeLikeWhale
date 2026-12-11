@@ -1862,8 +1862,8 @@ simulation engine is `backtester/`.
 
 ## Final verification snapshot — 2026-12-11
 
-- Repository gates: `pytest -q` = 525 passed, 2 skipped; `ruff check .` passed;
-  Mypy passed for 142 source files; architecture checks reported 0 errors and
+- Repository gates: `pytest -q` = 541 passed, 2 skipped; `ruff check .` passed;
+  Mypy passed for 147 source files; architecture checks reported 0 errors and
   40 preferred-size warnings.
 - Frontend gates: ESLint, TypeScript no-emit, and `next build` all passed.
 - Docker gates: no-cache API, trading-worker, and research-worker images built;
@@ -1876,6 +1876,9 @@ simulation engine is `backtester/`.
   path audit returned 0 hits.
 - Day-one safety audit: all six Python bundles are present and their default
   symbol-enabled counts are zero; application live trading remains disabled.
+- Direct CLI verification: all six day-one IDs completed simulation-only
+  `tlw <strategy_id> --no-write` backtests without errors; no orders were
+  submitted and no report files were written by these checks.
 - Remaining gates are unchanged: MT5 Tester exports, Delta base URL/account
   smoke configuration, and the operator dashboard walkthrough.
 

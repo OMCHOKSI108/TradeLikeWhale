@@ -2037,3 +2037,24 @@ Acceptance: complete for the order-validation implementation boundary. The
 research-only `core/risk/position_sizing.py` remains separate for a later
 deliberate migration because it is not part of the worker order-validation
 contract.
+
+## Completed milestone — research position-sizing backend ownership
+
+Objective: move the isolated research position-sizing helper into the backend
+domain tree without changing its calculation behavior or promoting it into
+live execution.
+
+Moved `core/risk/position_sizing.py` to
+`backend/core/risk/position_sizing.py` and updated the research optimizer and
+canonical notebook export. The original module remains a compatibility
+re-export only. The helper is still research-only; live worker sizing remains
+owned by the existing backtester/risk paths.
+
+RED: the ownership test failed before the target package existed with
+`ModuleNotFoundError`. GREEN: focused position-sizing/backtester tests passed
+8 tests; the full suite passed 547 tests with two documented skips. Ruff
+lint/format, Mypy (166 source files), architecture checks (0 errors/40
+warnings), notebook export verification, and diff checks passed. No broker or
+order path was invoked.
+
+Acceptance: complete for this research-only position-sizing relocation.

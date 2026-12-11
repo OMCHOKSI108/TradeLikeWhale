@@ -26,7 +26,7 @@
 **Files:**
 - Modify: `integrations/mt5/gateway/reads.py`
 - Modify: `integrations/mt5/gateway/main.py`
-- Modify: `integrations/mt5/client/broker.py`
+- Modify: `backend/brokers/mt5/client/broker.py`
 - Test: `tests/unit/test_gateway_quotes.py`
 
 **Interfaces:**

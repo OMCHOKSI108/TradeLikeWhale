@@ -76,7 +76,7 @@ Next.js Dashboard (apps/frontend/)
       - Returns `{symbol, broker_symbol, bid, ask, price, spread, digits, day_open, prev_close, change, change_percent, server_time, available}`. If a symbol is unavailable on the terminal, returns `{symbol, available: false}` instead of failing the whole batch.
   - Expose `GET /v1/quotes?symbols=...` on the authenticated `/v1/{operation}` router in `integrations/mt5/gateway/main.py`.
 
-### 3.2 Broker Adapters (`integrations/mt5/client/broker.py`, `backend/brokers/paper/broker.py`)
+### 3.2 Broker Adapters (`backend/brokers/mt5/client/broker.py`, `backend/brokers/paper/broker.py`)
 - **`GatewayBroker.quotes(symbols: list[str])`:** Calls `self.read("quotes", symbols=",".join(symbols))`.
 - **`PaperBroker.quotes(symbols: list[str])`:** Reads live quotes from `self.state["quotes"]` (or falls back to the tail of `load_candles` if available) and computes deterministic `bid`, `ask`, `price`, `change`, and `change_percent` against the previous daily close/open so Watchlist works in paper mode and tests without MT5.
 

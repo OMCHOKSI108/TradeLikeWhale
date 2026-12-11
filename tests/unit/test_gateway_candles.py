@@ -2,7 +2,7 @@ from datetime import UTC, datetime
 
 import numpy as np
 
-from integrations.mt5.client.broker import GatewayBroker
+from backend.brokers.mt5.client.broker import GatewayBroker
 from integrations.mt5.gateway import main as gateway_main
 from integrations.mt5.gateway import reads
 from tests.asgi_client import ASGIClient

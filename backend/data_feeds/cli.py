@@ -50,7 +50,7 @@ def _broker_feed(source: str):
                 os.getenv("DELTA_ACCOUNT_ID", ""),
             )
         )
-    from integrations.mt5.client.broker import GatewayBroker
+    from backend.brokers.mt5.client.broker import GatewayBroker
 
     return Mt5DataFeed(
         GatewayBroker(os.getenv("MT5_GATEWAY_URL", ""), os.getenv("MT5_GATEWAY_TOKEN", ""))

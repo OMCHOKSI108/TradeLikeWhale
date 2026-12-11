@@ -43,7 +43,7 @@ ignore = ["B008"]
 
 [tool.mypy]
 python_version = "3.12"
-files = ["apps/api", "apps/worker", "backend", "backtester", "core", "shared", "integrations/mt5/client", "strategies/registry.py", "strategies/runtime.py", "scripts/check_architecture.py", "scripts/export_notebooks.py"]
+files = ["apps/api", "apps/worker", "backend", "backtester", "core", "shared", "strategies/registry.py", "strategies/runtime.py", "scripts/check_architecture.py", "scripts/export_notebooks.py"]
 check_untyped_defs = true
 ignore_missing_imports = true
 namespace_packages = true

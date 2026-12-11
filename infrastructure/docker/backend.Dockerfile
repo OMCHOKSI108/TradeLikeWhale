@@ -14,7 +14,7 @@ COPY core core
 COPY shared shared
 COPY backend/brokers/paper backend/brokers/paper
 COPY backend/brokers/delta backend/brokers/delta
-COPY integrations/mt5/client integrations/mt5/client
+COPY backend/brokers/mt5 backend/brokers/mt5
 COPY strategies strategies
 COPY research/backtesting research/backtesting
 COPY research/optimization research/optimization

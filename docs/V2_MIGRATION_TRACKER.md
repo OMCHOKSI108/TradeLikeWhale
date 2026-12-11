@@ -2131,3 +2131,29 @@ invoked.
 Acceptance: complete for the shared strategy-parameter implementation
 boundary. Legacy registry, resolution, and research-source modules remain
 separate compatibility milestones.
+
+## Verification checkpoint — rebuilt deployment and repository cleanup
+
+The final verification checkpoint rebuilt the API, trading worker, research
+worker, and MT5 gateway images with `docker compose build --no-cache`, then
+started them with `docker compose up -d` while retaining all volumes. API,
+MT5 gateway, PostgreSQL, Redis, research worker, frontend, and trading worker
+were running; the trading worker recovered through its existing execution-lease
+guard and resumed read-only gateway polling. No order endpoint was invoked.
+
+Verification results: `pytest -q` passed 551 tests with two documented skips;
+Ruff lint and format checks passed; Mypy passed for 170 source files;
+architecture checks reported 0 errors and 40 preferred-size warnings; and the
+frontend production build passed. Generated caches were removed and are
+ignored. `.env` is ignored and untracked. Data and generated reports remain on
+disk and remain intentionally untracked. External MT5 tester parity exports,
+Delta account smoke testing, and the manual dashboard walkthrough remain open
+gates.
+
+The active `apps/`, `core/`, and `research/` packages are not retired roots:
+they contain current application, compatibility, and research/catalog
+behavior. Retired roots and artifacts already removed include `integrations/`
+(empty), `mql5_scripts/`, `pinescripts/`, `trade.py`, the six top-level
+strategy implementation stubs, and duplicate LuxAlgo MQL5 copies. The
+research/catalog `implementation.py` files are read-only notebook reference
+adapters and are retained as catalog metadata, not live strategy runtimes.

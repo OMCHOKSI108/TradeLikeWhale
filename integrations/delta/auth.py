@@ -16,6 +16,4 @@ def build_request_signature(
     api_secret: str,
 ) -> str:
     message = method.upper() + timestamp + path + query + body
-    return hmac.new(
-        api_secret.encode(), message.encode(), hashlib.sha256
-    ).hexdigest()
+    return hmac.new(api_secret.encode(), message.encode(), hashlib.sha256).hexdigest()

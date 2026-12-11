@@ -24,9 +24,7 @@ def params_from(hyperparameters: dict) -> TrendlineParams:
     is expanded first instead of falling back to dataclass defaults.
     """
     hyperparameters = hyperparameters or {}
-    known = {
-        key: value for key, value in hyperparameters.items() if key in _ENGINE_FIELDS
-    }
+    known = {key: value for key, value in hyperparameters.items() if key in _ENGINE_FIELDS}
     if "no_trade_weekdays" in known:
         known["no_trade_weekdays"] = tuple(int(day) for day in known["no_trade_weekdays"])
     preset = hyperparameters.get("preset")

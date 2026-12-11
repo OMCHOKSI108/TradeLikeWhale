@@ -22,9 +22,16 @@ def write_candles(path: str | Path, candles: list[Candle], *, overwrite: bool = 
         writer = csv.writer(handle)
         writer.writerow(["time_utc", "open", "high", "low", "close", "volume", "spread"])
         for candle in ordered:
-            writer.writerow([
-                candle.time_utc.isoformat(), float(candle.open), float(candle.high),
-                float(candle.low), float(candle.close), float(candle.volume), float(candle.spread),
-            ])
+            writer.writerow(
+                [
+                    candle.time_utc.isoformat(),
+                    float(candle.open),
+                    float(candle.high),
+                    float(candle.low),
+                    float(candle.close),
+                    float(candle.volume),
+                    float(candle.spread),
+                ]
+            )
     temporary.replace(destination)
     return destination

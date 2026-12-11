@@ -90,17 +90,15 @@ def test_trendline_backtest_uses_the_registry_runtime_for_closed_bars(monkeypatc
             return {"action": "BUY" if len(bars) >= 3 else "HOLD"}
 
     monkeypatch.setattr(canonical_signals, "build_strategy", lambda _name, _params: Runtime())
-    prepared = canonical_signals.prepare_frame(
-        make_frame(8), {}, "TrendlineBreakTrendVol"
-    )
-    actions = canonical_signals.signal_series(
-        prepared, {}, "TrendlineBreakTrendVol"
-    )
+    prepared = canonical_signals.prepare_frame(make_frame(8), {}, "TrendlineBreakTrendVol")
+    actions = canonical_signals.signal_series(prepared, {}, "TrendlineBreakTrendVol")
 
     assert actions[0] == "HOLD"
     assert actions[-2] == "BUY"
     assert actions[-1] == "HOLD"
     assert calls == list(range(2, 9))
+
+
 def test_backtester_uses_registered_strategy_runtime_boundary():
     source = Path("backtester/signals.py").read_text()
     assert "from strategies.runtime import" in source

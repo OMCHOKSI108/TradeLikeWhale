@@ -12,8 +12,7 @@ def load_html_trade_export(source: Path) -> list[dict[str, Any]]:
     tables = pd.read_html(source)
     for table in tables:
         columns = {
-            str(column).strip().lower().replace("&", "and"): column
-            for column in table.columns
+            str(column).strip().lower().replace("&", "and"): column for column in table.columns
         }
 
         def pick(*names: str, _columns=columns):
@@ -46,10 +45,12 @@ def load_html_trade_export(source: Path) -> list[dict[str, Any]]:
                 trade["exit_price"] = row[exit_price]
             if net_pnl is not None:
                 trade["net_pnl"] = row[net_pnl]
-            trades.append({
-                key: value.item() if hasattr(value, "item") else value
-                for key, value in trade.items()
-            })
+            trades.append(
+                {
+                    key: value.item() if hasattr(value, "item") else value
+                    for key, value in trade.items()
+                }
+            )
         if trades:
             return trades
     raise ValueError("MT5 HTML report has no recognizable trade table")

@@ -42,24 +42,28 @@ def _broker_feed(source: str):
     if source == "delta":
         from integrations.delta.broker import DeltaBroker
 
-        return DeltaDataFeed(DeltaBroker(
-            os.getenv("DELTA_BASE_URL", os.getenv("DELTA_API_URL", "")),
-            os.getenv("DELTA_API_KEY", ""),
-            os.getenv("DELTA_API_SECRET", ""),
-            os.getenv("DELTA_ACCOUNT_ID", ""),
-        ))
+        return DeltaDataFeed(
+            DeltaBroker(
+                os.getenv("DELTA_BASE_URL", os.getenv("DELTA_API_URL", "")),
+                os.getenv("DELTA_API_KEY", ""),
+                os.getenv("DELTA_API_SECRET", ""),
+                os.getenv("DELTA_ACCOUNT_ID", ""),
+            )
+        )
     from integrations.mt5.client.broker import GatewayBroker
 
-    return Mt5DataFeed(GatewayBroker(
-        os.getenv("MT5_GATEWAY_URL", ""), os.getenv("MT5_GATEWAY_TOKEN", "")
-    ))
+    return Mt5DataFeed(
+        GatewayBroker(os.getenv("MT5_GATEWAY_URL", ""), os.getenv("MT5_GATEWAY_TOKEN", ""))
+    )
 
 
 def main(argv: list[str] | None = None, *, feed=None) -> int:
     args = _parser().parse_args(argv)
     if args.command != "data" or args.data_command != "fetch":
         raise ValueError("Unsupported command")
-    destination = Path(args.output or Path(args.data_dir) / args.source / args.symbol / f"{args.timeframe}.csv")
+    destination = Path(
+        args.output or Path(args.data_dir) / args.source / args.symbol / f"{args.timeframe}.csv"
+    )
     active_feed = feed or _broker_feed(args.source)
     candles = active_feed.history(
         args.symbol, args.timeframe, start=_timestamp(args.start), end=_timestamp(args.end)

@@ -72,8 +72,13 @@ Check the bridge and terminal logs without printing environment values:
 ```bash
 docker compose logs --since=10m mt5-terminal | rg -i 'RPyC|Fatal|PYI|crash|terminal'
 docker compose exec mt5-gateway python -c \
-  "import urllib.request; print(urllib.request.urlopen('http://127.0.0.1:8010/healthz').read())"
+  "import urllib.request; print(urllib.request.urlopen('http://127.0.0.1:8010/readyz').read())"
 ```
+
+`/healthz` is a liveness probe and returns `{"status": "ok"}` whenever the
+gateway process is serving HTTP. `/readyz` performs the terminal identity and
+trade-mode check and returns 503 when the terminal is not reachable, which is
+the endpoint to use when diagnosing a connection.
 
 If the Wine prefix is replaced, use a new named volume rather than deleting an
 existing one until its MT5 history/configuration has been backed up. The

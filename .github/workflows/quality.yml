@@ -68,7 +68,7 @@ jobs:
       - if: ${{ !cancelled() }}
         run: python -m bandit -r apps core shared integrations -x integrations/mt5/gateway/diagnostics -ll
       - if: ${{ !cancelled() }}
-        run: docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:v8.24.3 dir /repo --redact --no-banner
+        run: docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:v8.24.3 dir /repo --config /repo/.gitleaks.toml --redact --no-banner
       - uses: actions/setup-node@v4
         with:
           node-version: '22'

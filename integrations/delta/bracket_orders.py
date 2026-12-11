@@ -18,13 +18,12 @@ def modify_bracket(
     except (TypeError, ValueError) as error:
         raise RuntimeError(f"Invalid Delta product ticket: {ticket}") from error
 
-    orders = request(
-        "GET", "/v2/orders", params={"product_ids": str(product_id)}, auth=True
-    )
+    orders = request("GET", "/v2/orders", params={"product_ids": str(product_id)}, auth=True)
     if isinstance(orders, dict):
         orders = orders.get("data", [])
     candidates = [
-        order for order in orders
+        order
+        for order in orders
         if order.get("bracket_order") is True
         and order.get("state") in {"open", "pending"}
         and int(order.get("product_id", -1)) == product_id

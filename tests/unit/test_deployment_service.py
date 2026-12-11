@@ -13,10 +13,9 @@ def make_service(config, document=None):
         save_config=lambda value: saved.append(value),
         read_state=lambda _name, _default: {"running": False, "last_error": None},
         strategy_document=lambda _name: document or {"symbols": ["EURUSD", "GBPUSD"]},
-        enqueue_command=lambda kind, payload, email, key: queued.append(
-            (kind, payload, email, key)
-        )
-        or {"id": kind},
+        enqueue_command=lambda kind, payload, email, key: (
+            queued.append((kind, payload, email, key)) or {"id": kind}
+        ),
     )
     return service, saved, queued
 

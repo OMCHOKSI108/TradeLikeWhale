@@ -45,6 +45,16 @@ def create_app():
 
     @app.get("/healthz")
     def healthz():
+        """Liveness only: the gateway process is up and serving HTTP.
+
+        Terminal connectivity is deliberately checked by /readyz and
+        /diagnostics so a container without an MT5 terminal (CI, paper mode)
+        reports healthy instead of flapping.
+        """
+        return {"status": "ok", "service": "mt5-gateway"}
+
+    @app.get("/readyz")
+    def readyz():
         try:
             return verify_connection()
         except Exception as error:

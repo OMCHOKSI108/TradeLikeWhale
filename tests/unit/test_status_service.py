@@ -38,7 +38,9 @@ def test_stats_marks_recent_worker_snapshot_running_and_preserves_history():
 
 def test_stats_marks_old_snapshot_stale_and_stops_running():
     snapshot = {
-        "updated_at": (datetime(2026, 12, 11, 11, 59, tzinfo=UTC) - timedelta(seconds=16)).isoformat(),
+        "updated_at": (
+            datetime(2026, 12, 11, 11, 59, tzinfo=UTC) - timedelta(seconds=16)
+        ).isoformat(),
         "running": True,
     }
 

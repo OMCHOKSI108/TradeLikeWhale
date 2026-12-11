@@ -5,7 +5,12 @@ from pathlib import Path
 from jsonschema import validate
 
 from backend.core.strategies.registry import names
-from core.strategies.research_source import ResearchSource
+from research.catalog.source import ResearchSource
+
+
+def test_research_source_has_a_catalog_owner() -> None:
+    assert ResearchSource.__module__ == "research.catalog.source"
+    assert not Path("core/strategies/research_source.py").exists()
 
 
 def test_experiments_have_documented_read_only_bundles():
@@ -13,7 +18,7 @@ def test_experiments_have_documented_read_only_bundles():
     notebooks = set(Path("research/notebooks/experiments").rglob("*.ipynb"))
     sources = set()
     for directory in Path("research/catalog").iterdir():
-        if not directory.is_dir():
+        if not directory.is_dir() or not (directory / "default.json").is_file():
             continue
         document = json.loads((directory / "default.json").read_text())
         validate(document, json.loads((directory / "schema.json").read_text()))

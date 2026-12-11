@@ -2479,3 +2479,8 @@ Still-open gates are intentionally external or manual: MT5 Strategy Tester
 exports, a configured Delta base URL and authorized low-balance smoke decision,
 and the user-run dashboard walkthrough. No real-money order was placed during
 development or automated verification.
+
+The requested final Docker hygiene sequence was also executed explicitly:
+`docker compose down`, `docker builder prune -af`, `docker image prune -af`,
+`docker compose build --no-cache`, and `docker compose up -d`. Compose volumes
+were not removed; PostgreSQL data remained available after restart.

@@ -1,8 +1,13 @@
 from pathlib import Path
 from types import SimpleNamespace
 
-from core.strategies.resolution import resolve
+from backend.core.strategies.resolution import resolve
 from strategies.registry import spec
+
+
+def test_strategy_resolution_has_a_backend_owner() -> None:
+    assert resolve.__module__ == "backend.core.strategies.resolution"
+    assert not Path("core/strategies/resolution.py").exists()
 
 
 def test_technical_ensemble_resolution_uses_yaml_overrides_without_legacy_report(

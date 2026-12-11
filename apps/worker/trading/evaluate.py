@@ -6,7 +6,7 @@ import pandas as pd
 from apps.worker.trading.manage import manage_positions
 from apps.worker.trading.submit import execute
 from backend.core.strategies.parameters import TIMEFRAMES
-from core.strategies.resolution import resolve
+from backend.core.strategies.resolution import resolve
 from shared.persistence.state import read_state
 from strategies.runtime import build_strategy
 

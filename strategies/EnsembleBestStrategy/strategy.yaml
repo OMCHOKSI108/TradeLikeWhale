@@ -11,7 +11,7 @@ timeframes: [15min, 1hr]
 
 # Migrated from the legacy parameter snapshot. These
 # values are source-controlled strategy defaults; dashboard/database overrides
-# are applied later by core.strategies.resolution.
+# are applied later by backend.core.strategies.resolution.
 overrides:
   EURUSD:
     timeframe: 4hr

@@ -1,17 +1,17 @@
+from pathlib import Path
+
 from backend.brokers.base import Broker, OrderIntent, OrderResult, normalize_order_result
 from backend.brokers.delta.broker import DeltaBroker
 from backend.brokers.mt5.client.broker import GatewayBroker
 from backend.brokers.paper.broker import PaperBroker
 from backend.brokers.paper.market_data import PaperMarketData
-from core.contracts.trading import Broker as LegacyBroker
-from core.contracts.trading import OrderIntent as LegacyOrderIntent
-from core.contracts.trading import OrderResult as LegacyOrderResult
 
 
-def test_backend_broker_contract_preserves_existing_order_models():
-    assert Broker is LegacyBroker
-    assert OrderIntent is LegacyOrderIntent
-    assert OrderResult is LegacyOrderResult
+def test_backend_broker_contract_owns_existing_order_models():
+    assert Broker.__module__ == "backend.core.contracts.trading"
+    assert OrderIntent.__module__ == "backend.core.contracts.trading"
+    assert OrderResult.__module__ == "backend.core.contracts.trading"
+    assert not Path("core/contracts/trading.py").exists()
 
 
 def test_broker_adapters_expose_the_v2_neutral_operations():

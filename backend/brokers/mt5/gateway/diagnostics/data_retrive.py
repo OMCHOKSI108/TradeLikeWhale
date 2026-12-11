@@ -10,7 +10,7 @@ from datetime import datetime, timedelta
 import MetaTrader5 as mt5
 from dotenv import load_dotenv
 
-from core.market_data.files import save_data
+from backend.data_feeds.files import save_data
 
 # Import from package
 from shared.logging import setup_logging

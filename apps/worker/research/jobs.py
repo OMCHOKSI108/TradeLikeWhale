@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 
 from backend.core.indicators import add_all_indicators
-from core.market_data.replay import load_candles
+from backend.data_feeds.replay import load_candles
 
 
 def execute(job):

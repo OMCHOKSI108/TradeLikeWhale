@@ -2507,3 +2507,18 @@ notebook export verification passed.
 Acceptance: complete for authoritative retired-path documentation cleanup.
 Historical migration notes and negative-path architecture fixtures remain
 intentionally historical/test evidence rather than runtime references.
+
+## Current-scope status reconciliation
+
+The older phase table above records the incremental state at the time each
+phase was written. For the approved day-one scope, the current status is:
+
+| Scope | Current status | Remaining evidence |
+| --- | --- | --- |
+| Backtester extraction and reproducible CLI | Complete | MT5 parity export remains external; explained WARN is accepted |
+| Six-bundle YAML registry and shared Python runtime | Complete | Five null language-artifact contracts remain intentionally N/A |
+| Historical data feeds and approved data/report untracking | Complete | Broker history availability remains an operational risk |
+| API, worker, broker-adapter, and execution boundaries | Complete | Authorized live smoke remains release-gated |
+| Frontend dashboard implementation | Complete | User walkthrough remains manual |
+| Docker/package/quality gates | Complete | None in repository state; runtime health verified |
+| MT5 Tester / Delta smoke / dashboard walkthrough | Deferred external gates | Requires tester exports, Delta account decision/configuration, and user action |

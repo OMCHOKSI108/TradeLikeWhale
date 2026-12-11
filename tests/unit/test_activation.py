@@ -2,7 +2,7 @@ from dataclasses import replace
 
 import pytest
 
-from core.execution.activation import ActivationGate
+from backend.core.execution.activation import ActivationGate
 from shared.config.settings import Settings
 
 

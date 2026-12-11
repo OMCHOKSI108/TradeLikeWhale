@@ -10,7 +10,7 @@ from apps.worker.trading.evaluate import evaluate
 from backend.brokers.delta.broker import DeltaBroker
 from backend.brokers.mt5.client.broker import GatewayBroker
 from backend.brokers.paper.broker import PaperBroker
-from core.execution.activation import ActivationGate
+from backend.core.execution.activation import ActivationGate
 from core.market_data.replay import ReplayFeed
 from shared.persistence.commands import claim
 from shared.persistence.lease import renew_lease

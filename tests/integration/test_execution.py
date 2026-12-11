@@ -3,7 +3,7 @@ import pytest
 from apps.worker.trading.submit import execute
 from backend.brokers.paper.broker import PaperBroker
 from backend.core.contracts.trading import OrderResult
-from core.execution.activation import ActivationGate
+from backend.core.execution.activation import ActivationGate
 from shared.config.settings import Settings
 from shared.persistence.migrate import migrate
 from shared.persistence.repositories.config import load_config

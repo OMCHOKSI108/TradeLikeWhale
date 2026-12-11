@@ -2456,3 +2456,26 @@ architecture checks reported 0 errors and 40 preferred-size warnings; notebook
 export verification passed; and the frontend production build passed. The
 middleware deprecation warning is pre-existing and non-blocking. Generated
 caches are removed after verification and remain ignored.
+
+## Final product audit checkpoint
+
+Current repository and runtime evidence confirms all six approved Python
+bundles load and complete their paper/no-write `tlw` backtests successfully:
+`TrendlineBreakTrendVol`, `EnsembleBestStrategy`, `OptimizedUSDBest`,
+`TrendFollowerDCA`, `MomentumBreakoutV1`, and `ScalpingProV2`. Their YAML status
+labels remain unchanged and every default symbol toggle is `enabled: false`.
+`LuxAlgoV1` is not registered; its archived MQL5 source remains under
+`research/catalog/LuxAlgoV1.mq5`. The five bundles without authoritative
+Pine/MQL5 sources retain null artifacts and N/A parity. Trendline parity remains
+an explained WARN pending MT5 Strategy Tester exports.
+
+`data/` and `reports/` remain on disk and are ignored/untracked after the
+regenerated fetch/backtest verification. No temporary JSON, retired `trade.py`,
+duplicate MQL5 copy, or requested cache directory remains. The six Compose
+services plus MT5 terminal are running; API and gateway health checks are green,
+and the trading worker is polling read-only account/position/quote endpoints.
+
+Still-open gates are intentionally external or manual: MT5 Strategy Tester
+exports, a configured Delta base URL and authorized low-balance smoke decision,
+and the user-run dashboard walkthrough. No real-money order was placed during
+development or automated verification.

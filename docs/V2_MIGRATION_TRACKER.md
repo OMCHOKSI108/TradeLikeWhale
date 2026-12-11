@@ -2058,3 +2058,25 @@ warnings), notebook export verification, and diff checks passed. No broker or
 order path was invoked.
 
 Acceptance: complete for this research-only position-sizing relocation.
+
+## Completed milestone — shared indicator backend ownership
+
+Objective: move the reusable technical-indicator implementation to the backend
+core boundary while preserving the exact calculation surface used by the
+Ensemble strategy, worker research jobs, backtests, and research notebooks.
+
+Moved `core/market_data/technical/` and `core/market_data/indicators.py` to
+`backend/core/indicators/`. Updated active consumers and regenerated canonical
+notebook exports. The old `core/market_data/indicators.py` remains a thin
+compatibility re-export; indicator logic is defined only once under the
+backend owner.
+
+RED: the ownership test failed before the target package existed with
+`ModuleNotFoundError`. GREEN: focused indicator/strategy tests passed 23
+tests; the full suite passed 547 tests with two documented skips. Ruff
+lint/format, Mypy (167 source files), architecture checks (0 errors/40
+warnings), notebook export verification, and diff checks passed. No broker or
+order path was invoked.
+
+Acceptance: complete for the shared indicator implementation boundary. Replay
+and file-loading helpers remain a separate market-data milestone.

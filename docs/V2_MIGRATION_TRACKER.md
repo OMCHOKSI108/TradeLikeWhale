@@ -2269,3 +2269,27 @@ was invoked.
 Acceptance: complete for JSON registry ownership. The remaining legacy
 strategy module is the read-only research-source adapter used only by archived
 catalog metadata.
+
+## Completed milestone — research catalog source ownership
+
+Objective: move the read-only notebook source adapter out of the legacy core
+strategy package while preserving notebook path confinement, source extraction,
+catalog hashes, and the guarantee that archived research code is never
+executed as a live strategy.
+
+Moved `core/strategies/research_source.py` to
+`research/catalog/source.py`, updated all fourteen catalog reference adapters
+and the catalog regression test, and removed the old implementation. The test
+now ignores package cache directories and recognizes catalog bundles by their
+`default.json` contract.
+
+RED: the ownership test failed with the expected missing-module
+`ModuleNotFoundError`. GREEN: catalog ownership and registry regression tests
+passed 4 tests; the full suite passed 557 tests with two documented skips.
+Ruff lint/format, Mypy (172 source files), and architecture checks (0
+errors/40 warnings) passed. No broker or order path was invoked.
+
+Acceptance: complete for the legacy core strategy implementation cleanup.
+Remaining `core/strategies` contents are compatibility/package facades to be
+retired only after an explicit import audit; archived catalog adapters remain
+intentionally read-only metadata.

@@ -2293,3 +2293,22 @@ Acceptance: complete for the legacy core strategy implementation cleanup.
 Remaining `core/strategies` contents are compatibility/package facades to be
 retired only after an explicit import audit; archived catalog adapters remain
 intentionally read-only metadata.
+
+## Completed milestone — live strategy facade retirement
+
+Objective: remove the obsolete `core/strategies/live.py` compatibility facade
+after confirming the worker and tests use the canonical bundle runtime.
+
+Deleted `core/strategies/live.py`; the worker and tests use
+`strategies.runtime`, which dispatches directly to the six registered Python
+bundle implementations. No signal or execution behavior changed.
+
+RED: the new ownership test failed because the legacy facade still existed.
+GREEN: focused runtime, YAML-registry, and worker tests passed 26 tests; the
+full suite passed 558 tests with two documented skips. Ruff lint/format, Mypy
+(171 source files), and architecture checks (0 errors/40 warnings) passed. No
+broker or order path was invoked.
+
+Acceptance: complete for live-facade retirement. Remaining `core/` files are
+compatibility exports for contracts, activation, risk, market-data helpers,
+and strategy parameters; each requires its own import audit before removal.

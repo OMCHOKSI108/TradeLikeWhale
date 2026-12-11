@@ -2370,3 +2370,25 @@ errors/40 warnings) passed. No broker or order mutation was performed.
 Acceptance: complete for order-validation facade retirement. Remaining `core/`
 compatibility exports are position sizing, market-data, and strategy-parameter
 facades.
+
+## Completed milestone — position-sizing facade retirement
+
+Objective: remove the obsolete `core/risk/position_sizing.py` export after
+updating the remaining archived optimization consumer and its canonical
+notebook export.
+
+Updated `research/optimization/scripts/backtest_portfolio.py` and its
+export-source notebook to import `backend.core.risk.position_sizing`, then
+deleted the old facade. The risk manager implementation and archived research
+behavior are unchanged; notebook export verification passes.
+
+RED: the ownership test failed because the legacy position-sizing file still
+existed. GREEN: focused position-sizing/backtester/catalog tests passed 19
+tests; the full suite passed 558 tests with two documented skips. Ruff
+lint/format, Mypy (167 source files), architecture checks (0 errors/40
+warnings), and notebook export verification passed. No broker or order path
+was invoked.
+
+Acceptance: complete for position-sizing facade retirement. Remaining `core/`
+compatibility exports are market-data and strategy-parameter facades; archived
+optimization scripts still require a separate market-data import migration.

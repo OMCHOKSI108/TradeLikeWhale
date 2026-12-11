@@ -1429,7 +1429,7 @@ treated as proof of an external broker or source-artifact requirement.
 | Paper-mode development path | `/api/config` persists paper mode, unknown modes fail closed, and the dashboard exposes paper/live selection | Implemented |
 | Watchlist follows selected source | Source-scoped service state, API/search parameters, worker snapshots, and source-correct frontend labels are tested | Implemented internally |
 | Data and generated reports out of git | `data/` and generated `reports/` are ignored and no longer tracked; fetched data and regenerated reports remain on disk | Implemented; ranged-history availability remains a risk |
-| Real MT5 demo and Delta smoke lifecycle | Paper lifecycle and opt-in gates pass; runtime remains paper/off and Delta has no configured base URL | Pending external broker/account gate |
+| Real MT5 demo and Delta smoke lifecycle | MT5 demo gateway read-only verification passed for account `200159028` on `Elefin-Demo` with `$114.13` balance/equity; the application live-trading gate remains disabled. Delta credentials exist but no base URL is configured, so no mutation was attempted | MT5 connectivity verified; order lifecycle and Delta smoke pending |
 | Quality gates | Final rerun recorded below; Ruff, configured Mypy, architecture hard checks, frontend lint/typecheck/build, and Docker checks are required before closeout | In final verification |
 
 The temporary JSON cleanup requirement is separately verified: no repository
@@ -1477,7 +1477,8 @@ walkthrough.
 
 Dependencies: MT5 Strategy Tester exports, an available MT5 candle-history feed,
 Delta base URL plus account/smoke authorization, and the operator dashboard
-walkthrough.
+walkthrough. The MT5 demo connection itself is now verified read-only; its
+order lifecycle remains gated by the disabled application live-trading switch.
 
 Acceptance: implementation and approved data/report untracking are complete.
 The repository has no safe substitute for MT5 Tester exports, Delta's missing

@@ -7,3 +7,10 @@ pandas>=2.2,<4
 
 PyYAML>=6,<7
 scipy>=1.13,<2
+
+# Test-only optional formats: MT5 HTML parity exports, Parquet history, and the
+# RPyC bridge used by gateway reads. The runtime images install only the formats
+# they need; the test suite imports all three.
+lxml>=5,<8
+pyarrow>=15,<27
+rpyc>=6,<7

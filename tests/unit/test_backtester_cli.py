@@ -22,3 +22,12 @@ def test_documented_positional_strategy_and_timeframe_aliases_are_supported():
     assert args.timeframe == "1hr"
     assert args.start == "2025-01-01"
     assert args.end == "2025-02-01"
+
+
+def test_strategy_id_alone_expands_its_declared_backtest_matrix():
+    args = parser().parse_args(["EnsembleBestStrategy", "--no-write"])
+
+    configs = cli.all_configs(args)
+
+    assert len(configs) == 4
+    assert {config.strategy for config in configs} == {"EnsembleBestStrategy"}

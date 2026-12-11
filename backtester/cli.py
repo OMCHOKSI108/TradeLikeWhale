@@ -25,7 +25,7 @@ def _config(args: argparse.Namespace, base: dict | None = None):
         value = getattr(args, field)
         if value is not None:
             data[field] = value
-    if args.strategy_id is not None:
+    if args.strategy_id is not None and not base:
         data["strategy"] = args.strategy_id
     if args.parameters:
         data["parameters"] = json.loads(args.parameters)
@@ -65,7 +65,8 @@ def _config(args: argparse.Namespace, base: dict | None = None):
 
 def _all_plan(args: argparse.Namespace):
     configs, errors = [], []
-    for name in names():
+    selected = [args.strategy_id] if args.strategy_id else names()
+    for name in selected:
         try:
             document = spec(name)
         except ValueError as error:
@@ -132,6 +133,12 @@ def main(argv: list[str] | None = None) -> int:
     if args.all:
         if args.config or args.symbol or args.timeframe or args.strategy or args.strategy_id or args.mt5_report or args.name:
             parser().error("--all cannot be combined with a single-run selector or MT5 report")
+        configs, errors = _all_plan(args)
+        run_all(args, configs, errors)
+        for error in errors:
+            print(f"SKIPPED: {error}")
+        return 2 if errors else 0
+    if args.strategy_id and args.symbol is None and args.timeframe is None:
         configs, errors = _all_plan(args)
         run_all(args, configs, errors)
         for error in errors:

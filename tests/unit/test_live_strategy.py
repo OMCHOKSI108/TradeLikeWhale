@@ -15,6 +15,30 @@ def test_build_strategy_dispatches_by_name():
     assert ensemble.__class__.__module__ == "strategies.runtime"
 
 
+def test_all_day_one_strategies_can_start_in_paper_mode():
+    frame = pd.DataFrame(
+        {
+            "time": pd.date_range("2026-01-01", periods=10, freq="h", tz="UTC"),
+            "open": 1.0,
+            "high": 1.0,
+            "low": 1.0,
+            "close": 1.0,
+            "volume": 1.0,
+        }
+    )
+    names = [
+        "TrendlineBreakTrendVol",
+        "EnsembleBestStrategy",
+        "OptimizedUSDBest",
+        "TrendFollowerDCA",
+        "MomentumBreakoutV1",
+        "ScalpingProV2",
+    ]
+
+    for name in names:
+        assert build_strategy(name, {}).decide(frame)["action"] == "HOLD"
+
+
 def test_build_strategy_fails_closed_for_unknown_named_strategy():
     with pytest.raises(ValueError, match="Unknown strategy"):
         build_strategy("does-not-exist", {})

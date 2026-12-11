@@ -1,0 +1,2 @@
+[console_scripts]
+tlw = backtester.__main__:main

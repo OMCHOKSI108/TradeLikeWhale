@@ -1972,3 +1972,25 @@ invoked.
 Acceptance: complete for the MT5 gateway package relocation. The gateway
 Docker image must be rebuilt and its health checked before this milestone is
 closed; no volumes or credentials are changed by that verification.
+
+## Completed milestone — broker-neutral contract backend ownership
+
+Objective: move the canonical broker-neutral trading models and protocol into
+the backend domain boundary without changing adapter behavior or order safety.
+
+Moved the implementation from `core/contracts/trading.py` to
+`backend/core/contracts/trading.py`. All production consumers now import the
+backend owner. The original `core/contracts/trading.py` remains only as a
+compatibility re-export, preserving existing imports and object identity for
+callers while avoiding duplicate definitions.
+
+RED: the ownership test failed before the target package existed with
+`ModuleNotFoundError`. GREEN: focused broker/execution/backtester tests passed
+29 tests; the full suite passed 545 tests with two documented skips. Ruff
+lint/format, Mypy (163 source files), architecture checks (0 errors/40
+warnings), and diff checks passed. No broker endpoint or order mutation was
+invoked.
+
+Acceptance: complete for the broker-neutral contract implementation boundary;
+the compatibility facade is intentionally retained until all external legacy
+imports are formally retired.

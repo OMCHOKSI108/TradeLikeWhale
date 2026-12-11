@@ -1645,6 +1645,24 @@ research workflows and are not promoted by this slice.
 - The worker required the expected stale-lease expiry during replacement and
   then resumed read-only MT5 gateway polling. No order was submitted.
 
+## Completed milestone — Trendline bundle signal engine
+
+Objective: make the Trendline strategy bundle the authoritative home for its
+signal dependencies instead of importing executable signal logic from
+`research/backtesting/trendline`.
+
+Moved parameters, indicators, filters, presets, symbol specs, and signal
+preparation into `strategies/TrendlineBreakTrendVol/python/`. The prior research
+paths remain thin compatibility exports for portfolio and research callers;
+the live adapter and canonical backtester now import the bundle-local modules.
+The RED ownership test failed against the research imports; GREEN passed with
+534 tests, Ruff, Mypy (147 source files), and architecture checks (0 errors, 40
+advisory warnings). The baseline manifest records the new strategy source hash.
+
+Acceptance: complete for the Trendline signal dependency boundary. Research
+portfolio simulation/report modules and external MT5 parity remain separate
+follow-up work; no signal or execution behavior was intentionally changed.
+
 ## Remaining external gates — feed, account, and operator closure
 
 Objective: close the remaining v2 requirements that cannot be completed from

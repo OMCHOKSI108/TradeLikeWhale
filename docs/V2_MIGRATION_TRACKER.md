@@ -2415,3 +2415,27 @@ verification passed. No broker or order path was invoked.
 Acceptance: complete for market-data facade retirement. Only the strategy
 parameter compatibility export remains under `core/`; it is the final legacy
 facade pending audit.
+
+## Completed milestone — legacy core tree retirement
+
+Objective: remove the final strategy-parameter compatibility export and stop
+declaring the retired `core/` and `integrations/` trees as package, Ruff, or
+Mypy sources once the import audit proved they were unused.
+
+Deleted `core/strategies/parameters.py` and the inert
+`core/strategies/trendline/__init__.py`, removed the empty `core/` tree, and
+updated `pyproject.toml` package discovery and quality-tool source lists. The
+canonical implementation remains `backend.core.strategies.parameters`.
+
+RED: the ownership test failed because the final parameter facade existed.
+GREEN: focused strategy-resolution/registry/backtester/worker tests passed 20
+tests; the full suite passed 559 tests with two documented skips. Ruff
+lint/format, Mypy (162 source files), architecture checks (0 errors/40
+warnings), notebook-export verification, and wheel build passed. Generated
+caches and the temporary build directory were removed. No broker or order path
+was invoked.
+
+Acceptance: complete for the legacy `core/` implementation tree. The
+`integrations/` tree was already empty and is also absent. Remaining historical
+references to these names are documentation or negative architecture fixtures,
+not runtime imports.

@@ -2,7 +2,7 @@ import hashlib
 import json
 from pathlib import Path
 
-from core.strategies.registry import load, names
+from backend.core.strategies.registry import load, names
 
 
 def test_all_existing_strategy_presets_are_preserved():

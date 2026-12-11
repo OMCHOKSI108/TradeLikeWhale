@@ -5,7 +5,7 @@ from jsonschema import validate
 
 from backend.core.strategies.parameters import validate_parameters
 
-ROOT = Path(__file__).resolve().parents[2] / "strategies"
+ROOT = Path(__file__).resolve().parents[3] / "strategies"
 
 
 def names():

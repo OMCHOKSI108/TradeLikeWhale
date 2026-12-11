@@ -4,7 +4,7 @@ from pathlib import Path
 
 from jsonschema import validate
 
-from core.strategies.registry import names
+from backend.core.strategies.registry import names
 from core.strategies.research_source import ResearchSource
 
 

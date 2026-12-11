@@ -5,7 +5,7 @@ import importlib
 import yaml
 
 from backend.core.strategies.parameters import validate_parameters
-from core.strategies.registry import ROOT, load
+from backend.core.strategies.registry import ROOT, load
 
 STRATEGY_STATUSES = {"draft", "backtesting", "paper", "live", "retired"}
 

@@ -2332,3 +2332,22 @@ errors/40 warnings) passed. No real broker mutation was performed.
 Acceptance: complete for the neutral contract facade. Remaining `core/`
 compatibility exports are activation, risk, market-data, and strategy-parameter
 facades and remain separate audit slices.
+
+## Completed milestone — activation facade retirement
+
+Objective: remove the obsolete `core/execution/activation.py` export after
+confirming the trading worker and execution tests use the canonical backend
+activation gate.
+
+Deleted the facade and retained `backend.core.execution.activation.ActivationGate`
+as the only implementation. The worker’s off-by-default activation behavior
+and execution safety checks are unchanged.
+
+RED: the ownership test failed because the legacy activation file still
+existed. GREEN: focused activation, execution, and worker tests passed 18
+tests; the full suite passed 558 tests with two documented skips. Ruff
+lint/format, Mypy (169 source files), and architecture checks (0 errors/40
+warnings) passed. No broker or order path was invoked.
+
+Acceptance: complete for activation-facade retirement. Remaining `core/`
+compatibility exports are risk, market-data, and strategy-parameter facades.

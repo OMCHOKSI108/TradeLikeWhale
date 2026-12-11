@@ -12,7 +12,7 @@ def load_candles(symbol, timeframe):
         char not in "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#._+-" for char in symbol.upper()
     ):
         raise ValueError("Invalid symbol")
-    from core.strategies.parameters import TIMEFRAMES
+    from backend.core.strategies.parameters import TIMEFRAMES
 
     if timeframe not in TIMEFRAMES:
         raise ValueError("Invalid timeframe")

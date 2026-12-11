@@ -4,9 +4,9 @@ from fastapi import APIRouter, Depends, Header, HTTPException
 from pydantic import BaseModel, ConfigDict, Field
 
 from apps.api.auth import verify_token
+from backend.core.strategies.parameters import validate_parameters
 from backend.services.command_status_service import CommandStatusService
 from backend.services.configuration_service import ConfigurationService
-from core.strategies.parameters import validate_parameters
 from shared.persistence.commands import enqueue, get_for_user
 from shared.persistence.repositories.config import UserConfig, load_config
 from shared.persistence.repositories.save_config import save_config

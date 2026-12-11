@@ -11,9 +11,9 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
 
+from backend.core.strategies.parameters import TIMEFRAMES, validate_parameters
 from backtester.costs import load_cost_profile
 from backtester.specs import SymbolSpec, canonical_symbol, spec_for
-from core.strategies.parameters import TIMEFRAMES, validate_parameters
 
 
 @dataclass(frozen=True, slots=True)

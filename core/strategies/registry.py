@@ -3,7 +3,7 @@ from pathlib import Path
 
 from jsonschema import validate
 
-from core.strategies.parameters import validate_parameters
+from backend.core.strategies.parameters import validate_parameters
 
 ROOT = Path(__file__).resolve().parents[2] / "strategies"
 

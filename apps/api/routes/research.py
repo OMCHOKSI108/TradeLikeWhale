@@ -6,6 +6,7 @@ from pydantic import BaseModel, Field
 
 from apps.api.auth import verify_token
 from apps.api.routes.control import command
+from backend.core.strategies.parameters import validate_parameters
 from backend.services.backtest_service import (
     RUN_FILES,
     ReportNotFound,
@@ -17,7 +18,6 @@ from backend.services.backtest_service import (
     report_file,
     run_directory,
 )
-from core.strategies.parameters import validate_parameters
 from research.backtesting.contract_specs import SYMBOL_SPECS
 from shared.persistence.state import read_state
 

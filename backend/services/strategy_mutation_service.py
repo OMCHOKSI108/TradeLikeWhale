@@ -8,7 +8,7 @@ from typing import Any
 
 from jsonschema import validate
 
-from core.strategies.parameters import validate_parameters
+from backend.core.strategies.parameters import validate_parameters
 from shared.persistence.state import write_state
 from strategies.registry import ROOT
 

@@ -1,8 +1,8 @@
 import os
 from pathlib import Path
 
+from backend.core.strategies.parameters import TIMEFRAMES
 from backend.data_feeds.replay import load_candles
-from core.strategies.parameters import TIMEFRAMES
 
 
 def load_pair_data(pair, logger=None):

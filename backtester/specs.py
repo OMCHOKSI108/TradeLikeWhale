@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
-from core.strategies.parameters import TIMEFRAMES
+from backend.core.strategies.parameters import TIMEFRAMES
 
 LEGACY_SYMBOL = re.compile(r"^(BTC|ETH|XAU)USDm$", re.IGNORECASE)
 ALIASES = {

@@ -1,6 +1,6 @@
 from typing import Any
 
-from core.strategies.parameters import validate_parameters
+from backend.core.strategies.parameters import validate_parameters
 from strategies.registry import load, names, spec
 
 DEFAULTS = {

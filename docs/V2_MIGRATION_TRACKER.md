@@ -2223,3 +2223,25 @@ errors/40 warnings) passed. No broker or order path was invoked.
 Acceptance: complete for the `research/backtesting` implementation retirement.
 Archived research modules continue to use the canonical backtester feed and
 remain read-only simulation code.
+
+## Completed milestone — live strategy resolution backend ownership
+
+Objective: move the runtime strategy-parameter and timeframe resolution logic
+used by the trading worker into the backend core boundary without changing YAML
+overrides, legacy aliases, persisted state precedence, or validation behavior.
+
+Moved `core/strategies/resolution.py` to
+`backend/core/strategies/resolution.py`, updated the trading worker and the
+strategy contract comment, and removed the old implementation. The resolver
+still delegates YAML loading to the existing registry and uses the canonical
+backend parameter validator; registry migration remains a separate slice.
+
+RED: the ownership test failed with the expected missing-module
+`ModuleNotFoundError`. GREEN: focused resolution, registry, YAML-runtime, and
+worker tests passed 18 tests; the full suite passed 555 tests with two
+documented skips. Ruff lint/format, Mypy (173 source files), and architecture
+checks (0 errors/40 warnings) passed. No broker or order path was invoked.
+
+Acceptance: complete for live strategy-resolution ownership. The remaining
+legacy strategy modules are the JSON registry compatibility loader and the
+read-only research-source adapter.

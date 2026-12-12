@@ -2,10 +2,16 @@
 
 import os
 import threading
+from datetime import datetime
 
 lock = threading.RLock()
 MAGIC = 999888
 _terminal = None
+
+
+def _epoch(value):
+    """Return integer epoch seconds for datetimes; leave other values alone."""
+    return int(value.timestamp()) if isinstance(value, datetime) else value
 
 
 class _BridgeModule:
@@ -18,6 +24,11 @@ class _BridgeModule:
     # fields as individual keyword arguments, so spread the dict here.
     _REQUEST_DICT_CALLS = {"order_send", "order_check"}
 
+    # The bridged build returns (-2, 'Invalid arguments') for datetime
+    # bounds; it only accepts integer epoch seconds. copy_rates_from_pos
+    # already passes integers, which is why unreferenced history reads work.
+    _EPOCH_ARG_CALLS = {"copy_rates_range", "copy_rates_from"}
+
     def __init__(self, host: str, port: int):
         import rpyc
 
@@ -29,10 +40,19 @@ class _BridgeModule:
         attr = getattr(self._module, name)
         if name in self._REQUEST_DICT_CALLS:
 
-            def call(request):
+            def call_request(request):
                 return attr(**request)
 
-            return call
+            return call_request
+        if name in self._EPOCH_ARG_CALLS:
+
+            def call_epoch(*args, **kwargs):
+                return attr(
+                    *(_epoch(value) for value in args),
+                    **{key: _epoch(value) for key, value in kwargs.items()},
+                )
+
+            return call_epoch
         return attr
 
 

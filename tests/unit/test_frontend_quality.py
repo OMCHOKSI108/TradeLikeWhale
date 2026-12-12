@@ -31,15 +31,18 @@ def test_watchlist_labels_follow_selected_data_source():
 
 def test_watchlist_renders_market_status_and_keeps_quotes_polling_in_background():
     hook = (FRONTEND / "hooks/useWatchlist.ts").read_text()
+    provider = (FRONTEND / "components/providers.tsx").read_text()
     table = (FRONTEND / "app/dashboard/watchlist/_WatchlistPage/WatchlistTable.tsx").read_text()
     connection = (FRONTEND / "components/ConnectionStatus.tsx").read_text()
 
     assert "refetchIntervalInBackground: true" in hook
+    assert "source === 'delta' ? false : 1000" in hook
+    assert "MarketDataStreamProvider" in provider
     assert "market_open" in hook
     assert "Market closed" in table
     assert "bg-[var(--terminal-gray-100)]" in table
     assert "source" in connection
-    assert "/api/watchlist" in connection
+    assert "/api/connection" in connection
 
 
 def test_watchlist_summary_neutralizes_closed_market_change_colors():
@@ -124,6 +127,22 @@ def test_broker_switcher_is_global_in_dashboard_header():
     assert "BrokerSwitcher" in layout
     assert "<BrokerSwitcher />" in layout
     assert "<BrokerSwitcher />" not in overview
+
+
+def test_broker_switcher_uses_supplied_broker_logos():
+    switcher = (FRONTEND / "components/BrokerSwitcher.tsx").read_text()
+
+    assert "MetaTrader_5_Clear_240px.png" in switcher
+    assert "e090433b68c9cdc697399924d0261ab7b633ee44.png" in switcher
+    assert 'alt="MetaTrader 5"' in switcher
+    assert 'alt="Delta Exchange"' in switcher
+
+
+def test_overview_connection_status_uses_selected_broker_source():
+    overview = (FRONTEND / "app/dashboard/_DashboardPage/DashboardPageSection4.tsx").read_text()
+
+    assert "configData" in overview
+    assert "<ConnectionStatus source={brokerSource} />" in overview
 
 
 def test_strategy_cards_have_only_independent_live_controls():

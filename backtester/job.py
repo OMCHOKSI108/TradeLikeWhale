@@ -45,7 +45,7 @@ def run_job(job: dict) -> dict:
     config = config_from_mapping(_mapping(job["payload"]))
     result = run(config)
     calendar = "crypto" if config.symbol.startswith(("BTC", "ETH")) else "fx"
-    paths = write_reports(result, calendar, name=job["id"])
+    paths = write_reports(result, calendar, name=job["id"], fee_regimes=True)
     return {
         "report": Path(paths["report"]).name,
         "equity": Path(paths["equity"]).name,

@@ -145,7 +145,9 @@ def _run_one(args: argparse.Namespace, config) -> int:
             load_trade_export(args.mt5_report),
         )
     paths = (
-        None if args.no_write else write_reports(result, calendar, name=args.name, parity=parity)
+        None
+        if args.no_write
+        else write_reports(result, calendar, name=args.name, parity=parity, fee_regimes=True)
     )
     metrics = result.metrics
     print(f"{config.symbol} {config.timeframe} {result.history.start} -> {result.history.end}")

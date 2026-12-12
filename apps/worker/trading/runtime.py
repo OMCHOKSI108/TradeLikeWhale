@@ -3,6 +3,7 @@ import time
 from dataclasses import replace
 from uuid import uuid4
 
+from apps.worker.monitoring.delta_stream import DeltaStreamPublisher, sync_delta_stream
 from apps.worker.monitoring.snapshot import publish, synchronize
 from apps.worker.monitoring.watchlist import publish_watchlist
 from apps.worker.trading.commands import KINDS, dispatch
@@ -70,6 +71,8 @@ class TradingRuntime:
         save_config(config)
         self.last_sync = 0.0
         self.last_watchlist_sync = 0.0
+        self.delta_stream: DeltaStreamPublisher | None = None
+        self.delta_stream = sync_delta_stream(self.delta_stream, self.settings, read_state)
 
     def running_strategy_count(self) -> int:
         return sum(gate.active for gate in self.strategy_gates.values())
@@ -137,6 +140,9 @@ class TradingRuntime:
                 )
                 publish(self)
                 return
+            if self.delta_stream is not None:
+                self.delta_stream.stop()
+                self.delta_stream = None
             if hasattr(self.broker, "close_connection"):
                 self.broker.close_connection()
             self.settings = requested_settings
@@ -147,6 +153,7 @@ class TradingRuntime:
             write_state("symbols", self.broker.symbols())
         else:
             self.settings = requested_settings
+        self.delta_stream = sync_delta_stream(self.delta_stream, self.settings, read_state)
         self.gate.update_settings(self.settings)
         broker_name = getattr(self.broker, "name", None)
         provider = (

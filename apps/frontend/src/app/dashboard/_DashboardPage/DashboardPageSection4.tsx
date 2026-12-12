@@ -13,7 +13,8 @@ import { DashboardPageSection1 } from "./DashboardPageSection1";
 import { WatchlistSummaryCard } from "./WatchlistSummaryCard";
 type Context = ReturnType<typeof useDashboardPageState>;
 export function DashboardPageSection4({context}: {context: Context}) {
-const { refreshing, toggleEngineMutation, stats, handleToggleEngine, handleRefresh } = context;
+const { refreshing, toggleEngineMutation, stats, configData, handleToggleEngine, handleRefresh } = context;
+const brokerSource = configData?.trading_provider ?? 'mt5';
 return (<motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
@@ -31,7 +32,7 @@ return (<motion.div
             </div>
 
             <div className="flex w-full flex-wrap items-center justify-between gap-3 sm:w-auto sm:justify-end">
-              <ConnectionStatus />
+              <ConnectionStatus source={brokerSource} />
               <div className="flex flex-wrap gap-2">
                 <Button
                   variant="terminal-secondary"

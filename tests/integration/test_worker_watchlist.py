@@ -52,3 +52,26 @@ def test_publish_watchlist_defaults_and_does_not_stop_gate_on_broker_error(runti
     assert runtime.gate.active
     snapshot = read_state("watchlist_quotes")
     assert snapshot["error"] == "Gateway unreachable"
+
+
+def test_publish_delta_watchlist_keeps_empty_saved_list_empty(runtime, monkeypatch):
+    runtime.broker.name = "delta"
+    write_state("watchlist:delta", {"symbols": []})
+    monkeypatch.setattr(runtime.broker, "quotes", lambda symbols: [])
+    monkeypatch.setattr(runtime.broker, "symbols", lambda: ["BTCUSD", "ETHUSD"])
+
+    publish_watchlist(runtime, force=True)
+
+    assert read_state("watchlist_quotes:delta")["items"] == []
+
+
+def test_publish_delta_watchlist_uses_safe_defaults_when_not_configured(runtime, monkeypatch):
+    runtime.broker.name = "delta"
+    requested = []
+    monkeypatch.setattr(runtime.broker, "quotes", lambda symbols: requested.append(symbols) or [])
+
+    publish_watchlist(runtime, force=True)
+
+    assert len(requested) == 1
+    assert len(requested[0]) >= 10
+    assert {"BTCUSD", "ETHUSD", "XAUTUSD", "PAXGUSD"}.issubset(requested[0])

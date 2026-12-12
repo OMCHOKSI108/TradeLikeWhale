@@ -8,6 +8,7 @@ from backend.services.status_service import StatusService
 class Config:
     daily_loss_limit = 50.0
     daily_sl_enabled = True
+    trading_provider = "mt5"
 
 
 def service(snapshot, history=None):
@@ -48,6 +49,37 @@ def test_stats_marks_old_snapshot_stale_and_stops_running():
 
     assert result["stale"] is True
     assert result["running"] is False
+
+
+def test_connection_requires_fresh_snapshot_for_selected_provider():
+    snapshot = {
+        "updated_at": "2026-12-11T11:59:55+00:00",
+        "provider": "delta",
+        "broker_connected": True,
+    }
+
+    result = service(snapshot).connection("delta")
+
+    assert result == {
+        "source": "delta",
+        "status": "connected",
+        "error": None,
+        "updated_at": snapshot["updated_at"],
+    }
+
+
+def test_connection_rejects_stale_or_different_provider_snapshot():
+    snapshot = {
+        "updated_at": "2026-12-11T11:59:00+00:00",
+        "provider": "mt5",
+        "broker_connected": True,
+    }
+
+    result = service(snapshot).connection("delta")
+
+    assert result["source"] == "delta"
+    assert result["status"] == "disconnected"
+    assert result["error"] == "Worker snapshot is stale or belongs to another broker"
 
 
 def test_risk_calculation_preserves_dashboard_contract():

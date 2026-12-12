@@ -26,6 +26,8 @@ def publish(runtime):
             "open_positions": positions,
             "last_error": runtime.last_error,
             "mode": runtime.settings.trading_mode,
+            "provider": runtime.settings.trading_provider,
+            "broker_connected": True,
             "drawdown": drawdown,
             "symbol_metadata": runtime.metadata,
             "updated_at": datetime.now(UTC).isoformat(),

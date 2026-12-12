@@ -5,6 +5,12 @@ const backendUrl = process.env.BACKEND_URL || 'http://localhost:8000';
 const nextConfig: NextConfig = {
   output: "standalone",
   poweredByHeader: false,
+  images: {
+    remotePatterns: [
+      { protocol: "https", hostname: "upload.wikimedia.org" },
+      { protocol: "https", hostname: "canada1.discourse-cdn.com" },
+    ],
+  },
   async rewrites() {
     return [
       {

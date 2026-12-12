@@ -97,6 +97,25 @@ def test_watchlist_crud_and_live_snapshot_merge(client):
     assert removed.status_code == 200
     assert "GOLD.i#" not in removed.json()["symbols"]
 
+
+def test_connection_endpoint_uses_worker_snapshot_and_selected_provider(client):
+    write_state(
+        "worker",
+        {
+            "provider": "mt5",
+            "broker_connected": True,
+            "updated_at": datetime.now(UTC).isoformat(),
+        },
+    )
+
+    connected = client.request("GET", "/api/connection", params={"source": "mt5"})
+    assert connected.status_code == 200
+    assert connected.json()["status"] == "connected"
+
+    wrong_provider = client.request("GET", "/api/connection", params={"source": "delta"})
+    assert wrong_provider.status_code == 200
+    assert wrong_provider.json()["status"] == "disconnected"
+
     replaced = client.request(
         "PUT", "/api/watchlist", json={"symbols": ["EURUSD", "EURUSD", "BTCUSD#"]}
     )
@@ -137,6 +156,7 @@ def test_symbols_search_prioritizes_prefix_and_respects_limit(client):
 def test_source_switch_keeps_watchlists_and_symbol_search_scoped(client):
     write_state("symbols:delta", ["BTCUSD", "ETHUSD"])
     write_state("symbols:mt5", ["EURUSD"])
+    write_state("watchlist:delta", {"symbols": []})
 
     delta = client.request("GET", "/api/watchlist", params={"source": "delta"})
     assert delta.status_code == 200

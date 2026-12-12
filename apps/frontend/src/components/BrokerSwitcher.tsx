@@ -1,9 +1,16 @@
 'use client';
 
 import ConnectionStatus from '@/components/ConnectionStatus';
-import DeltaExchangeMark from '@/components/DeltaExchangeMark';
 import { useConfig, useUpdateConfig } from '@/hooks/useTradeData';
 import type { UserConfiguration } from '@/lib/domain';
+import Image from 'next/image';
+
+const MT5_LOGO_URL = 'https://upload.wikimedia.org/wikipedia/commons/f/fa/MetaTrader_5_Clear_240px.png';
+const DELTA_LOGO_URL = 'https://canada1.discourse-cdn.com/flex004/uploads/deltaexchange/original/1X/e090433b68c9cdc697399924d0261ab7b633ee44.png';
+
+function DeltaExchangeMark() {
+  return <Image src={DELTA_LOGO_URL} alt="Delta Exchange" width={20} height={20} unoptimized />;
+}
 
 export default function BrokerSwitcher() {
   const { data: config } = useConfig();
@@ -17,7 +24,11 @@ export default function BrokerSwitcher() {
 
   return (
     <div className="flex flex-wrap items-center gap-2" aria-label="Broker market source">
-      {provider === 'delta' ? <DeltaExchangeMark /> : <span className="flex h-5 w-5 items-center justify-center border border-[var(--terminal-gray-900)] text-xs font-bold" aria-label="MetaTrader 5">M</span>}
+      {provider === 'delta' ? (
+        <DeltaExchangeMark />
+      ) : (
+        <Image src={MT5_LOGO_URL} alt="MetaTrader 5" width={20} height={20} unoptimized />
+      )}
       <div className="flex rounded border border-[var(--terminal-gray-300)] p-0.5" role="group" aria-label="Broker">
         {(['mt5', 'delta'] as const).map((value) => (
           <button

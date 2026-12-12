@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import api from '@/lib/api';
 import { useConfig } from '@/hooks/useTradeData';
+import { useMarketDataStream } from '@/components/MarketDataStreamProvider';
 
 export interface WatchlistQuoteItem {
   symbol: string;
@@ -42,14 +43,19 @@ export interface SymbolSearchResponse {
 export function useWatchlist() {
   const { data: config } = useConfig();
   const source = config?.trading_provider ?? 'mt5';
+  const stream = useMarketDataStream();
   const query = useQuery<WatchlistResponse>({
     queryKey: ['watchlist', source],
     queryFn: async () => (await api.get<WatchlistResponse>('/api/watchlist', { params: { source } })).data,
-    refetchInterval: 1000,
+    refetchInterval: source === 'delta' ? false : 1000,
     refetchIntervalInBackground: true,
     staleTime: 0,
   });
-  return { ...query, source };
+  const liveItems = source === 'delta'
+    ? query.data?.items.map((item) => stream.items[item.symbol] ? { ...item, ...stream.items[item.symbol] } : item)
+    : query.data?.items;
+  const data = query.data && liveItems ? { ...query.data, items: liveItems, stale: source === 'delta' ? stream.status !== 'LIVE' : query.data.stale } : query.data;
+  return { ...query, data, source, streamStatus: stream.status };
 }
 
 export function useSymbolSearch(query: string, source: 'mt5' | 'delta') {

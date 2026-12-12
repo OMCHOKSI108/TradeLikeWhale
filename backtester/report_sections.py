@@ -56,6 +56,27 @@ def render_trade_sections(trades: list[dict[str, Any]]) -> list[str]:
     return lines
 
 
+def _metrics_rows(metrics: dict[str, Any]) -> list[str]:
+    rows = ["| Metric | Value |", "| --- | ---: |"]
+    for key in sorted(metrics):
+        rows.append(f"| {key} | {metrics[key]} |")
+    return rows
+
+
+def _regime_section(block: dict[str, Any]) -> list[str]:
+    costs = block.get("costs") or {}
+    lines = [f"## Results — {block.get('label', block.get('key', ''))}", ""]
+    lines.append(f"- Cost profile: {block.get('cost_profile') or 'default'}")
+    if costs:
+        lines.append(
+            f"- Spread: {costs.get('spread_bps')} bps; slippage: {costs.get('slippage_bps')} bps; "
+            f"commission: {costs.get('commission_per_lot')} per lot; "
+            f"funding: {costs.get('funding_per_lot_per_day')} per lot/day"
+        )
+    lines.extend(["", *_metrics_rows(block.get("metrics") or {})])
+    return lines
+
+
 def render_markdown(report: dict[str, Any]) -> str:
     """Render the reproducible report summary without embedding trade data."""
     lines = [
@@ -64,10 +85,6 @@ def render_markdown(report: dict[str, Any]) -> str:
         f"- Symbol: {report.get('symbol', '')}",
         f"- Timeframe: {report.get('timeframe', '')}",
         "",
-        "## Metrics",
-        "",
-        "| Metric | Value |",
-        "| --- | ---: |",
     ]
     if report.get("strategy_version") is not None:
         lines[4:4] = [f"- Strategy version: {report['strategy_version']}"]
@@ -79,9 +96,15 @@ def render_markdown(report: dict[str, Any]) -> str:
             f"- Parameters: {json.dumps(report.get('parameters', {}), sort_keys=True)}",
             "",
         ]
-    metrics = report.get("metrics", {})
-    for key in sorted(metrics):
-        lines.append(f"| {key} | {metrics[key]} |")
+    regimes = report.get("fee_regimes") or []
+    if regimes:
+        lines.append("- Fee regimes: one simulation per regime, identical signals and risk")
+        for block in regimes:
+            if lines[-1] != "":
+                lines.append("")
+            lines.extend(_regime_section(block))
+    else:
+        lines.extend(["## Metrics", "", *_metrics_rows(report.get("metrics", {}))])
     trades = report.get("trades", [])
     if trades:
         lines.extend(["", *render_trade_sections(trades)])

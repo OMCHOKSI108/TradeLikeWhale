@@ -129,6 +129,7 @@ def run_all(args: Any, configs: list[Any], errors: list[str]) -> list[str]:
                     name=f"{config.symbol}_{config.timeframe}",
                     output_dir=output_dir,
                     parity=parity,
+                    fee_regimes=True,
                 )
             )
             report = normalize(build_report(result, calendar, parity=parity))

@@ -15,6 +15,7 @@ import pandas as pd
 from backtester.artifacts import strategy_source_path
 from backtester.assumptions import build as build_assumptions
 from backtester.engine import BacktestResult
+from backtester.fee_regimes import metrics_by_regime
 from backtester.report_sections import render_markdown
 
 __all__ = [
@@ -127,6 +128,12 @@ def _csv(frame: pd.DataFrame, path: Path) -> None:
     temporary.replace(path)
 
 
+def _regime_runner(config, calendar):
+    from backtester.engine import run
+
+    return run(config, calendar=calendar)
+
+
 def write_reports(
     result: BacktestResult,
     calendar: str,
@@ -134,6 +141,7 @@ def write_reports(
     name: str | None = None,
     output_dir: str | Path | None = None,
     parity: dict[str, Any] | None = None,
+    fee_regimes: bool = False,
 ) -> dict[str, str]:
     root = Path(output_dir or result.config.output_dir)
     root.mkdir(parents=True, exist_ok=True)
@@ -145,6 +153,8 @@ def write_reports(
     markdown_path = root / f"{stem}.md"
     manifest_path = root / f"{stem}.run.json"
     report = normalize(build_report(result, calendar, parity=parity))
+    if fee_regimes:
+        report["fee_regimes"] = normalize(metrics_by_regime(result, calendar, _regime_runner))
     temporary = json_path.with_suffix(".json.tmp")
     temporary.write_text(json.dumps(report, allow_nan=False, indent=2, sort_keys=True) + "\n")
     temporary.replace(json_path)

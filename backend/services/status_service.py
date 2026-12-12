@@ -38,6 +38,22 @@ class StatusService:
             "history": self._recent_trades(50),
         }
 
+    def connection(self, source: str) -> dict[str, Any]:
+        snapshot = self._read_state("worker", {})
+        stamp = snapshot.get("updated_at")
+        stale = self._is_stale(stamp)
+        connected = (
+            not stale
+            and snapshot.get("provider") == source
+            and snapshot.get("broker_connected") is True
+        )
+        return {
+            "source": source,
+            "status": "connected" if connected else "disconnected",
+            "error": None if connected else "Worker snapshot is stale or belongs to another broker",
+            "updated_at": stamp,
+        }
+
     def risk(self) -> dict[str, Any]:
         snapshot = self.stats()
         config = self._load_config()

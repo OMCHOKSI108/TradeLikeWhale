@@ -24,8 +24,8 @@ export default function ConnectionStatus({ source = 'mt5' }: ConnectionStatusPro
   const checkConnection = useCallback(async () => {
     try {
       setConnection(prev => ({ ...prev, status: 'checking' }));
-      const { data } = await api.get('/api/watchlist', { params: { source } });
-      if (data?.stale || data?.error) {
+      const { data } = await api.get('/api/connection', { params: { source } });
+      if (data?.status !== 'connected') {
         setConnection({
           status: 'disconnected',
           lastCheck: new Date(),

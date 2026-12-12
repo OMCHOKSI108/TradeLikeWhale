@@ -10,7 +10,19 @@ from typing import Any
 from shared.persistence.state import read_state, write_state
 
 DEFAULT_WATCHLIST = ["EURUSD", "GBPUSD", "USDJPY", "BTCUSD#", "ETHUSD#", "GOLD.i#"]
-DEFAULT_WATCHLIST_BY_SOURCE = {"mt5": DEFAULT_WATCHLIST, "delta": []}
+DEFAULT_DELTA_WATCHLIST = [
+    "BTCUSD",
+    "ETHUSD",
+    "XAUTUSD",
+    "PAXGUSD",
+    "SOLUSD",
+    "XRPUSD",
+    "DOGEUSD",
+    "ADAUSD",
+    "BNBUSD",
+    "AVAXUSD",
+]
+DEFAULT_WATCHLIST_BY_SOURCE = {"mt5": DEFAULT_WATCHLIST, "delta": DEFAULT_DELTA_WATCHLIST}
 SYMBOL_RE = re.compile(r"^[A-Za-z0-9#._+\-\s]{1,64}$")
 MAX_WATCHLIST = 30
 VALID_SOURCES = ("mt5", "delta")
@@ -21,9 +33,11 @@ class WatchlistService:
         self,
         read_state: Callable[..., Any] = read_state,
         write_state: Callable[..., Any] = write_state,
+        live_snapshot: Callable[[set[str]], list[dict[str, Any]]] | None = None,
     ) -> None:
         self._read_state = read_state
         self._write_state = write_state
+        self._live_snapshot = live_snapshot
 
     def active_source(self) -> str:
         source = self._read_state("market_data_source", "mt5")
@@ -44,6 +58,8 @@ class WatchlistService:
     def _validate_available(self, symbols: list[str], source: str) -> None:
         available = self._symbols_for_source(source)
         if available is not None:
+            if source == "delta":
+                available = list(dict.fromkeys([*available, *DEFAULT_DELTA_WATCHLIST]))
             unknown = [symbol for symbol in symbols if symbol not in available]
             if unknown:
                 raise ValueError(f"Symbol {unknown[0]} is not available for {source}")
@@ -88,6 +104,16 @@ class WatchlistService:
             for item in quotes.get("items", [])
             if isinstance(item, dict) and "symbol" in item
         }
+        live_updated_at = None
+        if selected == "delta" and self._live_snapshot is not None:
+            for item in self._live_snapshot(set(symbols)):
+                converted = _live_quote(item)
+                if converted is not None:
+                    by_symbol[converted["symbol"]] = converted
+                    live_updated_at = max(live_updated_at or "", item.get("updated_at") or "")
+            if live_updated_at:
+                stamp = live_updated_at
+                stale = False
         return {
             "symbols": symbols,
             "source": selected,
@@ -122,3 +148,33 @@ class WatchlistService:
             f"watchlist:{selected}",
             {"symbols": [s for s in self.pinned_symbols(selected) if s != target]},
         )
+
+
+def _live_quote(item: dict[str, Any]) -> dict[str, Any] | None:
+    symbol = item.get("symbol")
+    if not isinstance(symbol, str) or not symbol:
+        return None
+    values: dict[str, Any] = {
+        "symbol": symbol,
+        "broker_symbol": symbol,
+        "available": item.get("status") == "LIVE",
+        "bid": _number(item.get("bid")),
+        "ask": _number(item.get("ask")),
+        "price": _number(item.get("last_price")),
+        "spread": _number(item.get("spread")),
+        "change": _number(item.get("day_change")),
+        "change_percent": _number(item.get("day_change_percent")),
+        "high_24h": _number(item.get("high_24h")),
+        "low_24h": _number(item.get("low_24h")),
+        "volume": _number(item.get("volume_24h")),
+        "market_open": item.get("status") == "LIVE",
+    }
+    values["updated_at"] = item.get("updated_at")
+    return values
+
+
+def _number(value: Any) -> float | None:
+    try:
+        return None if value is None else float(value)
+    except (TypeError, ValueError):
+        return None

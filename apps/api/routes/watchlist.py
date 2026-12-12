@@ -2,11 +2,13 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from pydantic import BaseModel, Field, field_validator
 
 from apps.api.auth import verify_token
+from backend.services.market_data_bus import MarketDataBus
 from backend.services.watchlist_service import MAX_WATCHLIST, WatchlistService
 
 router = APIRouter()
 
-service = WatchlistService()
+market_data_bus = MarketDataBus()
+service = WatchlistService(live_snapshot=market_data_bus.snapshot)
 
 
 class WatchlistUpdate(BaseModel):

@@ -76,6 +76,51 @@ class DeltaBroker(DeltaMarketData):
         balance = float(wallet.get("balance", wallet.get("available_balance", 0)))
         return {"balance": balance, "equity": balance, "margin_level": 0.0}
 
+    def open_orders(self, *, symbol: str | None = None) -> list[dict[str, Any]]:
+        params: dict[str, str] = {"state": "open"}
+        if symbol:
+            params["product_id"] = str(self._product(symbol)["id"])
+        result = self._request("GET", "/v2/orders", params=params, auth=True)
+        if isinstance(result, dict):
+            result = result.get("data", [])
+        return list(result)
+
+    def place_bracket(
+        self,
+        symbol: str,
+        *,
+        stop_loss: float,
+        take_profit: float,
+        stop_loss_limit: float | None = None,
+        take_profit_limit: float | None = None,
+        trigger_method: str = "mark_price",
+    ) -> dict[str, Any]:
+        product = self._product(symbol)
+        stop_order: dict[str, str] = {
+            "order_type": "limit_order" if stop_loss_limit is not None else "market_order",
+            "stop_price": _price_string(stop_loss),
+        }
+        take_profit_order: dict[str, str] = {
+            "order_type": "limit_order" if take_profit_limit is not None else "market_order",
+            "stop_price": _price_string(take_profit),
+        }
+        if stop_loss_limit is not None:
+            stop_order["limit_price"] = _price_string(stop_loss_limit)
+        if take_profit_limit is not None:
+            take_profit_order["limit_price"] = _price_string(take_profit_limit)
+        return self._request(
+            "POST",
+            "/v2/orders/bracket",
+            payload={
+                "product_id": product["id"],
+                "product_symbol": symbol,
+                "stop_loss_order": stop_order,
+                "take_profit_order": take_profit_order,
+                "bracket_stop_trigger_method": trigger_method,
+            },
+            auth=True,
+        )
+
     def positions(self) -> list[dict[str, Any]]:
         rows = self._request("GET", "/v2/positions/margined", auth=True)
         return [
@@ -138,3 +183,7 @@ class DeltaBroker(DeltaMarketData):
 
     def close_connection(self) -> None:
         self.client.close()
+
+
+def _price_string(value: float) -> str:
+    return format(Decimal(str(value)), "f")

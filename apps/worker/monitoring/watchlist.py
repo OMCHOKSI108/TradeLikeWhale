@@ -2,6 +2,7 @@ import logging
 import time
 from datetime import UTC, datetime
 
+from backend.services.watchlist_service import DEFAULT_DELTA_WATCHLIST
 from shared.persistence.state import read_state, write_state
 
 logger = logging.getLogger(__name__)
@@ -19,21 +20,25 @@ def publish_watchlist(runtime, *, force: bool = False) -> None:
         return
     runtime.last_watchlist_sync = now
     source = _source(runtime)
+    if source == "delta" and getattr(runtime, "delta_stream", None) is not None:
+        return
     config = read_state(f"watchlist:{source}", None)
     if config is None and source == "mt5":
-        config = read_state("watchlist", {})
-    config = config if isinstance(config, dict) else {}
-    default_symbols = DEFAULT_WATCHLIST if source == "mt5" else []
+        config = read_state("watchlist", None)
+    has_saved_config = isinstance(config, dict)
+    config = config if has_saved_config else {}
+    default_symbols = (
+        DEFAULT_WATCHLIST
+        if source == "mt5" and not has_saved_config
+        else DEFAULT_DELTA_WATCHLIST
+        if source == "delta" and not has_saved_config
+        else []
+    )
     symbols = [
         s for s in (config.get("symbols") or default_symbols) if isinstance(s, str) and s.strip()
     ]
-    if not symbols:
+    if not symbols and not has_saved_config:
         symbols = list(read_state(f"symbols:{source}", []) or [])
-    if not symbols and source == "delta":
-        try:
-            symbols = runtime.broker.symbols()
-        except Exception as error:
-            logger.warning("Delta symbol discovery failed: %s", error)
     try:
         items = runtime.broker.quotes(symbols)
         payload = {

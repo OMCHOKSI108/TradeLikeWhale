@@ -26,6 +26,7 @@ def create_app(database_url=None):
     from apps.api.routes import (
         control,
         deployment,
+        market_data,
         positions,
         research,
         status,
@@ -38,7 +39,7 @@ def create_app(database_url=None):
 
     app.post("/token")(login)
     app.include_router(symbols.router)
-    for module in [control, positions, status]:
+    for module in [control, market_data, positions, status]:
         app.include_router(module.router)
     for router in [
         history,

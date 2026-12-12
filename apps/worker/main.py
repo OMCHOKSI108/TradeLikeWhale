@@ -26,6 +26,8 @@ def main():
                 logging.exception("Worker cycle failed; execution stopped")
             stopped.wait(0.5)
     finally:
+        if runtime.delta_stream is not None:
+            runtime.delta_stream.stop()
         runtime.gate.stop()
         config = load_config()
         config.is_running = False

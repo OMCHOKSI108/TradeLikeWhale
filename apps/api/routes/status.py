@@ -1,4 +1,6 @@
-from fastapi import APIRouter, Depends, HTTPException, Response
+from typing import Literal
+
+from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from pydantic import BaseModel, Field
 
 from apps.api.auth import verify_token
@@ -42,6 +44,22 @@ def stats(email=Depends(verify_token)):
 def risk(response: Response, email=Depends(verify_token)):
     response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
     return status_service.risk()
+
+
+@router.get("/api/connection")
+def connection(
+    source: Literal["mt5", "delta"] = Query("mt5"),
+    email=Depends(verify_token),
+):
+    configured = load_config().trading_provider
+    if source != configured:
+        return {
+            "source": source,
+            "status": "disconnected",
+            "error": "Broker is not the selected trading provider",
+            "updated_at": None,
+        }
+    return status_service.connection(source)
 
 
 class SizeRequest(BaseModel):

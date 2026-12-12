@@ -52,6 +52,11 @@ export interface StrategyBacktestRun {
   created_at: string | number;
   window?: { start: string | null; end: string | null; rows: number | null };
   metrics: Record<string, number | null>;
+  fee_regime?: {
+    profile: string;
+    key: string | null;
+    label: string | null;
+  };
 }
 
 export interface StrategyBacktestCatalog {

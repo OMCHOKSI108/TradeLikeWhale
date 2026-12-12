@@ -99,6 +99,7 @@ def contract_for(symbol: str) -> Contract:
             lot_step=float(verified["lot_step"]),
             lot_max=float(verified["lot_max"]),
             leverage=float(verified["leverage"]),
+            quote_is_jpy="JPY" in key,
         )
     simulated = SIMULATION_SPECS.get(key)
     if simulated is None:
@@ -112,6 +113,7 @@ def contract_for(symbol: str) -> Contract:
         lot_step=float(simulated.lot_step),
         lot_max=float(simulated.lot_max),
         leverage=1.0 / float(simulated.margin_rate),
+        quote_is_jpy="JPY" in key,
     )
 
 

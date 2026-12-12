@@ -47,6 +47,24 @@ Useful flags: `--csv`, `--tf`, `--from/--start`, `--to/--end`,
 `--initial-balance`, `--sizing fixed|risk_percent`, `--lot`, `--risk-percent`,
 `--data-dir`, `--output`, `--parameters`, and `--list-params`.
 
+Small accounts are explicit. This runs a bundle at the contract's minimum lot on
+a `$100` balance:
+
+```bash
+python -m strategies.MomentumBreakoutV1.python.backtest \
+  --csv data/mt5/history_2016_2026/EURUSD/15min.csv \
+  --symbol EURUSD --timeframe 15min \
+  --from 2022-09-19 --to 2026-12-01 \
+  --initial-balance 100 --sizing fixed --lot 0.01 \
+  --output simple_backtests/MIN_QTY_100USD
+```
+
+`0.01` is the smallest size every supported contract accepts (`lot_min`), and
+the balance and sizing are recorded in `run_manifest.json`, so a run cannot be
+mistaken for another configuration. A minimum lot is not small risk: one 0.01
+XAUUSD lot is about one ounce, so a 1% gold move is roughly 1% of a `$10,000`
+account but over 30% of a `$100` one.
+
 ## Method
 
 1. **One decision code path.** `TrendlineDecider.at()` calls the same
@@ -70,6 +88,10 @@ Useful flags: `--csv`, `--tf`, `--from/--start`, `--to/--end`,
    `apps/worker/trading/manage.py` and only move in the favourable direction.
 6. **No fitting.** No parameter search, no walk-forward optimisation, no
    re-simulation to "fix" a bad year. A split only slices metrics.
+7. **Account currency.** Profit, spread and margin are booked in the contract's
+   quote currency. JPY-quoted pairs are converted to USD at the trade price, as
+   the paper broker does; commission and funding are already USD. Without this a
+   one-yen USDJPY move would be booked as one dollar.
 
 ## Data selection
 
@@ -133,7 +155,38 @@ name and byte-identical `report.md`, `metrics.json` and trades CSVs.
 Trades CSV columns: `trade_id, strategy_id, symbol, timeframe, regime, side,
 entry_time, entry_price, entry_fill_price, exit_time, exit_price,
 exit_fill_price, quantity, gross_pnl, spread_cost, slippage_cost, commission,
-funding, costs, net_pnl, exit_reason, bars_held`.
+funding, costs, net_pnl, exit_reason, bars_held, points`.
+
+`points` is the signed raw price move in the contract's points
+(`(exit_price - entry_price) / contract.point`, negative for a losing short).
+Because it uses raw prices it is identical across the MT5 and Delta fee regimes;
+only the costs differ. Runs written before this column existed are still read:
+the dashboard derives points from the stored prices and the contract's point
+size.
+
+## Dashboard
+
+The dashboard reads these directories directly; there is no publish or copy
+step. On the **Strategies** page header, click **Stored backtests →**. Each run
+appears there once per fee regime; open one to inspect its summary, equity
+curve, month-wise heatmap, year-wise and day-of-week breakdowns, every trade and
+the Markdown report. The heatmap can switch between net P&L and captured
+points; the year and weekday cards show both.
+
+The API reuses the existing backtest routes:
+
+| Endpoint | Simple-run behaviour |
+| --- | --- |
+| `GET /api/research/backtests` | lists both regimes with `engine: "simple"` |
+| `GET /api/research/backtests/{id}` | summary, trades and a downsampled equity curve |
+| `GET /api/research/backtests/{id}/files/{name}` | `trades.csv`, `equity.csv`, `report.md`, `manifest.json`, `metrics.json` |
+
+`SIMPLE_BACKTEST_DIR` selects the root (default `simple_backtests`). Compose
+mounts it read-only into the API and read-write into the research worker.
+Create the directory once (`mkdir -p simple_backtests`) before the first
+`docker compose up`, otherwise Docker creates a root-owned path. Because the
+directory is git-ignored, the dashboard shows runs generated on this machine,
+not a shared archive.
 
 ## Adding a strategy
 

@@ -2,9 +2,10 @@
 
 
 import { motion } from 'framer-motion';
+import Link from 'next/link';
 import { Card, CardContent } from '@/components/ui/card';
 
-import { Target, TrendingUp, Settings } from 'lucide-react';
+import { FlaskConical, Target, TrendingUp, Settings } from 'lucide-react';
 import CenteredLoader from '@/components/CenteredLoader';
 
 import { useStrategiesPageState } from "./_StrategiesPage/useStrategiesPageState";
@@ -28,6 +29,12 @@ return ((
             <p className="text-[var(--terminal-gray-600)] mt-2 max-w-2xl">
               Independently control each strategy&apos;s live market scanning. Existing positions remain protected when a strategy is switched off.
             </p>
+            <Link
+              href="/dashboard/backtests"
+              className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--terminal-light-blue)] hover:underline"
+            >
+              <FlaskConical className="h-4 w-4" /> Stored backtests →
+            </Link>
           </div>
 
           {bestStrategyData && (

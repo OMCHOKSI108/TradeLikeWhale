@@ -32,23 +32,47 @@ export interface BacktestManifest {
   window: { start: string; end: string; rows: number };
   metrics: BacktestMetrics;
   costs: Record<string, unknown>;
+  contract?: {
+    size?: number;
+    point?: number;
+    lot_min?: number;
+    lot_step?: number;
+    lot_max?: number;
+    leverage?: number;
+    quote_is_jpy?: boolean;
+  };
   files: Record<string, string>;
+  fee_regime?: {
+    profile: string;
+    key: string | null;
+    label: string | null;
+  };
+  split?: unknown;
 }
 
 export interface BacktestTrade {
+  id?: string;
   side: string;
   entry_time: string;
   exit_time: string;
   entry_price: number;
   exit_price: number;
+  entry_fill_price?: number;
+  exit_fill_price?: number;
   volume: number;
-  sl_initial: number;
-  tp: number;
+  quantity?: number;
+  sl_initial: number | null;
+  tp: number | null;
   exit_reason: string;
   bars_held: number;
   gross_pnl: number;
   commission: number;
+  spread_cost?: number;
+  slippage_cost?: number;
+  funding?: number;
+  costs?: number;
   net_pnl: number;
+  points?: number | null;
   r_multiple: number;
   balance_after: number;
 }
@@ -107,25 +131,32 @@ export interface BacktestSummary {
   avg_loss: number;
   best_trade: number;
   worst_trade: number;
-  total_r: number;
+  total_r: number | null;
   avg_bars_held: number;
   max_drawdown: number;
   max_drawdown_pct: number;
   max_drawdown_peak: string | null;
   max_drawdown_trough: string | null;
-  max_losing_streak: number;
-  max_losing_streak_pnl: number;
-  max_winning_streak: number;
+  max_losing_streak: number | null;
+  max_losing_streak_pnl: number | null;
+  max_winning_streak: number | null;
   sharpe: number;
   exposure_pct: number;
   skipped: number;
-  positive_months: number;
-  total_months: number;
+  positive_months: number | null;
+  total_months: number | null;
   monthly: MonthlyRow[];
   rules?: {
     no_trade_weekdays?: number[];
     weekend_handling?: string;
   };
+  regime?: string;
+  regime_label?: string | null;
+  exit_reasons?: Record<string, number>;
+  long_trades?: number;
+  short_trades?: number;
+  costs?: Record<string, unknown>;
+  split?: unknown;
 }
 
 export interface BacktestExtremes {
@@ -147,27 +178,4 @@ export interface BacktestDetail {
   trades: BacktestTrade[];
 }
 
-export interface Dataset {
-  symbol: string;
-  timeframe: string;
-  bytes: number;
-  supported: boolean;
-  ask_source: 'feed' | 'synthetic' | null;
-  derived_from?: string;
-}
-
-export interface LaunchInput {
-  symbol: string;
-  timeframe: string;
-  preset: string;
-  start: string;
-  end: string;
-  initial_balance: number;
-}
-
-export interface StoredRun {
-  id: string;
-  created_at: string;
-  result: string;
-  metrics: BacktestMetrics;
-}
+export type { Dataset, LaunchInput, StoredRun } from './legacy';

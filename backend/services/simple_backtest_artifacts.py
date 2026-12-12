@@ -1,0 +1,134 @@
+"""Discover simple-backtester run directories without reading trade rows.
+
+The simple runner writes one directory per run under ``simple_backtests/`` with
+two fee regimes (``mt5`` and ``delta``), a ``run_manifest.json`` and a
+``metrics.json``.  This module finds those directories and the files a run may
+serve; the manifest/detail shaping lives in sibling modules.
+
+Nothing here invents a number: if a file is missing the run is skipped.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+from functools import lru_cache
+from pathlib import Path
+from typing import Any
+
+RUN_PREFIX = "simple-"
+PROFILES = ("mt5", "delta")
+
+
+class SimpleRunNotFound(ValueError):
+    """Raised when a simple run or one of its files is not a safe artefact."""
+
+
+def simple_root() -> Path:
+    return Path(os.getenv("SIMPLE_BACKTEST_DIR", "simple_backtests"))
+
+
+@lru_cache(maxsize=128)
+def _cached_json(path: str, modified: int, size: int) -> dict[str, Any]:
+    del modified, size  # cache key only
+    with Path(path).open() as handle:
+        return json.load(handle)
+
+
+def _read_json(path: Path) -> dict[str, Any]:
+    stat = path.stat()
+    return _cached_json(str(path.resolve()), stat.st_mtime_ns, stat.st_size)
+
+
+def run_directories() -> list[Path]:
+    root = simple_root()
+    if not root.is_dir():
+        return []
+    return sorted(path.parent for path in root.rglob("metrics.json"))
+
+
+def load(directory: Path) -> dict[str, Any] | None:
+    metrics_path = directory / "metrics.json"
+    manifest_path = directory / "run_manifest.json"
+    if not metrics_path.is_file() or not manifest_path.is_file():
+        return None
+    try:
+        record = _read_json(manifest_path)
+        document = _read_json(metrics_path)
+    except (OSError, ValueError):
+        return None
+    if not isinstance(record, dict) or not isinstance(document, dict):
+        return None
+    return {"directory": directory, "record": record, "metrics": document}
+
+
+def logical_id(run_id: str, profile: str) -> str:
+    return f"{RUN_PREFIX}{run_id}-{profile}"
+
+
+def _parse_id(run_id: str) -> tuple[str, str] | None:
+    if not run_id.startswith(RUN_PREFIX):
+        return None
+    body = run_id[len(RUN_PREFIX) :]
+    for profile in PROFILES:
+        suffix = f"-{profile}"
+        if body.endswith(suffix) and body[: -len(suffix)]:
+            return body[: -len(suffix)], profile
+    return None
+
+
+def is_simple_run(run_id: str) -> bool:
+    return _parse_id(run_id) is not None
+
+
+def locate(run_id: str) -> tuple[Path, str, dict[str, Any]] | None:
+    parsed = _parse_id(run_id)
+    if parsed is None:
+        return None
+    target, profile = parsed
+    for directory in run_directories():
+        loaded = load(directory)
+        if loaded and loaded["record"].get("run_id") == target:
+            return directory, profile, loaded
+    return None
+
+
+def trades_name(symbol: str, timeframe: str, profile: str) -> str:
+    return f"trades_{symbol}_{timeframe}_{profile}.csv"
+
+
+def simple_run_file(run_id: str, name: str) -> Path:
+    found = locate(run_id)
+    if found is None:
+        raise SimpleRunNotFound("File not found")
+    directory, profile, loaded = found
+    record = loaded["record"]
+    symbol = str(record.get("symbol") or "")
+    timeframe = str(record.get("timeframe") or "")
+    allowed = {
+        "manifest.json": "run_manifest.json",
+        "metrics.json": "metrics.json",
+        "report.md": "report.md",
+        "trades.csv": trades_name(symbol, timeframe, profile),
+        "equity.csv": f"equity_curve_{profile}.csv",
+    }
+    if name not in allowed:
+        raise SimpleRunNotFound("File not found")
+    path = (directory / allowed[name]).resolve()
+    if path.parent != directory.resolve() or not path.is_file():
+        raise SimpleRunNotFound("File not found")
+    return path
+
+
+__all__ = [
+    "PROFILES",
+    "SimpleRunNotFound",
+    "is_simple_run",
+    "load",
+    "locate",
+    "logical_id",
+    "run_directories",
+    "simple_root",
+    "simple_run_file",
+    "trades_name",
+]

@@ -31,7 +31,8 @@ td, .numeric, [data-numeric="true"] { font-family: var(--font-mono); }
 th { white-space: nowrap; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--text-secondary); }
 ::selection { background: var(--text-primary); color: #fff; }
 .terminal-shell { display: flex; min-height: 100dvh; }
-.terminal-sidebar { width: 242px; flex-shrink: 0; background: var(--bg-surface); border-right: 1px solid var(--border-subtle); display: flex; flex-direction: column; min-height: 100dvh; }
+.terminal-sidebar { width: 242px; flex-shrink: 0; background: var(--bg-surface); border-right: 1px solid var(--border-subtle); display: flex; flex-direction: column; min-height: 100dvh; overflow: hidden; transition: width .18s ease, border-color .18s ease; }
+.terminal-sidebar.is-collapsed { width: 0; border-right-color: transparent; }
 .terminal-brand { display: flex; align-items: center; gap: 10px; height: 88px; padding: 24px 20px; font-size: 16px; font-weight: 600; letter-spacing: -.02em; }
 .terminal-brand small { display: block; margin-top: 4px; font-size: 8px; letter-spacing: 2px; font-weight: 500; color: var(--text-muted); }
 .terminal-brand-mark { display: grid; place-items: center; width: 33px; height: 35px; border: 1px solid var(--border-strong); color: var(--text-primary); font-size: 23px; font-weight: 750; }
@@ -58,12 +59,15 @@ th { white-space: nowrap; font-size: 11px; letter-spacing: .06em; text-transform
 .terminal-overlay { position: fixed; inset: 0; z-index: 40; background: rgb(9 9 11 / 20%); }
 .terminal-mobile-close { position: absolute; top: 18px; right: 16px; display: grid; place-items: center; width: 34px; height: 34px; color: var(--text-secondary); background: var(--bg-hover); border: 1px solid var(--border-subtle); }
 .terminal-mobile-close:hover { color: var(--text-primary); border-color: var(--border-strong); }
+.terminal-sidebar-toggle { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; color: var(--text-secondary); border: 1px solid var(--border-subtle); background: var(--bg-surface); }
+.terminal-sidebar-toggle:hover { color: var(--text-primary); border-color: var(--border-strong); background: var(--bg-hover); }
 .recharts-cartesian-grid line { stroke: var(--bg-hover); }
 .recharts-default-tooltip { background: var(--bg-surface) !important; border: 1px solid var(--border-subtle) !important; }
 [class*="bg-gradient"] { background-image: none !important; }
 @media (max-width: 1023px) { .terminal-sidebar { position: fixed; inset: 0 auto 0 0; z-index: 50; transform: translateX(-100%); transition: transform .18s ease; } .terminal-sidebar.is-open { transform: translateX(0); } .terminal-topbar { padding: 12px 16px; } }
 @media (max-width: 639px) {
   .terminal-sidebar { width: min(86vw, 300px); }
+  .terminal-sidebar.is-collapsed { width: 0; }
   .terminal-brand { height: 76px; padding: 18px 16px; }
   .terminal-nav-caption { padding: 10px 18px; }
   .terminal-nav-link { margin-inline: 8px; padding: 11px 12px; }

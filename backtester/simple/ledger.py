@@ -51,9 +51,21 @@ def completed_days(previous: str, current: str) -> int:
     return max(0, int((after - before).total_seconds() // 86400))
 
 
+def usd_factor(contract: Contract, price: float) -> float:
+    """Account-currency (USD) per quote-currency unit at ``price``.
+
+    JPY-quoted pairs price profit, spread and margin in yen, so they are
+    converted at the current rate the same way the paper broker does.
+    """
+    if contract.quote_is_jpy and price:
+        return 1.0 / price
+    return 1.0
+
+
 def unrealized(position: OpenPosition, mark: float, contract: Contract) -> float:
     direction = 1.0 if position.side == "BUY" else -1.0
-    return (mark - position.entry_fill) * direction * position.quantity * contract.size
+    gross = (mark - position.entry_fill) * direction * position.quantity * contract.size
+    return gross * usd_factor(contract, mark)
 
 
 def close_position(
@@ -72,10 +84,15 @@ def close_position(
     direction = 1.0 if position.side == "BUY" else -1.0
     exit_fill = costs.fill_price(position.side, raw_exit, entering=False)
     exit_commission = costs.commission(position.quantity)
-    exit_spread = costs.spread_cost(raw_exit, position.quantity, contract.size)
-    exit_slippage = costs.slippage_cost(raw_exit, position.quantity, contract.size)
-    gross_raw = (raw_exit - position.entry_raw) * direction * position.quantity * contract.size
-    gross_fill = (exit_fill - position.entry_fill) * direction * position.quantity * contract.size
+    factor = usd_factor(contract, exit_fill)
+    exit_spread = costs.spread_cost(raw_exit, position.quantity, contract.size) * factor
+    exit_slippage = costs.slippage_cost(raw_exit, position.quantity, contract.size) * factor
+    gross_raw = (
+        (raw_exit - position.entry_raw) * direction * position.quantity * contract.size * factor
+    )
+    gross_fill = (
+        (exit_fill - position.entry_fill) * direction * position.quantity * contract.size * factor
+    )
     total_costs = (
         position.entry_spread
         + position.entry_slippage
@@ -85,6 +102,7 @@ def close_position(
         + exit_commission
         + position.funding
     )
+    points = (raw_exit - position.entry_raw) * direction / contract.point if contract.point else 0.0
     trade = SimpleTrade(
         trade_id=f"T{trade_number:06d}",
         strategy_id=settings.strategy_id,
@@ -108,6 +126,7 @@ def close_position(
         net_pnl=gross_raw - total_costs,
         exit_reason=reason,
         bars_held=max(0, bar - position.entry_bar),
+        points=points,
     )
     realized_cash = gross_fill - exit_commission - position.funding
     return trade, realized_cash
@@ -119,4 +138,5 @@ __all__ = [
     "completed_days",
     "stamp",
     "unrealized",
+    "usd_factor",
 ]

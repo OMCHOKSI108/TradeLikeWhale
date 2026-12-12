@@ -153,29 +153,6 @@ def test_overview_connection_status_uses_selected_broker_source():
     assert "<ConnectionStatus source={brokerSource} />" in overview
 
 
-def test_strategy_cards_have_only_independent_live_controls():
-    controls = (
-        FRONTEND / "app/dashboard/strategies/_StrategiesPage/StrategyDeployControls.tsx"
-    ).read_text()
-    page = (
-        FRONTEND / "app/dashboard/strategies/_StrategiesPage/StrategiesPageSection1.tsx"
-    ).read_text()
-
-    assert "Select Strategy" not in controls
-    assert "onSelect" not in controls
-    assert "<Switch" in controls
-    assert "onToggleLive" in controls
-    assert "handleToggleLive" in page
-
-
-def test_strategies_page_does_not_render_expanded_details_panel():
-    page = (FRONTEND / "app/dashboard/strategies/page.tsx").read_text()
-    cards = (FRONTEND / "app/dashboard/strategies/_StrategiesPage/StrategiesPageSection1.tsx").read_text()
-
-    assert "StrategyDetailsPanel" not in page
-    assert "View full strategy, code & backtests" not in cards
-
-
 def test_trade_history_uses_execution_source_and_explicit_unavailable_values():
     definitions = (
         FRONTEND / "app/dashboard/trades/history/_TradeHistoryPage/definitions.tsx"

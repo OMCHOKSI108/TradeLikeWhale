@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from backtester.simple.costs import CostProfile
-from backtester.simple.ledger import OpenPosition
+from backtester.simple.ledger import OpenPosition, usd_factor
 from backtester.simple.models import EngineSettings
 from backtester.simple.stops import initial_levels
 from backtester.sizing import fixed_volume, risk_volume
@@ -42,6 +42,7 @@ def open_position(
 ) -> OpenPosition:
     sl, tp = initial_levels(side, fill, sl_distance, tp_distance)
     contract = settings.contract
+    factor = usd_factor(contract, fill)
     return OpenPosition(
         side=side,
         quantity=volume,
@@ -53,8 +54,8 @@ def open_position(
         tp=tp,
         risk=sl_distance,
         entry_commission=costs.commission(volume),
-        entry_spread=costs.spread_cost(raw_price, volume, contract.size),
-        entry_slippage=costs.slippage_cost(raw_price, volume, contract.size),
+        entry_spread=costs.spread_cost(raw_price, volume, contract.size) * factor,
+        entry_slippage=costs.slippage_cost(raw_price, volume, contract.size) * factor,
         funding_last=time,
     )
 

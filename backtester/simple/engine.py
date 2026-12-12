@@ -22,7 +22,14 @@ import pandas as pd
 from backtester.simple.costs import CostProfile
 from backtester.simple.decision import Decider
 from backtester.simple.fills import mark_price, open_position, volume_for
-from backtester.simple.ledger import OpenPosition, close_position, completed_days, stamp, unrealized
+from backtester.simple.ledger import (
+    OpenPosition,
+    close_position,
+    completed_days,
+    stamp,
+    unrealized,
+    usd_factor,
+)
 from backtester.simple.models import EngineSettings, PendingOrder, SimpleResult
 from backtester.simple.stops import exit_hit, managed_stop
 from backtester.simple.trades import SimpleTrade
@@ -68,7 +75,11 @@ def run_simple(
                 volume = volume_for(settings, balance, pending.sl_distance)
                 fill = costs.fill_price(pending.side, open_, entering=True)
                 margin = (
-                    volume * settings.contract.size * fill / settings.contract.leverage
+                    volume
+                    * settings.contract.size
+                    * fill
+                    / settings.contract.leverage
+                    * usd_factor(settings.contract, fill)
                     if volume > 0
                     else 0.0
                 )

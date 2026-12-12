@@ -30,6 +30,7 @@ TRADE_COLUMNS = (
     "net_pnl",
     "exit_reason",
     "bars_held",
+    "points",
 )
 
 
@@ -41,6 +42,11 @@ class SimpleTrade:
     raw price move; ``costs`` is the explicit sum of spread, slippage,
     commission and funding; ``net_pnl = gross_pnl - costs``.  The fill prices
     are kept beside them so the arithmetic can be audited without re-running.
+
+    ``points`` is the signed raw price move in the contract's points, so trades
+    on different symbols can be compared and totalled without mixing lot sizes.
+    It is deliberately computed from the raw prices: the fee regimes share the
+    same captured points and differ only in costs.
     """
 
     trade_id: str
@@ -65,6 +71,7 @@ class SimpleTrade:
     net_pnl: float
     exit_reason: str
     bars_held: int
+    points: float
 
     @property
     def pnl(self) -> float:

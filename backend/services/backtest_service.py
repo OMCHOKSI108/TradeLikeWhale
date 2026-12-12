@@ -8,6 +8,13 @@ import re
 from pathlib import Path
 from typing import Any
 
+from backend.services.simple_backtest_service import (
+    SimpleRunNotFound,
+    is_simple_run,
+    list_simple_runs,
+    simple_detail,
+    simple_run_file,
+)
 from backtester.contract_specs import SYMBOL_SPECS
 
 RUN_FILES = {
@@ -18,6 +25,8 @@ RUN_FILES = {
     "equity.csv",
     "job.json",
     "reproduce.sh",
+    "report.md",
+    "metrics.json",
 }
 RUN_ID = r"^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"
 ENGINE_ROOTS = (("trendline", "BACKTEST_DIR"), ("pdhl", "PDHL_BACKTEST_DIR"))
@@ -77,7 +86,45 @@ def list_runs() -> list[dict[str, Any]]:
                 runs.append(read_json(manifest))
             except (OSError, ValueError):
                 continue
-    return sorted(runs, key=lambda item: item.get("created_at") or "", reverse=True)
+    runs.extend(list_simple_runs())
+    return sorted(
+        runs,
+        key=lambda item: (str(item.get("created_at") or ""), str(item.get("id") or "")),
+        reverse=True,
+    )
+
+
+def run_detail(run_id: str) -> dict[str, Any]:
+    """Return the stored detail payload for either engine family."""
+    if is_simple_run(run_id):
+        try:
+            return simple_detail(run_id)
+        except SimpleRunNotFound as error:
+            raise RunNotFound("Run not found") from error
+    directory = run_directory(run_id)
+    detail = directory / "detail.json"
+    if detail.is_file():
+        return read_json(detail)
+    manifest = directory / "manifest.json"
+    if not manifest.is_file():
+        raise RunNotFound("Run not found")
+    return {"manifest": read_json(manifest)}
+
+
+def run_file(run_id: str, name: str) -> Path:
+    """Resolve a named artefact, mapping logical names for simple runs."""
+    if is_simple_run(run_id):
+        try:
+            return simple_run_file(run_id, name)
+        except SimpleRunNotFound as error:
+            raise RunNotFound("File not found") from error
+    if name not in RUN_FILES:
+        raise RunNotFound("File not found")
+    directory = run_directory(run_id)
+    path = directory / name
+    if not path.is_file():
+        raise RunNotFound("File not found")
+    return path
 
 
 def list_datasets() -> list[dict[str, Any]]:

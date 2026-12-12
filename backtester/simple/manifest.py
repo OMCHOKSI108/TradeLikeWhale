@@ -130,6 +130,7 @@ def manifest(
             "lot_step": contract.lot_step,
             "lot_max": contract.lot_max,
             "leverage": contract.leverage,
+            "quote_is_jpy": contract.quote_is_jpy,
         },
         "fee_regimes": [
             {

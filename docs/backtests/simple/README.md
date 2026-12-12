@@ -12,14 +12,19 @@ numbers can be inspected without rerunning. `simple_backtests/` remains
 git-ignored; do not hand-edit these files — regenerate them with the command
 below.
 
+These snapshots predate the `points` column. The dashboard derives the signed
+point move from `entry_price`/`exit_price` and the contract point size when a
+stored CSV does not carry it; runs generated after the column was added store it
+directly.
+
 ## Runs
 
 | Strategy | Symbol / tf | Bars | Range | Run id |
 | --- | --- | ---: | --- | --- |
 | TrendlineBreakTrendVol | XAUUSD 15min | 99,172 | 2022-05-04 → 2026-11-30 | `686ceb46660e` |
-| EnsembleBestStrategy | USDJPY 15min | 99,137 | 2022-09-20 → 2026-12-01 | `375d86b6a221` |
+| EnsembleBestStrategy | USDJPY 15min | 99,137 | 2022-09-20 → 2026-12-01 | `d0a4f4265aec` |
 | MomentumBreakoutV1 | EURUSD 15min | 99,137 | 2022-09-19 → 2026-12-01 | `1acfd4b5c5f1` |
-| OptimizedUSDBest | USDJPY 15min | 99,137 | 2022-09-20 → 2026-12-01 | `0a40f8aefd5d` |
+| OptimizedUSDBest | USDJPY 15min | 99,137 | 2022-09-20 → 2026-12-01 | `e1aa3cfc9516` |
 | ScalpingProV2 | EURUSD 15min | 99,137 | 2022-09-19 → 2026-12-01 | `c84e6d961653` |
 | TrendFollowerDCA | BTCUSD 1hr | 40,044 | 2022-05-04 → 2026-12-01 | `aef08d5d7d1e` |
 
@@ -32,12 +37,12 @@ starts, not a chosen filter.
 | --- | --- | ---: | ---: | ---: |
 | TrendlineBreakTrendVol | mt5 | 1,072 | −9,771.39 | 0.6031 |
 | TrendlineBreakTrendVol | delta | 745 | −9,865.89 | 0.4264 |
-| EnsembleBestStrategy | mt5 | 103 | −7,536.86 | 0.0542 |
-| EnsembleBestStrategy | delta | 61 | −7,923.51 | 0.0170 |
+| EnsembleBestStrategy | mt5 | 2,518 | −1,564.01 | 0.1686 |
+| EnsembleBestStrategy | delta | 4,030 | −3,851.67 | 0.0126 |
 | MomentumBreakoutV1 | mt5 | 872 | −9,988.96 | 0.5170 |
 | MomentumBreakoutV1 | delta | 560 | −9,988.54 | 0.3102 |
-| OptimizedUSDBest | mt5 | 146 | −8,536.07 | 0.1557 |
-| OptimizedUSDBest | delta | 63 | −8,493.41 | 0.0000 |
+| OptimizedUSDBest | mt5 | 7,828 | −4,928.94 | 0.1147 |
+| OptimizedUSDBest | delta | 6,926 | −6,739.56 | 0.0125 |
 | ScalpingProV2 | mt5 | 873 | −9,989.30 | 0.2746 |
 | ScalpingProV2 | delta | 524 | −9,989.86 | 0.1015 |
 | TrendFollowerDCA | mt5 | 1,213 | +1,148.94 | 1.0128 |
@@ -45,6 +50,11 @@ starts, not a chosen filter.
 
 Starting balance was $10,000 with risk-percent sizing at each bundle's own
 `risk_percent`. These are simulation results, not a profitability claim.
+
+USDJPY profit, spread and margin are booked in yen by the contract, so the
+engine converts them to USD at the fill price (the same convention as the paper
+broker). The archived USDJPY trades above were regenerated after that fix; do not
+compare them with earlier snapshots.
 
 ## Reproduce one run
 

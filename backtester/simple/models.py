@@ -16,6 +16,7 @@ class Contract:
     lot_step: float
     lot_max: float
     leverage: float
+    quote_is_jpy: bool = False
 
 
 @dataclass(frozen=True, slots=True)

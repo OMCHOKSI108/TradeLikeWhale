@@ -4,7 +4,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Activity, BarChart3, Bell, Briefcase, Eye, History, LogOut, Menu, Target, X } from 'lucide-react';
+import { Activity, BarChart3, Bell, Briefcase, Eye, History, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Target, X } from 'lucide-react';
 import { logout } from '@/lib/auth';
 import { useBotStats } from '@/hooks/useTradeData';
 import TimeDisplay from '@/components/TimeDisplay';
@@ -20,8 +20,14 @@ const navigation = [
   { name: 'Notifications', href: '/dashboard/notifications', icon: Bell },
 ];
 
+// Reached from a strategy's stored runs, so it has no sidebar entry.
+const linkedPages: Record<string, string> = {
+  '/dashboard/backtests': 'Backtests',
+};
+
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const pathname = usePathname();
   const router = useRouter();
   const { data } = useBotStats();
@@ -34,7 +40,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   return (
     <div className="terminal-shell">
       {open && <button className="terminal-overlay lg:hidden" aria-label="Close navigation" onClick={() => setOpen(false)} />}
-      <aside id="terminal-navigation" className={`terminal-sidebar ${open ? 'is-open' : ''}`}>
+      <aside id="terminal-navigation" className={`terminal-sidebar ${open ? 'is-open' : ''} ${sidebarCollapsed ? 'is-collapsed' : ''}`}>
         <Link href="/dashboard" className="terminal-brand" onClick={() => setOpen(false)}>
           <span className="terminal-brand-mark">W</span>
           <span>TradeLikeWhale<small>TRADING WORKSPACE</small></span>
@@ -56,8 +62,19 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       <div className="terminal-workspace">
         <header className="terminal-topbar">
           <div className="flex items-center gap-3">
-            <button className="lg:hidden" aria-label="Open navigation" aria-controls="terminal-navigation" aria-expanded={open} onClick={() => setOpen(true)}><Menu size={21} /></button>
-            <span className="terminal-breadcrumb">Workspace <span>/</span> {navigation.find(item => item.href === pathname)?.name ?? 'Trading'}</span>
+            <button
+              className="terminal-sidebar-toggle hidden lg:inline-flex"
+              aria-label={sidebarCollapsed ? 'Open sidebar' : 'Close sidebar'}
+              aria-controls="terminal-navigation"
+              aria-expanded={!sidebarCollapsed}
+              onClick={() => setSidebarCollapsed(value => !value)}
+            >
+              {sidebarCollapsed ? <PanelLeftOpen size={19} /> : <PanelLeftClose size={19} />}
+            </button>
+            <button className="lg:hidden" aria-label={open ? 'Close navigation' : 'Open navigation'} aria-controls="terminal-navigation" aria-expanded={open} onClick={() => setOpen(value => !value)}>
+              {open ? <X size={21} /> : <Menu size={21} />}
+            </button>
+            <span className="terminal-breadcrumb">Workspace <span>/</span> {navigation.find(item => item.href === pathname)?.name ?? linkedPages[pathname] ?? 'Trading'}</span>
           </div>
           <div className="min-w-0 flex items-center gap-2 sm:gap-3">
             <BrokerSwitcher />

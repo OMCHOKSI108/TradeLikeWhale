@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 from typing import Any
 
+from backend.services.simple_backtest_service import list_simple_runs
 from shared.persistence.state import read_state
 from strategies.registry import ROOT, load, names, spec
 
@@ -109,7 +110,12 @@ def backtest_runs(name: str) -> list[dict[str, Any]]:
                 "files": {},
             }
         )
-    return sorted(runs, key=lambda item: str(item.get("created_at") or ""), reverse=True)
+    runs.extend(list_simple_runs(name))
+    return sorted(
+        runs,
+        key=lambda item: (str(item.get("created_at") or ""), str(item.get("id") or "")),
+        reverse=True,
+    )
 
 
 def enriched(name: str) -> dict[str, Any]:

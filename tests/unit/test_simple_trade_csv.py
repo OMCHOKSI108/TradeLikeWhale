@@ -3,6 +3,7 @@
 from types import SimpleNamespace
 
 import pandas as pd
+import pytest
 
 from backtester.simple.costs import zero_costs
 from backtester.simple.decision import Decision
@@ -60,6 +61,9 @@ def test_csv_columns_and_values(tmp_path):
     assert frame.loc[0, "side"] == "BUY"
     assert frame.loc[0, "exit_reason"] == "TARGET"
     assert frame.loc[0, "entry_time"] == "2025-01-01T01:00:00+00:00"
+    assert frame.loc[0, "points"] == pytest.approx(
+        (frame.loc[0, "exit_price"] - frame.loc[0, "entry_price"]) / CONTRACT.point
+    )
 
 
 def test_repeated_writes_are_byte_identical(tmp_path):

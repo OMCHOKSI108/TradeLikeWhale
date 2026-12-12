@@ -8,15 +8,14 @@ from apps.api.auth import verify_token
 from apps.api.routes.control import command
 from backend.core.strategies.parameters import validate_parameters
 from backend.services.backtest_service import (
-    RUN_FILES,
     ReportNotFound,
     RunNotFound,
     list_datasets,
     list_reports,
     list_runs,
-    read_json,
     report_file,
-    run_directory,
+    run_detail,
+    run_file,
 )
 from backtester.contract_specs import SYMBOL_SPECS
 from shared.persistence.state import read_state
@@ -133,27 +132,15 @@ def backtest_runs(email=Depends(verify_token)):
 @router.get("/research/backtests/{run_id}")
 def backtest_detail(run_id: str, email=Depends(verify_token)):
     try:
-        directory = run_directory(run_id)
+        return run_detail(run_id)
     except RunNotFound as error:
         raise HTTPException(404, str(error)) from error
-    detail = directory / "detail.json"
-    if detail.is_file():
-        return read_json(detail)
-    manifest = directory / "manifest.json"
-    if not manifest.is_file():
-        raise HTTPException(404, "Run not found")
-    return {"manifest": read_json(manifest)}
 
 
 @router.get("/research/backtests/{run_id}/files/{name}")
 def backtest_file(run_id: str, name: str, email=Depends(verify_token)):
-    if name not in RUN_FILES:
-        raise HTTPException(404, "File not found")
     try:
-        directory = run_directory(run_id)
+        path = run_file(run_id, name)
     except RunNotFound as error:
         raise HTTPException(404, str(error)) from error
-    path = directory / name
-    if not path.is_file():
-        raise HTTPException(404, "File not found")
-    return FileResponse(path, filename=name)
+    return FileResponse(path, filename=path.name)

@@ -70,11 +70,13 @@ services:
     environment:
       <<: *database
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
+      SIMPLE_BACKTEST_DIR: /app/simple_backtests
     ports:
       - '127.0.0.1:8000:8000'
     volumes:
       - ./data:/app/data:ro
       - ./reports:/app/reports:ro
+      - ./simple_backtests:/app/simple_backtests:ro
     depends_on: *ready
     healthcheck:
       test: [CMD, python, -c, 'import urllib.request; urllib.request.urlopen("http://localhost:8000/ready", timeout=3)']
@@ -177,9 +179,11 @@ services:
     environment:
       <<: *database
       MODELS_DIR: /app/models
+      SIMPLE_BACKTEST_DIR: /app/simple_backtests
     volumes:
       - ./data:/app/data:ro
       - ./reports:/app/reports
+      - ./simple_backtests:/app/simple_backtests
       - model_data:/app/models
     depends_on: *ready
     mem_limit: 3g

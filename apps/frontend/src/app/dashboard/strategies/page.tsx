@@ -9,10 +9,9 @@ import CenteredLoader from '@/components/CenteredLoader';
 
 import { useStrategiesPageState } from "./_StrategiesPage/useStrategiesPageState";
 import { StrategiesPageSection1 } from "./_StrategiesPage/StrategiesPageSection1";
-import { StrategyDetailsPanel } from "./_StrategiesPage/StrategyDetailsPanel";
 export default function StrategiesPage() {
 const context = useStrategiesPageState();
-const { isLoading, bestStrategyData, focusedStrategy, setFocusedStrategy }=context;
+const { isLoading, bestStrategyData }=context;
 if (isLoading) {
     return <CenteredLoader label="Loading strategies…" />;
   }
@@ -48,8 +47,7 @@ return ((
           )}
         </div>
 
-        <StrategiesPageSection1 context={context} onOpen={setFocusedStrategy} />
-        {focusedStrategy && <StrategyDetailsPanel context={context} />}
+        <StrategiesPageSection1 context={context} />
       </motion.div>
     </div>
   ));

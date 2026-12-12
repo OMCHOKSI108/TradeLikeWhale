@@ -168,6 +168,14 @@ def test_strategy_cards_have_only_independent_live_controls():
     assert "handleToggleLive" in page
 
 
+def test_strategies_page_does_not_render_expanded_details_panel():
+    page = (FRONTEND / "app/dashboard/strategies/page.tsx").read_text()
+    cards = (FRONTEND / "app/dashboard/strategies/_StrategiesPage/StrategiesPageSection1.tsx").read_text()
+
+    assert "StrategyDetailsPanel" not in page
+    assert "View full strategy, code & backtests" not in cards
+
+
 def test_trade_history_uses_execution_source_and_explicit_unavailable_values():
     definitions = (
         FRONTEND / "app/dashboard/trades/history/_TradeHistoryPage/definitions.tsx"

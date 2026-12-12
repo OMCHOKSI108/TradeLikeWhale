@@ -11,6 +11,10 @@ type StreamStatus = 'CONNECTING' | 'LIVE' | 'RECONNECTING' | 'STALE' | 'DISCONNE
 export interface StreamMarketItem {
   symbol: string;
   available: boolean;
+  last_price?: number | string | null;
+  day_change?: number | string | null;
+  day_change_percent?: number | string | null;
+  status?: string;
   bid?: number;
   ask?: number;
   price?: number;
@@ -117,12 +121,24 @@ export function useMarketDataStream() {
 }
 
 function normalizeItem(item: StreamMarketItem): StreamMarketItem {
+  const normalized: StreamMarketItem = {
+    ...item,
+    price: toNumber(item.price ?? item.last_price),
+    change: toNumber(item.change ?? item.day_change),
+    change_percent: toNumber(item.change_percent ?? item.day_change_percent),
+    market_data_status: item.market_data_status ?? (item.status as StreamStatus | undefined),
+  };
   const numeric = ['bid', 'ask', 'price', 'spread', 'change', 'change_percent', 'high_24h', 'low_24h', 'volume'] as const;
-  const normalized = { ...item, available: item.market_data_status === 'LIVE' || item.available };
+  normalized.available = normalized.market_data_status === 'LIVE' || normalized.available;
   for (const key of numeric) {
     const value = normalized[key];
     if (typeof value === 'string') normalized[key] = Number(value) as never;
   }
   normalized.market_open = normalized.market_data_status === 'LIVE';
   return normalized;
+}
+
+function toNumber(value: number | string | null | undefined): number | undefined {
+  if (value === null || value === undefined) return undefined;
+  return typeof value === 'number' ? value : Number(value);
 }

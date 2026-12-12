@@ -45,6 +45,14 @@ def test_watchlist_renders_market_status_and_keeps_quotes_polling_in_background(
     assert "/api/connection" in connection
 
 
+def test_market_stream_normalizes_backend_delta_record_fields():
+    provider = (FRONTEND / "components/MarketDataStreamProvider.tsx").read_text()
+
+    assert "item.last_price" in provider
+    assert "item.day_change" in provider
+    assert "item.status" in provider
+
+
 def test_watchlist_summary_neutralizes_closed_market_change_colors():
     summary = (FRONTEND / "app/dashboard/_DashboardPage/WatchlistSummaryCard.tsx").read_text()
 

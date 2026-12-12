@@ -95,6 +95,10 @@ services:
       MT5_ACCOUNT_ID: ${MT5_ACCOUNT_ID:-}
       MT5_GATEWAY_URL: ${MT5_GATEWAY_URL:-http://mt5-gateway:8010}
       MT5_GATEWAY_TOKEN: ${MT5_GATEWAY_TOKEN:-}
+      DELTA_API_URL: ${DELTA_API_URL:-https://api.india.delta.exchange}
+      DELTA_API_KEY: ${DELTA_API_KEY:-}
+      DELTA_API_SECRET: ${DELTA_API_SECRET:-}
+      DELTA_ACCOUNT_ID: ${DELTA_ACCOUNT_ID:-}
     extra_hosts:
       - 'host.docker.internal:host-gateway'
     volumes:

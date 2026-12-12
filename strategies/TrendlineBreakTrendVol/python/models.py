@@ -46,6 +46,10 @@ class Trade:
     balance_after: float
     symbol: str = ""
     partial: bool = False
+    # Signed executed price movement in instrument points. This is independent
+    # of lot size and cash P&L, and uses the same semantics as the simple
+    # backtester: profitable BUY/SELL movement is positive.
+    points: float = 0.0
 
 
 @dataclass(slots=True)

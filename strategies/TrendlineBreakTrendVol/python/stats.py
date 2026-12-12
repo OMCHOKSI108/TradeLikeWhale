@@ -84,6 +84,7 @@ def summarize(result: BacktestResult, calendar: str = "fx") -> dict:
     losses = [x for x in net if x < 0]
     gross_profit = sum(wins)
     gross_loss = -sum(losses)
+    captured_points = sum(t.points for t in trades)
     final_balance = trades[-1].balance_after if trades else params.initial_balance
     final_equity = curve[-1]["equity"] if curve else params.initial_balance
     _dd_series, dd, dd_pct, peak_time, trough_time = curves.drawdown(curve)
@@ -105,6 +106,8 @@ def summarize(result: BacktestResult, calendar: str = "fx") -> dict:
         "gross_profit": round(gross_profit, 6),
         "gross_loss": round(gross_loss, 6),
         "commission": round(sum(t.commission for t in trades), 6),
+        "captured_points": round(captured_points, 6),
+        "average_points": round(_safe_div(captured_points, len(trades)), 6),
         "profit_factor": round(_safe_div(gross_profit, gross_loss), 4),
         "total_trades": len(trades),
         "wins": len(wins),

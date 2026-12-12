@@ -44,6 +44,7 @@ def write_reports(result: BacktestResult, summary: dict, out_dir: str | Path) ->
             "net_pnl": _round(t.net_pnl),
             "r_multiple": _round(t.r_multiple),
             "balance_after": _round(t.balance_after),
+            "points": _round(t.points),
         }
         for t in result.trades
     ]

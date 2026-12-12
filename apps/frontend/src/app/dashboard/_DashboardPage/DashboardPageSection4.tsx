@@ -10,8 +10,6 @@ import { BarChart3, Play, Square, RefreshCw } from 'lucide-react';
 
 import type { useDashboardPageState } from "./useDashboardPageState";
 import { DashboardPageSection1 } from "./DashboardPageSection1";
-import { DashboardPageSection2 } from "./DashboardPageSection2";
-import { DashboardPageSection3 } from "./DashboardPageSection3";
 import { WatchlistSummaryCard } from "./WatchlistSummaryCard";
 type Context = ReturnType<typeof useDashboardPageState>;
 export function DashboardPageSection4({context}: {context: Context}) {
@@ -71,11 +69,6 @@ return (<motion.div
           {/* Live Market Watchlist Summary */}
           <WatchlistSummaryCard />
 
-          {/* Risk Status & Strategy Overview */}
-          <DashboardPageSection2 context={context} />
-
-          {/* Quick Actions */}
-          <DashboardPageSection3 />
         </div>
       </motion.div>);
 }

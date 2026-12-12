@@ -6,9 +6,6 @@ import api from '@/lib/api';
 import { useBotStats } from '@/hooks/useTradeData';
 import { useWatchlist } from '@/hooks/useWatchlist';
 
-// These are the symbols exposed by the currently connected Elefin demo account.
-const symbols = ['BTCUSD', 'ETHUSD', 'XAUUSD'];
-
 export function ManualOrderTicket() {
   const [symbol, setSymbol] = useState('BTCUSD');
   const [side, setSide] = useState<'BUY' | 'SELL'>('BUY');
@@ -21,6 +18,7 @@ export function ManualOrderTicket() {
   const queryClient = useQueryClient();
   const stats = useBotStats();
   const quotes = useWatchlist();
+  const symbols = quotes.data?.symbols ?? quotes.data?.items.map((item) => item.symbol) ?? [];
   const quote = quotes.data?.items.find((item) => item.broker_symbol === symbol || item.symbol === symbol);
   const entry = Number(price) > 0 ? Number(price) : (side === 'BUY' ? quote?.ask : quote?.bid);
   const riskAmount = (Number(stats.data?.equity ?? stats.data?.balance ?? 0) * Number(riskPercent || 0)) / 100;
@@ -45,7 +43,7 @@ export function ManualOrderTicket() {
   });
   return (
     <section className="terminal-card p-5 space-y-4">
-      <div><h2 className="text-xl font-bold">Order Ticket</h2><p className="text-xs text-[var(--text-secondary)]">Verified demo account · market or pending (limit/stop) execution</p></div>
+      <div><h2 className="text-xl font-bold">Order Ticket</h2><p className="text-xs text-[var(--text-secondary)]">{quotes.source === 'delta' ? 'Delta Exchange real account' : 'MT5 account'} · market or pending (limit/stop) execution</p></div>
       <div className="grid grid-cols-2 gap-2">
         <button type="button" onClick={() => setSide('BUY')} className={`h-10 font-bold ${side === 'BUY' ? 'bg-[var(--trade-long)] text-white' : 'border border-[var(--trade-long)] text-[var(--trade-long)]'}`}>BUY {quote?.ask?.toFixed(2) ?? '—'}</button>
         <button type="button" onClick={() => setSide('SELL')} className={`h-10 font-bold ${side === 'SELL' ? 'bg-[var(--trade-short)] text-white' : 'border border-[var(--trade-short)] text-[var(--trade-short)]'}`}>SELL {quote?.bid?.toFixed(2) ?? '—'}</button>

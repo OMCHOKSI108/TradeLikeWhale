@@ -16,12 +16,12 @@ const { typeFilter, setTypeFilter, priorityFilter, setPriorityFilter, readFilter
 return (<div className="grid grid-cols-1 md:grid-cols-4 gap-4">
             {/* Type Filter */}
             <div>
-              <Label className="text-gray-300">Type</Label>
+              <Label className="text-[var(--terminal-gray-900)] font-medium">Type</Label>
               <Select value={typeFilter} onValueChange={setTypeFilter}>
-                <SelectTrigger className="bg-[var(--muted)] border-gray-600 text-white">
-                  <SelectValue placeholder="All Types" />
+                <SelectTrigger className="bg-[var(--card)] border-[var(--terminal-gray-300)] text-[var(--terminal-gray-900)]">
+                  <SelectValue className="text-[var(--terminal-gray-700)]" placeholder="All Types" />
                 </SelectTrigger>
-                <SelectContent className="bg-[var(--muted)] border-gray-600">
+                <SelectContent className="bg-[var(--card)] border-[var(--terminal-gray-200)] text-[var(--terminal-gray-900)]">
                   <SelectItem value="all">All Types</SelectItem>
                   <SelectItem value="trade_opened">Trade Opened</SelectItem>
                   <SelectItem value="trade_closed">Trade Closed</SelectItem>
@@ -36,12 +36,12 @@ return (<div className="grid grid-cols-1 md:grid-cols-4 gap-4">
 
             {/* Priority Filter */}
             <div>
-              <Label className="text-gray-300">Priority</Label>
+              <Label className="text-[var(--terminal-gray-900)] font-medium">Priority</Label>
               <Select value={priorityFilter} onValueChange={setPriorityFilter}>
-                <SelectTrigger className="bg-[var(--muted)] border-gray-600 text-white">
-                  <SelectValue placeholder="All Priorities" />
+                <SelectTrigger className="bg-[var(--card)] border-[var(--terminal-gray-300)] text-[var(--terminal-gray-900)]">
+                  <SelectValue className="text-[var(--terminal-gray-700)]" placeholder="All Priorities" />
                 </SelectTrigger>
-                <SelectContent className="bg-[var(--muted)] border-gray-600">
+                <SelectContent className="bg-[var(--card)] border-[var(--terminal-gray-200)] text-[var(--terminal-gray-900)]">
                   <SelectItem value="all">All Priorities</SelectItem>
                   <SelectItem value="low">Low</SelectItem>
                   <SelectItem value="medium">Medium</SelectItem>
@@ -53,12 +53,12 @@ return (<div className="grid grid-cols-1 md:grid-cols-4 gap-4">
 
             {/* Read Status Filter */}
             <div>
-              <Label className="text-gray-300">Status</Label>
+              <Label className="text-[var(--terminal-gray-900)] font-medium">Status</Label>
               <Select value={readFilter} onValueChange={setReadFilter}>
-                <SelectTrigger className="bg-[var(--muted)] border-gray-600 text-white">
-                  <SelectValue />
+                <SelectTrigger className="bg-[var(--card)] border-[var(--terminal-gray-300)] text-[var(--terminal-gray-900)]">
+                  <SelectValue className="text-[var(--terminal-gray-700)]" />
                 </SelectTrigger>
-                <SelectContent className="bg-[var(--muted)] border-gray-600">
+                <SelectContent className="bg-[var(--card)] border-[var(--terminal-gray-200)] text-[var(--terminal-gray-900)]">
                   <SelectItem value="all">All</SelectItem>
                   <SelectItem value="unread">Unread Only</SelectItem>
                   <SelectItem value="read">Read Only</SelectItem>

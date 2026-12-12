@@ -8,15 +8,12 @@ import { Settings } from 'lucide-react';
 
 import { useConfigPageState } from "./_ConfigPage/useConfigPageState";
 import { ConfigPageSection3 } from "./_ConfigPage/ConfigPageSection3";
+import CenteredLoader from '@/components/CenteredLoader';
 export default function ConfigPage() {
 const context = useConfigPageState();
 const { currentConfig }=context;
 if (!currentConfig) {
-    return (
-      <div className="flex items-center justify-center w-full h-full bg-[var(--terminal-gray-50)] overflow-x-hidden">
-        <div className="animate-spin rounded-full h-12 w-12 border-2 border-[var(--terminal-orange)] border-t-transparent"></div>
-      </div>
-    );
+    return <CenteredLoader label="Loading configuration…" />;
   }
 return ((
     <div className="w-full h-full overflow-x-hidden">

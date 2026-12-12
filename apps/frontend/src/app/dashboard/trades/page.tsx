@@ -7,15 +7,12 @@ import { useTradesPageState } from "./_TradesPage/useTradesPageState";
 import { TradesPageSection1 } from "./_TradesPage/TradesPageSection1";
 import { TradesPageSection3 } from "./_TradesPage/TradesPageSection3";
 import { TradesPageSection4 } from "./_TradesPage/TradesPageSection4";
+import CenteredLoader from '@/components/CenteredLoader';
 export default function TradesPage() {
 const context = useTradesPageState();
 const { selectedTrade, modifyMode, tradesLoading }=context;
 if (tradesLoading) {
-    return (
-      <div className="flex items-center justify-center w-full h-full bg-[var(--terminal-gray-50)] overflow-x-hidden">
-        <div className="animate-spin rounded-full h-12 w-12 border-2 border-[var(--terminal-orange)] border-t-transparent"></div>
-      </div>
-    );
+    return <CenteredLoader label="Loading positions…" />;
   }
 return ((
     <div className="w-full h-full overflow-x-hidden relative">

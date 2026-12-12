@@ -4,7 +4,8 @@
 import { motion } from 'framer-motion';
 import { Card, CardContent } from '@/components/ui/card';
 
-import { LoaderCircle, Target, TrendingUp, Settings } from 'lucide-react';
+import { Target, TrendingUp, Settings } from 'lucide-react';
+import CenteredLoader from '@/components/CenteredLoader';
 
 import { useStrategiesPageState } from "./_StrategiesPage/useStrategiesPageState";
 import { StrategiesPageSection1 } from "./_StrategiesPage/StrategiesPageSection1";
@@ -13,14 +14,7 @@ export default function StrategiesPage() {
 const context = useStrategiesPageState();
 const { isLoading, bestStrategyData, focusedStrategy, setFocusedStrategy }=context;
 if (isLoading) {
-    return (
-      <div className="flex min-h-[360px] w-full items-center justify-center bg-[var(--terminal-gray-50)] overflow-x-hidden">
-        <div className="flex flex-col items-center gap-3 text-[var(--terminal-gray-600)]" role="status" aria-live="polite">
-          <LoaderCircle className="h-8 w-8 animate-spin text-[var(--terminal-orange)]" strokeWidth={2} />
-          <span className="text-sm">Loading strategies…</span>
-        </div>
-      </div>
-    );
+    return <CenteredLoader label="Loading strategies…" />;
   }
 return ((
     <div className="w-full h-full overflow-x-hidden p-6">
@@ -33,7 +27,7 @@ return ((
               Strategy Management
             </h1>
             <p className="text-[var(--terminal-gray-600)] mt-2 max-w-2xl">
-              Select and activate trading strategies. Real-time performance metrics are tracked automatically for active strategies.
+              Independently control each strategy&apos;s live market scanning. Existing positions remain protected when a strategy is switched off.
             </p>
           </div>
 

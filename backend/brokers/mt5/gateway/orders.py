@@ -1,3 +1,4 @@
+import logging
 import math
 import os
 from datetime import datetime, timedelta
@@ -6,6 +7,8 @@ from backend.brokers.mt5.gateway import journal
 from backend.brokers.mt5.gateway.order_policy import filling_mode, step_round
 from backend.brokers.mt5.gateway.session import MAGIC, lock, terminal
 from backend.core.risk.orders import validate_order
+
+logger = logging.getLogger(__name__)
 
 
 def authorized():
@@ -47,9 +50,6 @@ def submit(payload):
         info = mt5.symbol_info(symbol)
         if info is None:
             raise ValueError("Missing broker symbol or quote")
-        # order_check/order_send reject a symbol that isn't selected into
-        # Market Watch with retcode=10013 "Invalid request", even when
-        # symbol_info/symbol_info_tick already return data for it.
         mt5.symbol_select(symbol, True)
         tick = mt5.symbol_info_tick(symbol)
         if tick is None:
@@ -114,11 +114,6 @@ def submit(payload):
         result = mt5.order_send(request=request)
         if result is None:
             return journal.finish(payload["request_id"], "unknown")
-        # Partial fills require reconciliation, never blind resubmission.
-        # A pending order has no fill to be partial about until it later
-        # triggers; it's "accepted" once placed. Some broker servers report
-        # that with TRADE_RETCODE_DONE instead of the documented
-        # TRADE_RETCODE_PLACED, so accept either for a pending order.
         done_codes = (
             {mt5.TRADE_RETCODE_DONE, mt5.TRADE_RETCODE_PLACED}
             if pending
@@ -184,13 +179,21 @@ def position_action(payload, modify=False):
                 "price": tick.bid if buy else tick.ask,
                 "deviation": 20,
                 "magic": MAGIC,
-                "type_filling": mt5.ORDER_FILLING_IOC
-                if info.filling_mode & 2
-                else mt5.ORDER_FILLING_FOK,
+                "type_filling": filling_mode(mt5, info),
             }
         result = mt5.order_send(request=request)
-        if result is None or result.retcode != mt5.TRADE_RETCODE_DONE:
+        if result is None:
+            raise RuntimeError("Broker mutation failed or has uncertain outcome; retcode=none")
+        if result.retcode != mt5.TRADE_RETCODE_DONE:
+            comment = str(getattr(result, "comment", "") or "unknown")
+            logger.warning(
+                "MT5 position close rejected ticket=%s retcode=%s comment=%s",
+                position.ticket,
+                result.retcode,
+                comment,
+            )
             raise RuntimeError(
-                "Broker mutation failed or has uncertain outcome; reconcile before retry"
+                "Broker mutation failed or has uncertain outcome; "
+                f"retcode={result.retcode} comment={comment}; reconcile before retry"
             )
         return {"status": "completed"}

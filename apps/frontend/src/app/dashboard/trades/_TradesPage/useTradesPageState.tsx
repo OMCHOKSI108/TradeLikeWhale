@@ -8,12 +8,14 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import api from '@/lib/api';
 
 import { Trade, RiskStatus } from "./definitions";
+type Confirmation = { title: string; message: string; confirmLabel: string; action: () => void } | null;
 export function useTradesPageState() {
 const [selectedTrade, setSelectedTrade] = useState<Trade | null>(null);
 const [modifyMode, setModifyMode] = useState(false);
 const [newSL, setNewSL] = useState('');
 const [newTP, setNewTP] = useState('');
 const [actionError, setActionError] = useState<string | null>(null);
+const [confirmation, setConfirmation] = useState<Confirmation>(null);
 const queryClient = useQueryClient();
 const { data: tradesData, isLoading: tradesLoading, refetch: refetchTrades } = useQuery({
     queryKey: ['trades'],
@@ -89,19 +91,28 @@ const riskStatus: RiskStatus = riskData?.dashboard || {
     risk_level: 'low',
   };
 const handleCloseTrade = (ticket: number) => {
-    if (window.confirm('Are you sure you want to close this trade?')) {
-      closeTradeMutation.mutate(ticket);
-    }
+    setConfirmation({
+      title: 'Close trade',
+      message: 'Are you sure you want to close this trade?',
+      confirmLabel: 'Close trade',
+      action: () => closeTradeMutation.mutate(ticket),
+    });
   };
 const handleCloseAllTrades = () => {
-    if (window.confirm('Are you sure you want to close ALL trades? This action cannot be undone.')) {
-      closeAllTradesMutation.mutate();
-    }
+    setConfirmation({
+      title: 'Close all trades',
+      message: 'This action cannot be undone. Do you want to close all open trades?',
+      confirmLabel: 'Close all',
+      action: () => closeAllTradesMutation.mutate(),
+    });
   };
 const handleEmergencyStop = () => {
-    if (window.confirm('EMERGENCY STOP: This will close all trades and stop all automated trading. Are you sure?')) {
-      emergencyStopMutation.mutate();
-    }
+    setConfirmation({
+      title: 'Emergency stop',
+      message: 'This will close all trades and stop automated trading.',
+      confirmLabel: 'Emergency stop',
+      action: () => emergencyStopMutation.mutate(),
+    });
   };
 const handleModifyTrade = (trade: Trade) => {
     setSelectedTrade(trade);
@@ -139,5 +150,10 @@ const getRiskBg = (level: string) => {
       default: return 'bg-[var(--muted)] border-[var(--border)]';
     }
   };
-return { selectedTrade, setSelectedTrade, modifyMode, setModifyMode, newSL, setNewSL, newTP, setNewTP, actionError, queryClient, tradesData, tradesLoading, refetchTrades, riskData, riskLoading, handleError, closeTradeMutation, closeAllTradesMutation, modifyTradeMutation, emergencyStopMutation, trades, riskStatus, handleCloseTrade, handleCloseAllTrades, handleEmergencyStop, handleModifyTrade, submitModifyTrade, getRiskColor, getRiskBg };
+const confirmPendingAction = () => {
+    if (!confirmation) return;
+    confirmation.action();
+    setConfirmation(null);
+  };
+return { selectedTrade, setSelectedTrade, modifyMode, setModifyMode, newSL, setNewSL, newTP, setNewTP, actionError, confirmation, setConfirmation, confirmPendingAction, queryClient, tradesData, tradesLoading, refetchTrades, riskData, riskLoading, handleError, closeTradeMutation, closeAllTradesMutation, modifyTradeMutation, emergencyStopMutation, trades, riskStatus, handleCloseTrade, handleCloseAllTrades, handleEmergencyStop, handleModifyTrade, submitModifyTrade, getRiskColor, getRiskBg };
 }

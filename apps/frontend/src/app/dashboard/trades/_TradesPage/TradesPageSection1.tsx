@@ -8,8 +8,9 @@ import type { useTradesPageState } from "./useTradesPageState";
 
 type Context = ReturnType<typeof useTradesPageState>;
 export function TradesPageSection1({context}: {context: Context}) {
-const { tradesLoading, refetchTrades, closeAllTradesMutation, emergencyStopMutation, trades, actionError, handleCloseAllTrades, handleEmergencyStop } = context;
-return (<div className="flex items-center justify-between">
+const { tradesLoading, refetchTrades, closeAllTradesMutation, emergencyStopMutation, trades, actionError, confirmation, setConfirmation, confirmPendingAction, handleCloseAllTrades, handleEmergencyStop } = context;
+return (<>
+        <div className="flex items-center justify-between">
             <div>
               <h1 className="text-3xl font-bold text-[var(--terminal-gray-900)] flex items-center gap-3">
                 <BarChart3 className="w-8 h-8 text-[var(--terminal-orange)]" />
@@ -58,5 +59,18 @@ return (<div className="flex items-center justify-between">
                 </>
               )}
             </div>
-          </div>);
+          </div>
+          {confirmation && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" role="presentation">
+              <div className="w-full max-w-md rounded-lg border border-[var(--terminal-gray-300)] bg-[var(--card)] p-6 shadow-xl" role="dialog" aria-modal="true" aria-labelledby="trade-confirmation-title">
+                <h2 id="trade-confirmation-title" className="text-lg font-semibold text-[var(--terminal-gray-900)]">{confirmation.title}</h2>
+                <p className="mt-2 text-sm text-[var(--terminal-gray-700)]">{confirmation.message}</p>
+                <div className="mt-6 flex justify-end gap-3">
+                  <Button type="button" variant="terminal-secondary" onClick={() => setConfirmation(null)}>Cancel</Button>
+                  <Button type="button" variant="terminal-danger" onClick={confirmPendingAction}>{confirmation.confirmLabel}</Button>
+                </div>
+              </div>
+            </div>
+          )}
+        </>);
 }

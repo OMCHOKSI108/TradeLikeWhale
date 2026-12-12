@@ -15,7 +15,7 @@ export function useWatchlistPageState() {
   const [actionError, setActionError] = useState<string | null>(null);
 
   const watchlistQuery = useWatchlist();
-  const { source, setSource } = watchlistQuery;
+  const { source } = watchlistQuery;
   const searchResult = useSymbolSearch(searchQuery, source);
   const addMutation = useAddWatchlistSymbol(source);
   const removeMutation = useRemoveWatchlistSymbol(source);
@@ -65,7 +65,6 @@ export function useWatchlistPageState() {
     items,
     data,
     source,
-    setSource,
     handleAdd,
     handleRemove,
   };

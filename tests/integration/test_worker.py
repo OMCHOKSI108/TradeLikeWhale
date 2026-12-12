@@ -85,6 +85,12 @@ def test_worker_reads_persisted_provider_selection_before_paper_start(runtime):
     assert runtime.broker.name == "paper"
 
 
+def test_worker_config_values_include_persisted_provider(runtime):
+    config = load_config()
+
+    assert TradingRuntime._config_values(config)["trading_provider"] == config.trading_provider
+
+
 def test_worker_requires_stop_before_switching_provider(runtime):
     enqueue("start", {}, "operator", "provider-start")
     runtime.tick()

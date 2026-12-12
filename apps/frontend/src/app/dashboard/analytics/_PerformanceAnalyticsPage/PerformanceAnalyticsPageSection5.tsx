@@ -15,7 +15,7 @@ export function PerformanceAnalyticsPageSection5({context}: {context: Context}) 
 const { formatCurrency, formatPercentage, getPerformanceColor, symbol_breakdown } = context;
 return (<Card className="glass-card border-0 lg:col-span-2">
               <CardHeader>
-                <CardTitle className="text-white flex items-center gap-2">
+                <CardTitle className="text-[var(--terminal-gray-900)] flex items-center gap-2">
                   <PieChart className="w-5 h-5" />
                   Performance by Symbol
                 </CardTitle>
@@ -36,16 +36,16 @@ return (<Card className="glass-card border-0 lg:col-span-2">
                     <tbody>
                       {symbol_breakdown.map((item, index) => (
                         <tr key={item.symbol} className="border-b border-[var(--border)]">
-                          <td className="py-2 font-medium text-white">{item.symbol}</td>
-                          <td className="py-2 text-gray-300">{item.trades}</td>
+                          <td className="py-2 font-medium text-[var(--terminal-gray-900)]">{item.symbol}</td>
+                          <td className="py-2 text-[var(--terminal-gray-700)]">{item.trades}</td>
                           <td className={`py-2 font-semibold ${getPerformanceColor(item.profit)}`}>
                             {formatCurrency(item.profit)}
                           </td>
-                          <td className={`py-2 ${getPerformanceColor(item.win_rate - 0.5, true)}`}>
+                          <td className={`py-2 ${getPerformanceColor(item.win_rate - 50, true)}`}>
                             {formatPercentage(item.win_rate)}
                           </td>
-                          <td className="py-2 text-gray-300">
-                            {item.profit_factor ? item.profit_factor.toFixed(2) : 'N/A'}
+                          <td className="py-2 text-[var(--terminal-gray-700)]">
+                            {item.profit_factor === null || item.profit_factor === undefined ? 'N/A' : item.profit_factor.toFixed(2)}
                           </td>
                           <td className="py-2">
                             <div className="flex items-center">

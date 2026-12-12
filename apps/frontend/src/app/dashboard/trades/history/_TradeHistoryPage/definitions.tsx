@@ -16,6 +16,7 @@ export interface TradeHistory {
   swap?: number;
   comment: string;
   strategy?: string;
+  execution_source: string;
   open_time: string;
   close_time?: string;
   duration?: number;

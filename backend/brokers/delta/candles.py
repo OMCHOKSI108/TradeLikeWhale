@@ -25,7 +25,7 @@ def candle_query(
     start: datetime | int | float | None = None,
     end: datetime | int | float | None = None,
 ) -> dict[str, int]:
-    """Return Delta's UTC millisecond range for a candle request."""
+    """Return Delta's UTC Unix-second range for a candle request."""
     seconds = _SECONDS_PER_CANDLE[resolution]
 
     def epoch(value: datetime | int | float) -> int:
@@ -39,4 +39,4 @@ def candle_query(
     start_seconds = epoch(start) if start is not None else end_seconds - seconds * 2000
     if start_seconds >= end_seconds:
         raise ValueError("Delta candle start must be before end")
-    return {"start": start_seconds * 1000, "end": end_seconds * 1000}
+    return {"start": start_seconds, "end": end_seconds}

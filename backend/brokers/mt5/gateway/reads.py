@@ -3,6 +3,7 @@ import time
 from datetime import UTC, datetime, timedelta
 
 from backend.brokers.mt5.gateway.session import lock, terminal
+from backend.brokers.mt5.gateway.symbol_catalog import symbols as _catalog_symbols
 
 TIMEFRAMES = {
     "1min": "TIMEFRAME_M1",
@@ -111,6 +112,9 @@ def quotes(symbols):
 def candles(symbol, timeframe, *, start: datetime | None = None, end: datetime | None = None):
     with lock:
         mt5 = terminal()
+        resolved, info = _resolve_symbol(mt5, symbol)
+        if info is None or resolved is None:
+            raise ValueError("Market data unavailable")
         mt5_timeframe = getattr(mt5, TIMEFRAMES[timeframe])
         if start is not None or end is not None:
             if start is None or end is None:
@@ -120,14 +124,14 @@ def candles(symbol, timeframe, *, start: datetime | None = None, end: datetime |
             if start >= end:
                 raise ValueError("MT5 candle start must be before end")
             rates = mt5.copy_rates_range(
-                symbol,
+                resolved,
                 mt5_timeframe,
                 start.astimezone(UTC),
                 end.astimezone(UTC),
             )
         else:
-            rates = mt5.copy_rates_from_pos(symbol, mt5_timeframe, 0, 1000)
-        tick = mt5.symbol_info_tick(symbol)
+            rates = mt5.copy_rates_from_pos(resolved, mt5_timeframe, 0, 1000)
+        tick = mt5.symbol_info_tick(resolved)
         if rates is None or tick is None:
             raise ValueError("Market data unavailable")
         # Over the RPyC bridge rates is a remote-proxied numpy array; iterating
@@ -169,7 +173,11 @@ def positions():
 
 def history():
     mt5 = terminal()
-    deals = mt5.history_deals_get(datetime.now() - timedelta(days=90), datetime.now()) or []
+    end = datetime.now()
+    start = end - timedelta(days=90)
+    # The mt5linux bridge rejects datetime objects for history queries but accepts
+    # Unix timestamps, while the native package accepts both forms.
+    deals = mt5.history_deals_get(start.timestamp(), end.timestamp()) or []
     return [
         {
             "ticket": d.ticket,
@@ -189,9 +197,4 @@ def history():
 
 
 def symbols():
-    mt5 = terminal()
-    return [
-        symbol.name
-        for symbol in (mt5.symbols_get() or [])
-        if symbol.trade_mode == mt5.SYMBOL_TRADE_MODE_FULL
-    ]
+    return _catalog_symbols()

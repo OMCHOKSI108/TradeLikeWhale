@@ -5,6 +5,15 @@ from collections.abc import Callable, Sequence
 from typing import Any
 
 
+def execution_source(strategy: str | None) -> str:
+    """Return the operator-facing provenance label for a completed trade."""
+    if strategy == "frontend-manual":
+        return "Manual"
+    if strategy and not strategy.startswith(("whale:", "[")):
+        return f"Bot ({strategy})"
+    return "Bot"
+
+
 class TradeHistoryService:
     def __init__(
         self,
@@ -66,6 +75,7 @@ class TradeHistoryService:
                     "swap": trade.swap,
                     "comment": trade.comment,
                     "strategy": trade.strategy,
+                    "execution_source": execution_source(trade.strategy),
                     "open_time": trade.open_time.isoformat() if trade.open_time else None,
                     "close_time": trade.close_time.isoformat() if trade.close_time else None,
                     "duration": duration_minutes,

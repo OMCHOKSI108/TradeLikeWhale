@@ -4,11 +4,20 @@ import os
 import secrets
 from datetime import datetime
 
-from fastapi import APIRouter, Depends, FastAPI, Header, HTTPException
+from fastapi import (
+    APIRouter,
+    Depends,
+    FastAPI,
+    Header,
+    HTTPException,
+    WebSocket,
+)
 from pydantic import BaseModel, Field, field_validator
 
 from backend.brokers.mt5.gateway import orders, reads
 from backend.brokers.mt5.gateway.session import lock
+from backend.brokers.mt5.gateway.streaming import TickStream
+from backend.brokers.mt5.gateway.streaming_http import serve_stream
 from backend.brokers.mt5.gateway.verification import verify_connection
 
 
@@ -42,6 +51,7 @@ class Order(BaseModel):
 
 def create_app():
     app = FastAPI(title="TradeLikeWhale terminal adapter")
+    app.state.tick_stream = TickStream()
 
     @app.get("/healthz")
     def healthz():
@@ -76,6 +86,15 @@ def create_app():
             return result
         except Exception as error:
             raise HTTPException(503, str(error)) from error
+
+    @app.websocket("/v1/stream")
+    async def stream(websocket: WebSocket):
+        """Authenticated subscription endpoint for the latest broker ticks."""
+        await serve_stream(websocket, websocket.app.state.tick_stream)
+
+    @app.get("/v1/stream/metrics", dependencies=[Depends(authenticate)])
+    def stream_metrics():
+        return app.state.tick_stream.metrics()
 
     protected = APIRouter(dependencies=[Depends(authenticate)])
 

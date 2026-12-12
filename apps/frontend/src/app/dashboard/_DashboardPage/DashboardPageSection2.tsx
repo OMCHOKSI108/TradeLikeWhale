@@ -12,6 +12,10 @@ import type { useDashboardPageState } from "./useDashboardPageState";
 type Context = ReturnType<typeof useDashboardPageState>;
 export function DashboardPageSection2({context}: {context: Context}) {
 const { bestStrategyData, stats, riskStatus, config, getRiskColor, getRiskBg } = context;
+const dailyLoss = (riskStatus.daily_loss || 0) * -1;
+const dailyLossPercent = riskStatus.account_equity > 0
+  ? (dailyLoss / riskStatus.account_equity) * 100
+  : 0;
 return (<div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
             {/* Risk Status */}
             {riskStatus && (
@@ -29,8 +33,8 @@ return (<div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
                   <div className="grid grid-cols-2 gap-4">
                     <div className="text-center p-3 bg-[var(--muted)] rounded-lg border">
                       <div className="text-xs text-[var(--terminal-gray-600)]">Daily Loss</div>
-                      <div className={`text-lg font-bold ${(riskStatus.daily_loss || 0) < 0 ? 'text-[var(--terminal-red)]' : riskStatus.daily_loss >= riskStatus.daily_loss_limit ? 'text-[var(--terminal-red)]' : 'text-[var(--terminal-green)]'}`}>
-                        ${riskStatus.daily_loss?.toFixed(2)}
+                      <div className={`text-lg font-bold ${dailyLoss < 0 || riskStatus.daily_loss >= riskStatus.daily_loss_limit ? 'text-[var(--terminal-red)]' : 'text-[var(--terminal-green)]'}`}>
+                        {dailyLoss < 0 ? '-' : ''}${Math.abs(dailyLoss).toFixed(2)} ({dailyLossPercent.toFixed(2)}%)
                       </div>
                       <div className="text-xs text-[var(--terminal-gray-500)]">Limit: ${riskStatus.daily_loss_limit}</div>
                     </div>

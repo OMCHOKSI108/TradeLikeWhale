@@ -37,6 +37,42 @@ def test_trade_history_service_maps_records_and_pagination():
     assert calls[0]["symbol"] == "EUR"
 
 
+def test_trade_history_service_exposes_non_null_execution_source():
+    def trade(strategy):
+        return SimpleNamespace(
+            id=4,
+            ticket=99,
+            symbol="BTCUSD",
+            type="SELL",
+            volume=1.0,
+            open_price=100.0,
+            close_price=99.0,
+            sl=None,
+            tp=None,
+            profit=1.0,
+            commission=0.0,
+            swap=0.0,
+            comment=None,
+            strategy=strategy,
+            open_time=datetime(2026, 1, 1, tzinfo=UTC),
+            close_time=datetime(2026, 1, 1, tzinfo=UTC),
+        )
+
+    for strategy, expected in (
+        ("frontend-manual", "Manual"),
+        ("TrendlineBreakTrendVol", "Bot (TrendlineBreakTrendVol)"),
+        ("[sl 100.00]", "Bot"),
+        (None, "Bot"),
+    ):
+        service = TradeHistoryService(
+            find_trades=lambda strategy=strategy, **_filters: (1, [trade(strategy)])
+        )
+        result = service.list(page=1, per_page=1)
+
+        assert result["trades"][0]["execution_source"] == expected
+        assert result["trades"][0]["execution_source"] is not None
+
+
 def test_trade_history_service_rejects_non_closed_status_without_querying():
     calls = []
     service = TradeHistoryService(find_trades=lambda **_filters: calls.append(True))

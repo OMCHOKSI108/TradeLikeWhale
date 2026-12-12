@@ -2,7 +2,7 @@
 
 
 import React, { useCallback, useEffect, useState } from 'react';
-import { Wifi, WifiOff, AlertCircle } from 'lucide-react';
+import { Wifi, WifiOff, AlertCircle, RefreshCw } from 'lucide-react';
 import api from '@/lib/api';
 
 interface ConnectionStatusProps {
@@ -115,6 +115,11 @@ export default function ConnectionStatus({ source = 'mt5' }: ConnectionStatusPro
             <p className="text-xs text-[var(--terminal-gray-700)]">{connection.error}</p>
           </div>
         </div>
+      )}
+      {connection.status === 'disconnected' && (
+        <button type="button" onClick={() => void checkConnection()} aria-label={`Reconnect ${source.toUpperCase()}`} className="rounded border border-[var(--terminal-gray-300)] p-1 text-[var(--terminal-gray-700)] hover:bg-[var(--terminal-gray-100)]">
+          <RefreshCw className="h-3.5 w-3.5" />
+        </button>
       )}
     </div>
   );

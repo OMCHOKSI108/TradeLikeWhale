@@ -34,3 +34,9 @@ def test_market_data_service_reads_symbols_for_selected_source():
     assert service.active_source() == "delta"
     assert service.symbols() == ["BTCUSD", "ETHUSD"]
     assert service.symbols("mt5") == ["EURUSD"]
+
+
+def test_delta_symbol_discovery_has_no_mt5_fallback_symbols():
+    service = MarketDataService(read_state_fn=lambda key, default=None: default)
+
+    assert service.symbols("delta") == []

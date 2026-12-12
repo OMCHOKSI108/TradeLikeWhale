@@ -13,7 +13,7 @@ return (<div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-4">
               <CardContent className="pt-4">
                 <div className="text-center">
                   <div className="text-xs text-[var(--muted-foreground)]">Total Trades</div>
-                  <div className="text-lg font-bold text-white">{metrics.total_trades}</div>
+                  <div className="text-lg font-bold text-[var(--terminal-gray-900)]">{metrics.total_trades}</div>
                 </div>
               </CardContent>
             </Card>
@@ -59,7 +59,7 @@ return (<div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-4">
                 <div className="text-center">
                   <div className="text-xs text-[var(--muted-foreground)]">Sharpe Ratio</div>
                   <div className="text-lg font-bold text-purple-400">
-                    {metrics.sharpe_ratio ? metrics.sharpe_ratio.toFixed(2) : 'N/A'}
+                    {metrics.sharpe_ratio === null || metrics.sharpe_ratio === undefined ? 'N/A' : metrics.sharpe_ratio.toFixed(2)}
                   </div>
                 </div>
               </CardContent>

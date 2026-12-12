@@ -11,15 +11,12 @@ import { Activity, RefreshCw } from 'lucide-react';
 
 import { usePerformanceAnalyticsPageState } from "./_PerformanceAnalyticsPage/usePerformanceAnalyticsPageState";
 import { PerformanceAnalyticsPageSection6 } from "./_PerformanceAnalyticsPage/PerformanceAnalyticsPageSection6";
+import CenteredLoader from '@/components/CenteredLoader';
 export default function PerformanceAnalyticsPage() {
 const context = usePerformanceAnalyticsPageState();
 const { timeframe, setTimeframe, performanceData, isLoading, refetch }=context;
 if (isLoading || !performanceData) {
-    return (
-      <div className="flex items-center justify-center w-full h-full bg-[var(--terminal-gray-50)] overflow-x-hidden">
-        <div className="animate-spin rounded-full h-12 w-12 border-2 border-[var(--terminal-orange)] border-t-transparent"></div>
-      </div>
-    );
+    return <CenteredLoader label="Loading analytics…" />;
   }
 return ((
     <div className="w-full h-full overflow-x-hidden">

@@ -36,7 +36,7 @@ return (<AreaChart data={equity_curve}>
                         }}
                         formatter={(value, name) => [
                           name === 'equity' || name === 'balance' ? formatCurrency(Number(value ?? 0)) : `${(Number(value ?? 0)).toFixed(2)}%`,
-                          name === 'equity' ? 'Equity' : name === 'balance' ? 'Balance' : 'Drawdown'
+                          name === 'equity' ? 'Cumulative Net P&L' : name === 'balance' ? 'Peak P&L' : 'Drawdown'
                         ]}
                         labelFormatter={(value) => new Date(String(value ?? "")).toLocaleDateString()}
                       />

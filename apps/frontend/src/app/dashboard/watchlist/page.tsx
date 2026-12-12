@@ -10,7 +10,7 @@ import { WatchlistTable } from './_WatchlistPage/WatchlistTable';
 
 export default function WatchlistPage() {
   const context = useWatchlistPageState();
-  const { watchlistQuery, actionError, data, source, setSource } = context;
+  const { watchlistQuery, actionError, data, source } = context;
 
   return (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="w-full max-w-full">
@@ -43,18 +43,6 @@ export default function WatchlistPage() {
       <div className="p-6 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <WatchlistSearchBar context={context} />
-          <label className="flex items-center gap-2 text-xs text-[var(--text-secondary)]">
-            Data source
-            <select
-              aria-label="Watchlist data source"
-              value={source}
-              onChange={(event) => setSource(event.target.value as 'mt5' | 'delta')}
-              className="h-10 border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 text-sm text-[var(--text-primary)]"
-            >
-              <option value="mt5">MT5</option>
-              <option value="delta">Delta</option>
-            </select>
-          </label>
           {data?.updated_at && (
             <p className="text-xs text-[var(--text-secondary)] numeric">
               Updated {new Date(data.updated_at).toLocaleTimeString()} ({data.mode?.toUpperCase() ?? 'MT5'})

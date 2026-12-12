@@ -90,7 +90,8 @@ def _spread_blocks_entry(decision, quote, metadata):
     return (float(quote["ask"]) - float(quote["bid"])) > limit * point
 
 
-def evaluate(runtime, config, symbol):
+def evaluate(runtime, config, symbol, gate=None):
+    gate = gate or runtime.gate
     document = read_state(f"strategy:{config.active_strategy_name}")
     parameters, timeframe = resolve(config, symbol, document)
     live = runtime.settings.trading_mode != "paper"
@@ -137,7 +138,7 @@ def evaluate(runtime, config, symbol):
 
     positions = runtime.broker.positions()
     has_position = any(position["symbol"] == symbol for position in positions)
-    if not runtime.gate.active and not has_position:
+    if not gate.active and not has_position:
         return
 
     strategy = build_strategy(config.active_strategy_name, parameters)
@@ -148,7 +149,7 @@ def evaluate(runtime, config, symbol):
         manage_positions(runtime, symbol, decision, quote)
 
     action = decision.get("action")
-    if action not in {"BUY", "SELL"} or not runtime.gate.active:
+    if action not in {"BUY", "SELL"} or not gate.active:
         return
     if _spread_blocks_entry(decision, quote, metadata):
         return
@@ -162,7 +163,7 @@ def evaluate(runtime, config, symbol):
         return
     execute(
         runtime.broker,
-        runtime.gate,
+        gate,
         symbol,
         action,
         stamp,

@@ -27,6 +27,10 @@ export interface StrategySummary {
   performance: Record<string, number>;
   real_performance: Record<string, number>;
   is_active: boolean;
+  live_enabled: boolean;
+  live_status: 'running' | 'stopped' | 'starting' | 'stopping' | 'error';
+  live_symbols: string[];
+  live_error?: string | null;
   source_files?: StrategySourceFile[];
   backtests?: StrategyBacktestCatalog;
 }

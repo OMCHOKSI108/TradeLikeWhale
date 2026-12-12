@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import api from '@/lib/api';
+import { useConfig } from '@/hooks/useTradeData';
 
 export interface WatchlistQuoteItem {
   symbol: string;
@@ -39,7 +40,8 @@ export interface SymbolSearchResponse {
 }
 
 export function useWatchlist() {
-  const [source, setSource] = useState<'mt5' | 'delta'>('mt5');
+  const { data: config } = useConfig();
+  const source = config?.trading_provider ?? 'mt5';
   const query = useQuery<WatchlistResponse>({
     queryKey: ['watchlist', source],
     queryFn: async () => (await api.get<WatchlistResponse>('/api/watchlist', { params: { source } })).data,
@@ -47,7 +49,7 @@ export function useWatchlist() {
     refetchIntervalInBackground: true,
     staleTime: 0,
   });
-  return { ...query, source, setSource };
+  return { ...query, source };
 }
 
 export function useSymbolSearch(query: string, source: 'mt5' | 'delta') {

@@ -12,15 +12,12 @@ import type { useStrategiesPageState } from "./useStrategiesPageState";
 
 type Context = ReturnType<typeof useStrategiesPageState>;
 export function StrategiesPageSection1({context, onOpen}: {context: Context; onOpen: (name: string) => void}) {
-const { selectedStrategy, activateStrategyMutation, strategies, handleActivateStrategy, deployment, deployMutation, stopMutation, flattenMutation, symbolsFor, toggleSymbol, handleDeploy } = context;
+const { strategies, toggleLiveMutation, symbolsFor, toggleSymbol, handleToggleLive } = context;
 return (<div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
           {strategies.map((strategy: StrategySummary) => {
-            const isActive = strategy.is_active;
+            const isActive = strategy.live_status === 'running';
             const isRealData = strategy.real_performance && strategy.real_performance.total_trades > 0;
-            const isDeployed = deployment?.strategy === strategy.name && deployment?.trading_enabled === true;
-            const isRunning = isDeployed && deployment?.is_running === true;
-            const isAnotherRunning = Boolean(deployment?.is_running && deployment?.strategy !== strategy.name);
-            const busy = (deployMutation.isPending || stopMutation.isPending) && selectedStrategy === strategy.name;
+            const busy = toggleLiveMutation.isPending;
             const selectedSymbols = symbolsFor(strategy);
 
             return (
@@ -36,9 +33,9 @@ return (<div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
                               Active
                             </span>
                           )}
-                          {isDeployed && (
-                            <span className={`px-2 py-0.5 rounded-full text-xs font-bold uppercase tracking-wide border ${isRunning ? 'bg-[var(--terminal-red)]/10 text-[var(--terminal-red)] border-[var(--terminal-red)]/20' : 'bg-[var(--terminal-light-blue)]/10 text-[var(--terminal-light-blue)] border-[var(--terminal-light-blue)]/20'}`}>
-                              {isRunning ? 'Live' : 'Arming'}
+                          {strategy.live_status !== 'stopped' && !isActive && (
+                            <span className={`px-2 py-0.5 rounded-full text-xs font-bold uppercase tracking-wide border ${strategy.live_status === 'error' ? 'bg-[var(--terminal-red)]/10 text-[var(--terminal-red)] border-[var(--terminal-red)]/20' : 'bg-[var(--terminal-light-blue)]/10 text-[var(--terminal-light-blue)] border-[var(--terminal-light-blue)]/20'}`}>
+                              {strategy.live_status}
                             </span>
                           )}
                         </CardTitle>
@@ -123,23 +120,11 @@ return (<div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
                     <StrategyDeployControls
                       strategy={strategy}
                       symbols={selectedSymbols}
-                      isActive={isActive}
-                      isDeployed={isDeployed}
-                      isRunning={isRunning}
-                      isAnotherRunning={isAnotherRunning}
+                      isRunning={isActive}
+                      liveStatus={strategy.live_status}
                       busy={busy}
-                      selected={selectedStrategy === strategy.name}
-                      showFlatten={isDeployed || deployment?.strategy === strategy.name}
-                      flattenPending={flattenMutation.isPending}
-                      activatePending={activateStrategyMutation.isPending}
                       onToggleSymbol={(symbol) => toggleSymbol(strategy, symbol)}
-                      onDeploy={(enabled) => handleDeploy(strategy, enabled)}
-                      onFlatten={() => {
-                        if (confirm('Close every open position and stop trading?')) {
-                          flattenMutation.mutate();
-                        }
-                      }}
-                      onSelect={() => handleActivateStrategy(strategy.name)}
+                      onToggleLive={(enabled) => handleToggleLive(strategy, enabled)}
                     />
                   </CardContent>
                 </Card>

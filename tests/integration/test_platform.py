@@ -71,7 +71,19 @@ def test_config_rejects_invalid_risk_and_does_not_start_trading(client):
 
 def test_authenticated_history_notifications_and_settings(client):
     assert client.get("/api/history/trades").status_code == 200
-    assert client.get("/api/history/performance").status_code == 200
+    performance = client.get("/api/history/performance")
+    assert performance.status_code == 200
+    performance_data = performance.json()
+    assert {
+        "metrics",
+        "equity_curve",
+        "daily_performance",
+        "symbol_breakdown",
+        "strategy_breakdown",
+    } <= performance_data.keys()
+    assert {"total_trades", "win_rate", "net_profit", "profit_factor"} <= performance_data[
+        "metrics"
+    ].keys()
     assert client.get("/api/history/export/csv").status_code == 200
     assert client.get("/api/notifications").status_code == 200
     response = client.post("/api/notifications/settings", json={"sound_notifications": True})

@@ -12,11 +12,13 @@ from backend.brokers.mt5.client.broker import GatewayBroker
 from backend.brokers.paper.broker import PaperBroker
 from backend.core.execution.activation import ActivationGate
 from backend.data_feeds.replay import ReplayFeed
+from backend.services.strategy_activation_service import StrategyActivationService
 from shared.persistence.commands import claim
 from shared.persistence.lease import renew_lease
 from shared.persistence.repositories.config import load_config
 from shared.persistence.repositories.save_config import save_config
 from shared.persistence.state import read_state, write_state
+from strategies.registry import names as strategy_names
 
 logger = logging.getLogger(__name__)
 
@@ -47,6 +49,12 @@ class TradingRuntime:
         config = load_config()
         self.settings = replace(settings, **self._config_values(config))
         self.gate = ActivationGate(self.settings)
+        self.strategy_activation = StrategyActivationService(
+            read_state=read_state,
+            write_state=write_state,
+        )
+        self.strategy_gates = {name: ActivationGate(self.settings) for name in strategy_names()}
+        self.strategy_activation.reset_for_worker(strategy_names())
         self.broker = self._broker()
         self.feed = ReplayFeed()
         self.owner = str(uuid4())
@@ -62,6 +70,33 @@ class TradingRuntime:
         save_config(config)
         self.last_sync = 0.0
         self.last_watchlist_sync = 0.0
+
+    def running_strategy_count(self) -> int:
+        return sum(gate.active for gate in self.strategy_gates.values())
+
+    def reconcile_strategy_activation(self) -> None:
+        strategy_settings = replace(self.settings, trading_enabled=True)
+        for name, gate in self.strategy_gates.items():
+            state = self.strategy_activation.get(name)
+            gate.update_settings(strategy_settings)
+            if not state["desired_enabled"]:
+                if gate.active:
+                    gate.stop()
+                if state["status"] != "stopped":
+                    self.strategy_activation.mark_stopped(name)
+                continue
+            if gate.active:
+                if state["status"] != "running":
+                    self.strategy_activation.mark_running(name)
+                continue
+            try:
+                gate.activate(
+                    account_id=self.account, broker_name=getattr(self.broker, "name", None)
+                )
+            except (PermissionError, RuntimeError) as error:
+                self.strategy_activation.mark_error(name, str(error))
+                continue
+            self.strategy_activation.mark_running(name)
 
     @staticmethod
     def _config_values(config):
@@ -132,15 +167,23 @@ class TradingRuntime:
             self.last_error = "Risk limit reached"
             config.is_running = False
             save_config(config)
-        if self.gate.active or self.broker.positions():
-            for symbol in config.symbols_enabled:
+        self.reconcile_strategy_activation()
+        for name, gate in self.strategy_gates.items():
+            state = self.strategy_activation.get(name)
+            if not gate.active and not state["symbols"]:
+                continue
+            strategy_config = replace(
+                config, active_strategy_name=name, symbols_enabled=state["symbols"]
+            )
+            for symbol in state["symbols"]:
                 try:
-                    evaluate(self, config, symbol)
+                    evaluate(self, strategy_config, symbol, gate=gate)
                 except Exception as error:
                     self.last_error = str(error)
+                    self.strategy_activation.mark_error(name, str(error))
                     logger.exception("Symbol evaluation failed: %s", symbol)
                     if self.settings.trading_mode == "live":
-                        self.gate.stop()
+                        gate.stop()
                         break
         if time.monotonic() - self.last_sync >= 30:
             synchronize(self)

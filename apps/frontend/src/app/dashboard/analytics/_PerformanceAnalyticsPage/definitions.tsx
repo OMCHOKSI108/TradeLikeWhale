@@ -11,14 +11,15 @@ export interface PerformanceMetrics {
   net_profit: number;
   average_profit: number;
   average_loss: number;
-  profit_factor: number;
+  profit_factor: number | null;
   max_drawdown: number;
   max_drawdown_date: string;
   consecutive_wins: number;
   consecutive_losses: number;
   largest_win: number;
   largest_loss: number;
-  sharpe_ratio?: number;
+  sharpe_ratio?: number | null;
+  breakeven_trades: number;
   calmar_ratio?: number;
   recovery_factor?: number;
 }
@@ -28,7 +29,7 @@ export interface SymbolPerformance {
   trades: number;
   profit: number;
   win_rate: number;
-  profit_factor?: number;
+  profit_factor?: number | null;
 }
 
 export interface EquityPoint {
@@ -36,6 +37,22 @@ export interface EquityPoint {
   equity: number;
   balance: number;
   drawdown: number;
+}
+
+export interface DailyPerformance {
+  date: string;
+  profit: number;
+  trades: number;
+}
+
+export interface StrategyPerformance {
+  strategy: string;
+  trades: number;
+  winning: number;
+  losing: number;
+  profit: number;
+  win_rate: number;
+  profit_factor: number | null;
 }
 
 export interface MonthlyPerformance {
@@ -48,7 +65,9 @@ export interface MonthlyPerformance {
 export interface PerformanceData {
   metrics: PerformanceMetrics;
   equity_curve: EquityPoint[];
+  daily_performance: DailyPerformance[];
   symbol_breakdown: SymbolPerformance[];
+  strategy_breakdown: StrategyPerformance[];
   monthly_performance: MonthlyPerformance[];
   drawdown_periods: Array<{
     start_date: string;
@@ -70,16 +89,19 @@ export const EMPTY_PERFORMANCE: PerformanceData = {
     "net_profit": 0,
     "average_profit": 0,
     "average_loss": 0,
-    "profit_factor": 0,
+    "profit_factor": null,
     "max_drawdown": 0,
     "max_drawdown_date": "",
     "consecutive_wins": 0,
     "consecutive_losses": 0,
     "largest_win": 0,
-    "largest_loss": 0
+    "largest_loss": 0,
+    "breakeven_trades": 0
   },
   "equity_curve": [],
+  "daily_performance": [],
   "symbol_breakdown": [],
+  "strategy_breakdown": [],
   "monthly_performance": [],
   "drawdown_periods": []
 };

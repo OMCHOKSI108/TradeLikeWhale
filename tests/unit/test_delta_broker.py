@@ -86,8 +86,8 @@ def test_delta_candles_uses_explicit_utc_millisecond_ranges():
 
     params = seen[0].url.params
     assert params["resolution"] == "1m"
-    assert params["start"] == str(int(start.timestamp() * 1000))
-    assert params["end"] == str(int(end.timestamp() * 1000))
+    assert params["start"] == str(int(start.timestamp()))
+    assert params["end"] == str(int(end.timestamp()))
 
 
 def test_delta_modify_resolves_one_open_bracket_order_before_editing():

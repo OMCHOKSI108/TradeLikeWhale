@@ -54,13 +54,14 @@ export function WatchlistSummaryCard() {
             {items.map((item) => {
               const displaySymbol = item.broker_symbol || item.symbol;
               const digits = item.digits ?? 5;
-              const tone = changeToneClass(item.change);
-              const positive = (item.change ?? 0) > 0;
-              const negative = (item.change ?? 0) < 0;
+              const marketOpen = item.available && item.market_open !== false;
+              const tone = marketOpen ? changeToneClass(item.change) : 'text-[var(--terminal-gray-500)]';
+              const positive = marketOpen && (item.change ?? 0) > 0;
+              const negative = marketOpen && (item.change ?? 0) < 0;
               return (
                 <div
                   key={item.symbol}
-                  className="flex items-center justify-between gap-3 p-3 border border-[var(--border-subtle)] bg-[var(--bg-canvas)]"
+                  className={`flex items-center justify-between gap-3 p-3 border border-[var(--border-subtle)] ${marketOpen ? 'bg-[var(--bg-canvas)]' : 'bg-[var(--terminal-gray-100)]'}`}
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
                     <SymbolIcon symbol={displaySymbol} size={28} />
@@ -68,6 +69,9 @@ export function WatchlistSummaryCard() {
                       <div className="text-sm font-semibold text-[var(--text-primary)] truncate numeric">
                         {displaySymbol}
                       </div>
+                      {!marketOpen && item.available && (
+                        <div className="text-[10px] font-semibold text-[var(--terminal-gray-500)]">Market closed</div>
+                      )}
                       <div className="text-xs text-[var(--text-secondary)] numeric">
                         {item.available ? formatQuotePrice(item.bid, digits) : 'Unavailable'}
                       </div>

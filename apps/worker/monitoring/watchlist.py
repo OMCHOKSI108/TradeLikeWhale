@@ -28,7 +28,12 @@ def publish_watchlist(runtime, *, force: bool = False) -> None:
         s for s in (config.get("symbols") or default_symbols) if isinstance(s, str) and s.strip()
     ]
     if not symbols:
-        symbols = list(DEFAULT_WATCHLIST)
+        symbols = list(read_state(f"symbols:{source}", []) or [])
+    if not symbols and source == "delta":
+        try:
+            symbols = runtime.broker.symbols()
+        except Exception as error:
+            logger.warning("Delta symbol discovery failed: %s", error)
     try:
         items = runtime.broker.quotes(symbols)
         payload = {

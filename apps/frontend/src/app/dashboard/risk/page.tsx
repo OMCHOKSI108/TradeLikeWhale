@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Shield, AlertTriangle, TrendingDown, DollarSign } from 'lucide-react';
+import CenteredLoader from '@/components/CenteredLoader';
 
 export default function RiskPage() {
   const [symbol, setSymbol] = useState('EURUSD');
@@ -48,11 +49,7 @@ export default function RiskPage() {
   };
 
   if (isLoading) {
-    return (
-      <div className="flex items-center justify-center w-full h-full bg-[var(--terminal-gray-50)] overflow-x-hidden">
-        <div className="animate-spin rounded-full h-12 w-12 border-2 border-[var(--terminal-orange)] border-t-transparent"></div>
-      </div>
-    );
+    return <CenteredLoader label="Loading risk status…" />;
   }
 
   const getRiskStatusColor = (status: string) => {

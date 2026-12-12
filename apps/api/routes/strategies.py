@@ -1,16 +1,28 @@
 from fastapi import APIRouter, Body, Depends, HTTPException, Query
 from fastapi.responses import PlainTextResponse
 from jsonschema import ValidationError
+from pydantic import BaseModel
 
 from apps.api.auth import verify_token
+from backend.services.strategy_activation_service import StrategyActivationService
 from backend.services.strategy_mutation_service import StrategyMutationService
 from backend.services.strategy_service import enriched, load_strategy, read_source
 from shared.persistence.repositories.config import load_config
 from shared.persistence.repositories.save_config import save_config
+from shared.persistence.state import read_state, write_state
 from strategies.registry import names
 
 router = APIRouter()
 strategy_mutation_service = StrategyMutationService(load_strategy)
+strategy_activation_service = StrategyActivationService(
+    read_state=read_state,
+    write_state=write_state,
+)
+
+
+class LiveToggle(BaseModel):
+    enabled: bool
+    symbols: list[str] | None = None
 
 
 def strategy(name):
@@ -22,10 +34,11 @@ def strategy(name):
 
 @router.get("/strategies")
 def list_strategies(email=Depends(verify_token)):
-    active = load_config().active_strategy_name
+    activation = strategy_activation_service.list(names())
     result = []
     for name in names():
         document = enriched(name)
+        live = activation[name]
         result.append(
             {
                 "name": name,
@@ -40,7 +53,11 @@ def list_strategies(email=Depends(verify_token)):
                 ],
                 "performance": document.get("performance_metrics", {}),
                 "real_performance": {},
-                "is_active": active == name,
+                "is_active": live["status"] == "running",
+                "live_enabled": live["desired_enabled"],
+                "live_status": live["status"],
+                "live_symbols": live["symbols"],
+                "live_error": live["last_error"],
             }
         )
     return {"strategies": result}
@@ -79,6 +96,22 @@ def update_strategy(name: str, document: dict = Body(), email=Depends(verify_tok
         return strategy_mutation_service.update(name, document)
     except (ValidationError, ValueError) as error:
         raise HTTPException(422, str(error)) from error
+
+
+@router.post("/strategies/{name}/live")
+def toggle_live(name: str, body: LiveToggle, email=Depends(verify_token)):
+    document = strategy(name)
+    declared = set(document["symbols"])
+    symbols = body.symbols
+    if symbols is None:
+        symbols = [symbol for symbol, entry in document["symbols"].items() if entry.get("enabled")]
+    selected = list(dict.fromkeys(symbols))
+    unknown = [symbol for symbol in selected if symbol not in declared]
+    if unknown:
+        raise HTTPException(422, f"{name} does not declare {', '.join(unknown)}")
+    if body.enabled and not selected:
+        raise HTTPException(422, "Enable at least one symbol before starting a strategy")
+    return strategy_activation_service.set_enabled(name, body.enabled, selected)
 
 
 @router.post("/strategies/{name}/activate")

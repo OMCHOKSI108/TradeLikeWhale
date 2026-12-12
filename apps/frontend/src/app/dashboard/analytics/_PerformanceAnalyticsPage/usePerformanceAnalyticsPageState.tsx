@@ -33,7 +33,7 @@ const formatCurrency = (value: number) => {
     }).format(value);
   };
 const formatPercentage = (value: number) => {
-    return `${(value * 100).toFixed(2)}%`;
+    return `${value.toFixed(2)}%`;
   };
 const getPerformanceColor = (value: number, isPercentage = false) => {
     const threshold = isPercentage ? 0 : 0;
@@ -45,7 +45,7 @@ const getDrawdownRiskLevel = (drawdown: number) => {
     if (drawdown <= 20) return { level: 'High', color: 'text-orange-400', bg: 'bg-orange-500/10' };
     return { level: 'Critical', color: 'text-red-400', bg: 'bg-red-500/10' };
   };
-const { metrics, equity_curve, symbol_breakdown, monthly_performance, drawdown_periods } = performanceData ?? EMPTY_PERFORMANCE;
+const { metrics, equity_curve, daily_performance, symbol_breakdown, strategy_breakdown, monthly_performance, drawdown_periods } = performanceData ?? EMPTY_PERFORMANCE;
 const drawdownRisk = getDrawdownRiskLevel(metrics.max_drawdown);
-return { timeframe, setTimeframe, symbol, setSymbol, buildQueryParams, performanceData, isLoading, refetch, formatCurrency, formatPercentage, getPerformanceColor, getDrawdownRiskLevel, metrics, equity_curve, symbol_breakdown, monthly_performance, drawdown_periods, drawdownRisk };
+return { timeframe, setTimeframe, symbol, setSymbol, buildQueryParams, performanceData, isLoading, refetch, formatCurrency, formatPercentage, getPerformanceColor, getDrawdownRiskLevel, metrics, equity_curve, daily_performance, symbol_breakdown, strategy_breakdown, monthly_performance, drawdown_periods, drawdownRisk };
 }

@@ -135,3 +135,56 @@ def test_pending_order_picks_limit_or_stop_by_price_and_skips_deviation(tmp_path
 
     orders.submit({**base, "request_id": "sell-stop", "action": "SELL", "price": "1.08"})
     assert requests[-1]["type"] == fake.ORDER_TYPE_SELL_STOP
+
+
+def test_close_uses_symbol_supported_filling_mode(tmp_path, monkeypatch):
+    monkeypatch.setenv("MT5_JOURNAL", str(tmp_path / "gateway.sqlite3"))
+    monkeypatch.setenv("MT5_ACCOUNT_ID", "1")
+    monkeypatch.setenv("MT5_SERVER", "Demo")
+    requests = []
+    position = SimpleNamespace(ticket=42, symbol="EURUSD", type=0, volume=0.01)
+    fake = SimpleNamespace(
+        terminal_info=lambda: SimpleNamespace(trade_allowed=True),
+        account_info=_account_info,
+        positions_get=lambda ticket: [position],
+        symbol_info=lambda symbol: SimpleNamespace(filling_mode=0),
+        symbol_select=lambda symbol, enable: None,
+        symbol_info_tick=lambda symbol: SimpleNamespace(ask=1.1, bid=1.0999),
+        order_send=lambda request: requests.append(request) or SimpleNamespace(retcode=10009),
+        ORDER_FILLING_FOK=0,
+        ORDER_FILLING_IOC=1,
+        ORDER_FILLING_RETURN=2,
+        TRADE_ACTION_DEAL=1,
+        ORDER_TYPE_BUY=0,
+        ORDER_TYPE_SELL=1,
+        TRADE_RETCODE_DONE=10009,
+    )
+    _patch_terminal(monkeypatch, fake)
+
+    assert orders.position_action({"ticket": "42"}) == {"status": "completed"}
+    assert requests[0]["type_filling"] == fake.ORDER_FILLING_RETURN
+
+
+def test_close_reports_broker_retcode_without_retrying(tmp_path, monkeypatch):
+    monkeypatch.setenv("MT5_JOURNAL", str(tmp_path / "gateway.sqlite3"))
+    monkeypatch.setenv("MT5_ACCOUNT_ID", "1")
+    monkeypatch.setenv("MT5_SERVER", "Demo")
+    position = SimpleNamespace(ticket=42, symbol="EURUSD", type=0, volume=0.01)
+    fake = SimpleNamespace(
+        terminal_info=lambda: SimpleNamespace(trade_allowed=True),
+        account_info=_account_info,
+        positions_get=lambda ticket: [position],
+        symbol_info=lambda symbol: SimpleNamespace(filling_mode=0),
+        symbol_select=lambda symbol, enable: None,
+        symbol_info_tick=lambda symbol: SimpleNamespace(ask=1.1, bid=1.0999),
+        order_send=lambda request: SimpleNamespace(retcode=10030, comment="invalid fill"),
+        ORDER_FILLING_RETURN=2,
+        TRADE_ACTION_DEAL=1,
+        ORDER_TYPE_BUY=0,
+        ORDER_TYPE_SELL=1,
+        TRADE_RETCODE_DONE=10009,
+    )
+    _patch_terminal(monkeypatch, fake)
+
+    with pytest.raises(RuntimeError, match="retcode=10030"):
+        orders.position_action({"ticket": "42"})

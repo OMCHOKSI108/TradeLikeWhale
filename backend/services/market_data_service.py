@@ -31,6 +31,8 @@ class MarketDataService:
             names = self._read_state(
                 "symbols", list(metadata) if isinstance(metadata, dict) else []
             )
+        if source == "delta" and (names is None or not names):
+            return []
         if names is None or not names:
             return list(DEFAULT_SYMBOLS)
         return [name for name in names if isinstance(name, str)]

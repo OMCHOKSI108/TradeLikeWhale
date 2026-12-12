@@ -14,6 +14,8 @@ import { PerformanceAnalyticsPageSection2 } from "./PerformanceAnalyticsPageSect
 import { PerformanceAnalyticsPageSection3 } from "./PerformanceAnalyticsPageSection3";
 import { PerformanceAnalyticsPageSection4 } from "./PerformanceAnalyticsPageSection4";
 import { PerformanceAnalyticsPageSection5 } from "./PerformanceAnalyticsPageSection5";
+import { PerformanceAnalyticsPageSection7 } from "./PerformanceAnalyticsPageSection7";
+import { PerformanceAnalyticsPageSection8 } from "./PerformanceAnalyticsPageSection8";
 type Context = ReturnType<typeof usePerformanceAnalyticsPageState>;
 export function PerformanceAnalyticsPageSection6({context}: {context: Context}) {
 const { formatCurrency, getDrawdownRiskLevel, symbol_breakdown, drawdown_periods } = context;
@@ -29,7 +31,7 @@ return (<div className="px-6 pb-6">
             {/* Equity Curve */}
             <Card className="glass-card border-0">
               <CardHeader>
-                <CardTitle className="text-white flex items-center gap-2">
+                <CardTitle className="text-[var(--terminal-gray-900)] flex items-center gap-2">
                   <TrendingUp className="w-5 h-5" />
                   Equity Curve
                 </CardTitle>
@@ -47,6 +49,11 @@ return (<div className="px-6 pb-6">
             <PerformanceAnalyticsPageSection4 context={context} />
           </div>
 
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <PerformanceAnalyticsPageSection8 context={context} />
+            <PerformanceAnalyticsPageSection7 context={context} />
+          </div>
+
           {/* Charts Row 2: Symbol Performance */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {/* Symbol Performance Table */}
@@ -55,7 +62,7 @@ return (<div className="px-6 pb-6">
             {/* Symbol Profit Distribution */}
             <Card className="glass-card border-0">
               <CardHeader>
-                <CardTitle className="text-white flex items-center gap-2">
+                <CardTitle className="text-[var(--terminal-gray-900)] flex items-center gap-2">
                   <BarChart3 className="w-5 h-5" />
                   Profit Distribution
                 </CardTitle>
@@ -97,7 +104,7 @@ return (<div className="px-6 pb-6">
           {drawdown_periods.length > 0 && (
             <Card className="glass-card border-0">
               <CardHeader>
-                <CardTitle className="text-white flex items-center gap-2">
+                <CardTitle className="text-[var(--terminal-gray-900)] flex items-center gap-2">
                   <AlertTriangle className="w-5 h-5" />
                   Drawdown Periods
                 </CardTitle>
@@ -116,7 +123,7 @@ return (<div className="px-6 pb-6">
                             </div>
                             <div className="flex items-center justify-between">
                               <span className="text-sm text-[var(--muted-foreground)]">Duration</span>
-                              <span className="text-sm text-white">{period.duration} days</span>
+                              <span className="text-sm text-[var(--terminal-gray-900)]">{period.duration} days</span>
                             </div>
                             <div className="text-xs text-[var(--muted-foreground)]">
                               {new Date(period.start_date).toLocaleDateString()} - {new Date(period.end_date).toLocaleDateString()}

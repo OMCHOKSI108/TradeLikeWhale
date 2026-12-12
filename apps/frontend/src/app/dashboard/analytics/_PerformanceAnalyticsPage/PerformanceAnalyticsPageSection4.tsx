@@ -13,7 +13,7 @@ export function PerformanceAnalyticsPageSection4({context}: {context: Context}) 
 const { formatCurrency, formatPercentage, monthly_performance } = context;
 return (<Card className="glass-card border-0">
               <CardHeader>
-                <CardTitle className="text-white flex items-center gap-2">
+                <CardTitle className="text-[var(--terminal-gray-900)] flex items-center gap-2">
                   <Calendar className="w-5 h-5" />
                   Monthly Performance
                 </CardTitle>

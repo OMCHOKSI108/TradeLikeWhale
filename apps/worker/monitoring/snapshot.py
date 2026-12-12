@@ -20,7 +20,7 @@ def publish(runtime):
         "worker",
         {
             **account,
-            "running": runtime.gate.active,
+            "running": bool(runtime.running_strategy_count()) or runtime.gate.active,
             "daily_pnl": runtime.daily_pnl,
             "active_trades": len(positions),
             "open_positions": positions,

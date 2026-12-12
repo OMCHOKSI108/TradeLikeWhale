@@ -29,6 +29,8 @@ count for the selected product.
 
 The worker treats network timeouts after an order submission as `unknown` and
 stops for reconciliation. Reconciliation uses Delta's client order ID endpoint.
-Use a Delta demo/testnet API URL and key for initial verification; do not enable
-live execution until account identity, product metadata, contract sizing, and
-close behavior have been checked.
+The configured Delta account is treated as a real production account. Keep live
+execution disabled until account identity, product metadata, contract sizing, and
+close behavior have been checked. A demo account is supported only when the
+operator explicitly changes `DELTA_API_URL` to the documented India testnet host
+and supplies matching testnet credentials.

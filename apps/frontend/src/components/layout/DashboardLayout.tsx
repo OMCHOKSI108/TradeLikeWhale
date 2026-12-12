@@ -4,10 +4,11 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Activity, BarChart3, Bell, Briefcase, Eye, FlaskConical, History, LogOut, Menu, Settings, Target, X } from 'lucide-react';
+import { Activity, BarChart3, Bell, Briefcase, Eye, History, LogOut, Menu, Target, X } from 'lucide-react';
 import { logout } from '@/lib/auth';
 import { useBotStats } from '@/hooks/useTradeData';
 import TimeDisplay from '@/components/TimeDisplay';
+import BrokerSwitcher from '@/components/BrokerSwitcher';
 
 const navigation = [
   { name: 'Overview', href: '/dashboard', icon: Activity },
@@ -16,9 +17,7 @@ const navigation = [
   { name: 'Positions', href: '/dashboard/trades', icon: Briefcase },
   { name: 'Trade history', href: '/dashboard/trades/history', icon: History },
   { name: 'Analytics', href: '/dashboard/analytics', icon: BarChart3 },
-  { name: 'Research', href: '/dashboard/research', icon: FlaskConical },
   { name: 'Notifications', href: '/dashboard/notifications', icon: Bell },
-  { name: 'Configuration', href: '/dashboard/config', icon: Settings },
 ];
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
@@ -61,8 +60,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             <span className="terminal-breadcrumb">Workspace <span>/</span> {navigation.find(item => item.href === pathname)?.name ?? 'Trading'}</span>
           </div>
           <div className="min-w-0 flex items-center gap-2 sm:gap-3">
+            <BrokerSwitcher />
             <span className={`terminal-mode ${data?.mode === 'live' ? 'is-live' : ''}`}>{data?.mode?.toUpperCase() ?? 'CONNECTING'}</span>
-            <span className="terminal-status hidden sm:inline">{data?.stale ? 'Worker offline' : data?.running ? 'Engine active' : 'Engine stopped'}</span>
             <TimeDisplay />
           </div>
         </header>

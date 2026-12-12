@@ -2522,3 +2522,160 @@ phase was written. For the approved day-one scope, the current status is:
 | Frontend dashboard implementation | Complete | User walkthrough remains manual |
 | Docker/package/quality gates | Complete | None in repository state; runtime health verified |
 | MT5 Tester / Delta smoke / dashboard walkthrough | Deferred external gates | Requires tester exports, Delta account decision/configuration, and user action |
+
+## TASKS Task 3 — MT5 streaming architecture audit — complete
+
+The required discovery report is recorded in
+`docs/MT5_MARKET_DATA_STREAMING_AUDIT.md`. The current path is HTTP gateway reads →
+worker one-second watchlist refresh → persisted shared state → API watchlist route →
+frontend one-second polling. No WebSocket or persistent MT5 tick socket exists in
+the current repository. The report identifies reusable gateway/watchlist/frontend
+components, latency bottlenecks, compatibility risks, and the smallest safe next
+milestone: tested Python stream primitives before any gateway, MQL5, or frontend
+cutover.
+
+No production streaming code was changed in this discovery slice. No orders were
+placed and no credentials were added.
+
+### TASKS Task 3 — Phase 1 stream primitives — complete
+
+Added `backend/brokers/mt5/gateway/streaming.py` and
+`tests/unit/test_market_data_stream.py`. The pure Python slice validates ticks,
+keeps an independent latest value per symbol, rejects duplicates and older ticks,
+supports subscription snapshots, and bounds slow-client queues with observable
+coalescing drops. It has no MT5/network/database dependency and is not wired into
+execution. RED was confirmed by the missing-module test failure; GREEN passed with
+4 focused tests. Full verification later passed 574 tests with two documented
+skips, Ruff, Mypy, architecture checks, frontend gates, and the frontend container
+rebuild. Gateway WebSocket wiring, MT5 capture, and frontend streaming remain
+pending milestones.
+
+### TASKS Task 4 — broker switch and shared market source — complete for this slice
+
+Added `apps/frontend/src/components/BrokerSwitcher.tsx` to the Overview header.
+It uses the existing persisted `trading_provider` configuration and displays
+source-aware connection status. `useWatchlist` now derives its source from that
+configuration, and the duplicate Watchlist data-source dropdown was removed.
+Worker execution and broker adapters were not changed. Frontend lint, typecheck,
+production build, full tests, and a frontend Docker rebuild passed. The broader
+Task 4 work (complete broker-specific Overview/Positions/Strategies details and
+the close-order 422 investigation) remains a separate pending milestone.
+
+### TASKS Task 4 — MT5 close-order filling regression — complete
+
+Added a regression test in `tests/unit/test_gateway_journal.py` for symbols whose
+MT5 filling-mode bitmask supports `RETURN` only. The close path in
+`backend/brokers/mt5/gateway/orders.py` now reuses the existing `filling_mode`
+policy instead of assuming IOC/FOK. This preserves the gateway boundary and avoids
+the broker-side invalid-filling 422 failure for affected symbols. The focused test,
+Ruff, and Mypy passed; no broker mutation was invoked.
+
+Operational validation of the two existing demo ETHUSD positions was authorized by
+the user. Both close requests were rejected by MT5 with retcode `10027`,
+`AutoTrading disabled by client`. The gateway now logs and returns that exact
+retcode/comment, and does not retry. The positions remain open pending enabling
+AutoTrading in the MT5 terminal client; no new position was opened.
+
+### TASKS Task 3 — Phase 2 gateway WebSocket contract — complete
+
+Added the authenticated `/v1/stream` WebSocket endpoint and protected
+`/v1/stream/metrics` route in `backend/brokers/mt5/gateway/main.py`. Connections
+support symbol subscriptions, initial snapshots, unsubscribe messages, bounded
+queue draining, disconnect cleanup, and stream counters. The endpoint consumes only
+ticks accepted by the pure `TickStream`; it does not capture MT5 ticks, write to the
+database, or execute orders. Protocol-helper and route-registration tests pass.
+
+The Starlette TestClient/`asyncio.run` integration harness segfaults in this
+environment’s Python 3.14 + AnyIO stack during shutdown, so direct ASGI WebSocket
+integration remains an explicitly blocked verification gate rather than an
+unreported pass. Synchronous protocol tests cover token and subscription parsing;
+the existing queue/cache tests cover actual broadcast behavior.
+
+The protocol handler was then moved to
+`backend/brokers/mt5/gateway/streaming_http.py` to keep the gateway application
+factory below the hard architecture file-size limit. Final milestone verification:
+579 tests passed with 2 documented skips, targeted Ruff/Mypy passed, architecture
+checks returned 0 errors, and the rebuilt MT5 gateway container reached healthy
+status. No MT5 capture source or live order path was changed.
+
+## MT5 controlled demo validation — complete with one compatibility gap
+
+Authorized demo-only validation covered gateway health/readiness, account state,
+symbol discovery, alias quotes, metadata, candle retrieval, market BUY, market
+SELL, stale-ticket modify handling, close handling, repeated-close handling, and
+final flat-account verification. BUY and SELL orders were accepted at the minimum
+BTCUSD volume and both were closed successfully. No real-money order was used.
+
+The live check found and fixed a candle alias defect: `BTCUSD#` quotes resolved to
+`BTCUSD`, but candles did not. `backend/brokers/mt5/gateway/reads.py` now applies
+the same broker-symbol resolution to candle reads, with regression coverage in
+`tests/unit/test_gateway_candles.py`.
+
+The MT5 bridge still rejects date-range `history_deals_get` calls with `Invalid
+arguments`; position-specific history calls work. This remains an explicit pending
+compatibility milestone and is not reported as complete. Delta private account and
+positions calls still return 401 while public symbol discovery succeeds.
+
+## Trade history and global broker switcher correction — complete
+
+The empty Trade History screen had two runtime causes: the MT5 bridge rejected
+datetime objects for the date-range history call, and the already-running trading
+worker had stale Delta broker state while the persisted configuration selected MT5.
+The gateway now sends Unix timestamps for the bridge history query, the worker was
+restarted from the persisted MT5 configuration, and the live history sync persisted
+12 closed demo records. No fabricated records or new orders were created by this
+correction.
+
+The broker switcher is now rendered by `DashboardLayout` in the global dashboard
+header rather than only on Overview, so it is visible on Trade History and every
+other dashboard page. The candle alias regression fix and history timestamp fix have
+focused tests. Delta private authentication remains a separate 401 compatibility
+issue; public market-data access is unaffected.
+
+## TASKS Task 5 — trade provenance and null-safe history display — complete
+
+Read the complete `TASKS/tasks.md`, including the Task 4 broker-switch requirements
+and the Task 5–7 acceptance criteria. The history UI now exposes an explicit
+`execution_source` contract: `Manual` for dashboard manual orders, `Bot` for
+legacy/terminal-tagged records without reliable strategy attribution, and
+`Bot (StrategyName)` for strategy-attributed records. The misleading Strategy
+column was replaced with Source, and unavailable historical fields render as
+`N/A` rather than null-like placeholders. Existing nullable backend fields and
+legacy strategy data remain backward-compatible.
+
+The official Delta documentation was checked. The configured endpoint is the
+production India API (`api.india.delta.exchange`), while Delta documents demo
+accounts on the separate India testnet endpoint. A read-only private balance
+probe still returns HTTP 401; no order mutation was attempted. Public market
+data remains available. IP allowlisting alone does not resolve an invalid
+credential/environment/signature mismatch, so Delta private trading remains a
+blocked verification gate pending matching credentials and endpoint.
+
+Verification for this slice: 586 tests passed with 2 documented skips; frontend
+lint, typecheck, and production build passed; Ruff, formatting, mypy, architecture
+checks (0 errors), and diff checks passed. The affected API, trading worker, and
+frontend images rebuilt successfully. The worker required the normal stale
+30-second account-lease expiry after replacement and is now running against MT5;
+no volumes were removed and no order was placed.
+
+## TASK 4 strategy activation and Delta production-account correction — complete
+
+The Strategies page no longer renders a Select Strategy button or any replacement
+selection control. Each strategy card now owns one independent Live switch with
+`Starting`, `Running / Scanning`, `Stopping`, `Stopped`, and `Error` states.
+Activation intent is persisted under `strategy_activation:<name>` and reconciled
+by the worker. Worker restart resets desired-on strategies to `starting` and only
+reports `running` after the worker successfully activates that strategy; switching
+off stops new entries without closing positions or disabling protective management.
+All six Python strategies currently persist as `stopped` by default.
+
+Delta is treated as a real production account, not a demo account. Public Delta
+product and BTCUSD ticker reads were verified from `api.india.delta.exchange`, and
+Delta watchlists no longer fall back to MT5 symbols. Private Delta balance access
+still returns HTTP 401, so no private account/order claims are made and no order
+was submitted. MT5 remains the separate demo gateway.
+
+Verification: 591 tests passed with 2 documented skips; frontend lint, typecheck,
+build, Ruff, formatting, mypy, architecture checks (0 errors), and diff checks
+passed. API, worker, frontend, PostgreSQL, Redis, and MT5 gateway containers are
+running; persistent volumes were preserved.

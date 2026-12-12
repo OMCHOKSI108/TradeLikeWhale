@@ -24,7 +24,7 @@ return (<table className="w-full">
                       <th className="text-left py-3 px-2 text-[var(--terminal-gray-600)] font-medium">Exit Time</th>
                       <th className="text-left py-3 px-2 text-[var(--terminal-gray-600)] font-medium">Duration</th>
                       <th className="text-left py-3 px-2 text-[var(--terminal-gray-600)] font-medium">P&L</th>
-                      <th className="text-left py-3 px-2 text-[var(--terminal-gray-600)] font-medium">Strategy</th>
+                      <th className="text-left py-3 px-2 text-[var(--terminal-gray-600)] font-medium">Source</th>
                       <th className="text-left py-3 px-2 text-[var(--terminal-gray-600)] font-medium">Actions</th>
                     </tr>
                   </thead>
@@ -40,25 +40,25 @@ return (<table className="w-full">
                         </td>
                         <td className="py-3 px-2 text-[var(--terminal-gray-700)]">{trade.volume}</td>
                         <td className="py-3 px-2 text-[var(--terminal-gray-700)] font-mono text-sm">
-                          {trade.open_price && trade.open_price > 0 ? trade.open_price.toFixed(5) : '-'}
+                          {trade.open_price && trade.open_price > 0 ? trade.open_price.toFixed(5) : 'N/A'}
                         </td>
                         <td className="py-3 px-2 text-[var(--terminal-gray-700)] font-mono text-sm">
-                          {trade.close_price ? trade.close_price.toFixed(5) : '-'}
+                          {trade.close_price ? trade.close_price.toFixed(5) : 'N/A'}
                         </td>
                         <td className="py-3 px-2 text-[var(--terminal-gray-700)] text-xs">
-                          {trade.open_time ? formatDateShort(trade.open_time) : '-'}
+                          {trade.open_time ? formatDateShort(trade.open_time) : 'N/A'}
                         </td>
                         <td className="py-3 px-2 text-[var(--terminal-gray-700)] text-xs">
-                          {trade.close_time ? formatDateShort(trade.close_time) : '-'}
+                          {trade.close_time ? formatDateShort(trade.close_time) : 'N/A'}
                         </td>
-                        <td className="py-3 px-2 text-[var(--terminal-gray-700)] text-sm">{formatDuration(trade.duration || 0)}</td>
+                        <td className="py-3 px-2 text-[var(--terminal-gray-700)] text-sm">{trade.duration ? formatDuration(trade.duration) : 'N/A'}</td>
                         <td className="py-3 px-2">
                           <span className={trade.profit >= 0 ? 'text-[var(--terminal-green)] font-semibold' : 'text-[var(--terminal-red)] font-semibold'}>
                             {trade.profit >= 0 ? '+' : ''}${trade.profit.toFixed(2)}
                           </span>
                         </td>
-                        <td className="py-3 px-2 text-[var(--terminal-gray-600)] text-xs truncate max-w-[100px]" title={trade.strategy || '-'}>
-                          {trade.strategy || '-'}
+                        <td className="py-3 px-2 text-[var(--terminal-gray-600)] text-xs truncate max-w-[160px]" title={trade.execution_source}>
+                          {trade.execution_source}
                         </td>
                         <td className="py-3 px-2">
                           <Button

@@ -126,6 +126,9 @@ services:
       VNC_PASSWORD: ${MT5_VNC_PASSWORD:-}
     entrypoint: [/bin/sh, -c]
     command: ["rm -f /opt/wineprefix/drive_c/server && ln -sf /usr/bin/wine /usr/local/bin/wine64 && exec /app/src/main.sh"]
+    ports:
+      - '127.0.0.1:8080:8080'
+      - '127.0.0.1:5901:5901'
     expose:
       - '18812'
     volumes:

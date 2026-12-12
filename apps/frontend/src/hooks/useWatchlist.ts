@@ -19,6 +19,7 @@ export interface WatchlistQuoteItem {
   change?: number | null;
   change_percent?: number | null;
   server_time?: number;
+  market_open?: boolean;
 }
 
 export interface WatchlistResponse {
@@ -43,6 +44,8 @@ export function useWatchlist() {
     queryKey: ['watchlist', source],
     queryFn: async () => (await api.get<WatchlistResponse>('/api/watchlist', { params: { source } })).data,
     refetchInterval: 1000,
+    refetchIntervalInBackground: true,
+    staleTime: 0,
   });
   return { ...query, source, setSource };
 }

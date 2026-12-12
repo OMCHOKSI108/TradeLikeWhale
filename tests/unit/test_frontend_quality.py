@@ -29,6 +29,19 @@ def test_watchlist_labels_follow_selected_data_source():
     assert "Live MT5 quotes" not in summary
 
 
+def test_watchlist_renders_market_status_and_keeps_quotes_polling_in_background():
+    hook = (FRONTEND / "hooks/useWatchlist.ts").read_text()
+    table = (FRONTEND / "app/dashboard/watchlist/_WatchlistPage/WatchlistTable.tsx").read_text()
+    connection = (FRONTEND / "components/ConnectionStatus.tsx").read_text()
+
+    assert "refetchIntervalInBackground: true" in hook
+    assert "market_open" in hook
+    assert "Market closed" in table
+    assert "bg-[var(--terminal-gray-100)]" in table
+    assert "source" in connection
+    assert "/api/watchlist" in connection
+
+
 def test_config_exposes_independent_broker_toggles():
     section = (FRONTEND / "app/dashboard/config/_ConfigPage/ConfigPageSection1.tsx").read_text()
     state = (FRONTEND / "app/dashboard/config/_ConfigPage/useConfigPageState.tsx").read_text()

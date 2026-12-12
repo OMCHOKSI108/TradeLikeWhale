@@ -54,6 +54,7 @@ def _fake_terminal():
 
 def test_reads_quotes_computes_daily_change_and_resolves_aliases(monkeypatch):
     monkeypatch.setattr(reads, "terminal", _fake_terminal)
+    monkeypatch.setattr(reads.time, "time", lambda: 1700000001)
     result = reads.quotes(["EURUSD", "GOLD", "UNKNOWN_SYM"])
     assert len(result) == 3
 
@@ -61,6 +62,7 @@ def test_reads_quotes_computes_daily_change_and_resolves_aliases(monkeypatch):
     assert eur["symbol"] == "EURUSD"
     assert eur["broker_symbol"] == "EURUSD"
     assert eur["available"] is True
+    assert eur["market_open"] is True
     assert eur["bid"] == 1.0854
     assert eur["ask"] == 1.0856
     assert eur["prev_close"] == 1.08
@@ -70,11 +72,22 @@ def test_reads_quotes_computes_daily_change_and_resolves_aliases(monkeypatch):
     assert gold["symbol"] == "GOLD"
     assert gold["broker_symbol"] == "GOLD.i#"
     assert gold["available"] is True
+    assert gold["market_open"] is True
     assert gold["day_open"] == 2650.0
     assert round(gold["change"], 2) == -10.0
     assert round(gold["change_percent"], 2) == -0.38
 
     assert missing == {"symbol": "UNKNOWN_SYM", "available": False}
+
+
+def test_reads_quotes_marks_old_ticks_closed(monkeypatch):
+    monkeypatch.setattr(reads, "terminal", _fake_terminal)
+    monkeypatch.setattr(reads.time, "time", lambda: 1700000301)
+
+    result = reads.quotes(["EURUSD"])[0]
+
+    assert result["available"] is True
+    assert result["market_open"] is False
 
 
 def test_gateway_quotes_endpoint_requires_token_and_returns_quotes(monkeypatch):

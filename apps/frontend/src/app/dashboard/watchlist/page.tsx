@@ -26,7 +26,7 @@ export default function WatchlistPage() {
             </p>
           </div>
           <div className="flex items-center gap-3">
-            <ConnectionStatus />
+            <ConnectionStatus source={source} />
             <Button
               type="button"
               variant="terminal-secondary"

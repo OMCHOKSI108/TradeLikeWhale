@@ -1,4 +1,5 @@
 import math
+import time
 from datetime import UTC, datetime, timedelta
 
 from backend.brokers.mt5.gateway.session import lock, terminal
@@ -96,6 +97,9 @@ def _quote_item(mt5, requested):
         "change": change,
         "change_percent": change_pct,
         "server_time": int(getattr(tick, "time", 0) or 0),
+        "market_open": bool(
+            bid > 0 and ask > 0 and time.time() - int(getattr(tick, "time", 0) or 0) <= 300
+        ),
     }
 
 

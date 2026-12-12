@@ -69,6 +69,7 @@ export function WatchlistTable({ context }: { context: Context }) {
               <tbody className="divide-y divide-[var(--border-subtle)]">
                 {items.map((item) => {
                   const displaySymbol = item.broker_symbol || item.symbol;
+                  const marketOpen = item.available && item.market_open !== false;
                   const { category } = classifySymbol(displaySymbol);
                   const digits = item.digits ?? 5;
                   const tone = changeToneClass(item.change);
@@ -76,12 +77,18 @@ export function WatchlistTable({ context }: { context: Context }) {
                   const negative = (item.change ?? 0) < 0;
 
                   return (
-                    <tr key={item.symbol} className="hover:bg-[var(--bg-hover)]">
+                    <tr
+                      key={item.symbol}
+                      className={marketOpen ? 'hover:bg-[var(--bg-hover)]' : 'bg-[var(--terminal-gray-100)] text-[var(--terminal-gray-500)]'}
+                    >
                       <td className="py-3 px-4">
                         <div className="flex items-center gap-3">
                           <SymbolIcon symbol={displaySymbol} size={30} />
                           <div>
                             <div className="font-semibold text-sm text-[var(--text-primary)]">{displaySymbol}</div>
+                            {!marketOpen && item.available && (
+                              <div className="text-[11px] font-semibold text-[var(--terminal-gray-500)]">Market closed</div>
+                            )}
                             {item.description && item.description !== displaySymbol && (
                               <div className="text-[11px] text-[var(--text-secondary)] font-sans truncate max-w-[200px]">
                                 {item.description}

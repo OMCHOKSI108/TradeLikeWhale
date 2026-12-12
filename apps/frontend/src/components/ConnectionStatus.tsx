@@ -3,7 +3,11 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import { Wifi, WifiOff, AlertCircle } from 'lucide-react';
-import { apiCall } from '@/lib/api';
+import api from '@/lib/api';
+
+interface ConnectionStatusProps {
+  source?: 'mt5' | 'delta';
+}
 
 interface ConnectionStatus {
   status: 'connected' | 'disconnected' | 'checking';
@@ -11,7 +15,7 @@ interface ConnectionStatus {
   error?: string;
 }
 
-export default function ConnectionStatus() {
+export default function ConnectionStatus({ source = 'mt5' }: ConnectionStatusProps) {
   const [connection, setConnection] = useState<ConnectionStatus>({
     status: 'checking',
     lastCheck: new Date(),
@@ -20,12 +24,12 @@ export default function ConnectionStatus() {
   const checkConnection = useCallback(async () => {
     try {
       setConnection(prev => ({ ...prev, status: 'checking' }));
-      const data = await apiCall('GET', '/stats');
-      if (data?.stale) {
+      const { data } = await api.get('/api/watchlist', { params: { source } });
+      if (data?.stale || data?.error) {
         setConnection({
           status: 'disconnected',
           lastCheck: new Date(),
-          error: 'MT5 worker offline or stale',
+          error: data?.error || `${source.toUpperCase()} quote feed is stale`,
         });
         return;
       }
@@ -40,7 +44,7 @@ export default function ConnectionStatus() {
         error: error instanceof Error ? error.message : 'Unknown error',
       });
     }
-  }, []);
+  }, [source]);
 
   useEffect(() => {
     const initialCheck = window.setTimeout(() => {

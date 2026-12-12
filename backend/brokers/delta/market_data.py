@@ -15,6 +15,8 @@ from backend.brokers.delta.constants import TIMEFRAMES
 class DeltaMarketData:
     """Read-only surface mixed into :class:`DeltaBroker`."""
 
+    QUOTE_FRESHNESS_SECONDS = 300
+
     _products: dict[str, dict[str, Any]]
     _request: Any
 
@@ -67,6 +69,11 @@ class DeltaMarketData:
                 close = float(ticker.get("close") or bid)
                 change_percent = float(ticker.get("ltp_change_24h") or 0)
                 previous = close / (1 + change_percent / 100) if change_percent > -100 else close
+                raw_timestamp = float(ticker.get("timestamp") or time.time())
+                server_time = int(
+                    raw_timestamp / 1000 if raw_timestamp > 10_000_000_000 else raw_timestamp
+                )
+                product = self._product(symbol)
                 items.append(
                     {
                         "symbol": symbol,
@@ -82,7 +89,12 @@ class DeltaMarketData:
                         "prev_close": previous,
                         "change": close - previous,
                         "change_percent": change_percent,
-                        "server_time": int(ticker.get("timestamp") or time.time()),
+                        "server_time": server_time,
+                        "market_open": bool(
+                            product.get("state") == "live"
+                            and product.get("trading_status") == "operational"
+                            and time.time() - server_time <= self.QUOTE_FRESHNESS_SECONDS
+                        ),
                     }
                 )
             except (httpx.HTTPError, KeyError, TypeError, ValueError):

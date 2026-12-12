@@ -125,6 +125,9 @@ function compact(value: number): string {
   if (magnitude >= 1_000_000) return `${(magnitude / 1_000_000).toFixed(1)}m`;
   if (magnitude >= 1_000) return `${(magnitude / 1_000).toFixed(1)}k`;
   if (magnitude >= 10) return magnitude.toFixed(0);
+  // Never round a real move down to "0.00": keep significant digits for
+  // sub-0.01 values so a small negative still shows its sign and magnitude.
+  if (magnitude > 0 && magnitude < 0.01) return magnitude.toPrecision(2);
   return magnitude.toFixed(2);
 }
 

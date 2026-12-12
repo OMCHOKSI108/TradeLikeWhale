@@ -6,17 +6,38 @@ import { Button } from '@/components/ui/button';
 import type { BacktestManifest, BacktestSummary } from '../definitions';
 import { money, number, percent, tone } from '../format';
 
-function kpis(active: BacktestManifest, summary?: BacktestSummary): Array<[string, string]> {
+interface Kpi {
+  label: string;
+  value: string;
+  signed?: number | null;
+}
+
+function kpis(active: BacktestManifest, summary?: BacktestSummary): Kpi[] {
   const metrics = active.metrics;
+  const netProfit = summary?.net_profit ?? metrics?.net_profit;
+  const returnPct = summary?.return_pct ?? metrics?.return_pct;
   return [
-    ['Net P&L', money(summary?.net_profit ?? metrics?.net_profit)],
-    ['Return', percent(summary?.return_pct ?? metrics?.return_pct)],
-    ['Trades', number(summary?.total_trades ?? metrics?.total_trades, 0)],
-    ['Win rate', percent(summary?.win_rate ?? metrics?.win_rate)],
-    ['Profit factor', number(summary?.profit_factor ?? metrics?.profit_factor, 3)],
-    ['Max drawdown', percent(summary?.max_drawdown_pct ?? metrics?.max_drawdown_pct)],
-    ['Sharpe', number(summary?.sharpe, 2)],
-    ['Exposure', percent(summary?.exposure_pct)],
+    { label: 'Net P&L', value: money(netProfit), signed: netProfit },
+    { label: 'Return', value: percent(returnPct), signed: returnPct },
+    { label: 'Trades', value: number(summary?.total_trades ?? metrics?.total_trades, 0) },
+    { label: 'Win rate', value: percent(summary?.win_rate ?? metrics?.win_rate) },
+    { label: 'Profit factor', value: number(summary?.profit_factor ?? metrics?.profit_factor, 3) },
+    {
+      label: 'Max drawdown',
+      value: percent(summary?.max_drawdown_pct ?? metrics?.max_drawdown_pct),
+    },
+    { label: 'Sharpe', value: number(summary?.sharpe, 2) },
+    { label: 'Exposure', value: percent(summary?.exposure_pct) },
+    {
+      label: 'Points captured',
+      value: number(summary?.captured_points, 0),
+      signed: summary?.captured_points,
+    },
+    {
+      label: 'Avg points / trade',
+      value: number(summary?.average_points, 1),
+      signed: summary?.average_points,
+    },
   ];
 }
 
@@ -78,20 +99,20 @@ export function BacktestsSummary({
       </div>
 
       <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {kpis(active, summary).map(([label, value], index) => (
+        {kpis(active, summary).map(kpi => (
           <div
-            key={label}
+            key={kpi.label}
             className="border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3"
           >
             <div className="text-[10px] uppercase tracking-[0.06em] text-[var(--text-muted)]">
-              {label}
+              {kpi.label}
             </div>
             <div
               className={`numeric mt-1 text-sm font-semibold ${
-                index < 2 ? tone(summary?.net_profit) : ''
+                kpi.signed !== undefined ? tone(kpi.signed) : ''
               }`}
             >
-              {value}
+              {kpi.value}
             </div>
           </div>
         ))}

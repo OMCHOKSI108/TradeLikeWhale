@@ -171,7 +171,10 @@ step. On the **Strategies** page header, click **Stored backtests →**. Each ru
 appears there once per fee regime; open one to inspect its summary, equity
 curve, month-wise heatmap, year-wise and day-of-week breakdowns, every trade and
 the Markdown report. The heatmap can switch between net P&L and captured
-points; the year and weekday cards show both.
+points; the year and weekday cards show both. Negative points stay negative
+everywhere (summary KPI, cards, trades table): values are never clamped to zero,
+and each side of the heatmap is scaled independently so losing months remain
+visible.
 
 The API reuses the existing backtest routes:
 

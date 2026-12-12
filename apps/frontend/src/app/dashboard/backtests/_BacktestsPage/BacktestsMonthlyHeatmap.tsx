@@ -15,11 +15,13 @@ function shade(value: number, peak: number): { backgroundColor: string } | undef
 
 export function BacktestsMonthlyHeatmap({ matrix }: { matrix: MonthMatrix }) {
   const [metric, setMetric] = useState<BreakdownMetric>('net');
-  const peak = Math.max(
+  const values = matrix.years.flatMap(year => matrix.cells[year].map(cell => cell[metric]));
+  // Scale the two sides independently so a strong positive year cannot wash
+  // out negative months (and vice versa).  Negative values are never clamped.
+  const positivePeak = Math.max(1, ...values.filter(value => value > 0));
+  const negativePeak = Math.max(
     1,
-    ...matrix.years.flatMap(year =>
-      matrix.cells[year].map(cell => Math.abs(cell[metric])),
-    ),
+    ...values.filter(value => value < 0).map(value => Math.abs(value)),
   );
 
   return (
@@ -91,7 +93,7 @@ export function BacktestsMonthlyHeatmap({ matrix }: { matrix: MonthMatrix }) {
                             cell.net,
                             'net',
                           )}, ${compactValue(cell.points, 'points')}`}
-                          style={shade(value, peak)}
+                          style={shade(value, value < 0 ? negativePeak : positivePeak)}
                           className={`numeric min-w-[48px] rounded px-1 py-2 text-center ${
                             cell.trades ? '' : 'text-[var(--text-muted)]'
                           }`}

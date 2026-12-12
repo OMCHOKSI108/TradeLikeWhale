@@ -45,6 +45,8 @@ def test_detail_exposes_summary_trades_and_downsampled_equity(tmp_path, monkeypa
     assert len(detail["trades"]) == 2
     assert detail["trades"][0]["points"] == pytest.approx(200.0)
     assert detail["trades"][1]["points"] == pytest.approx(-100.0)
+    assert detail["summary"]["captured_points"] == pytest.approx(100.0)
+    assert detail["summary"]["average_points"] == pytest.approx(50.0)
     assert detail["trades"][1]["balance_after"] == pytest.approx(10086.0)
     assert [point["balance"] for point in detail["equity"]] == [10000.0, 10050.0, 10100.0]
     assert detail["extremes"]["best_trade"]["id"] == "T000001"
@@ -58,6 +60,7 @@ def test_detail_derives_points_for_legacy_trade_csvs(tmp_path, monkeypatch):
 
     assert detail["trades"][0]["points"] == pytest.approx(200.0)
     assert detail["trades"][1]["points"] == pytest.approx(-100.0)
+    assert detail["summary"]["captured_points"] == pytest.approx(100.0)
 
 
 def test_missing_root_yields_no_runs(tmp_path, monkeypatch):

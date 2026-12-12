@@ -118,6 +118,8 @@ export interface BacktestSummary {
   final_equity: number;
   net_profit: number;
   return_pct: number;
+  captured_points?: number | null;
+  average_points?: number | null;
   gross_profit: number;
   gross_loss: number;
   commission: number;

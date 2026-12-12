@@ -51,3 +51,20 @@ def test_backtests_page_breaks_results_down_by_month_year_and_weekday():
     assert "MONTH_LABELS" in analytics and "WEEKDAY_LABELS" in analytics
     assert "capturedPoints" in analytics
     assert "points?" in definitions
+
+
+def test_negative_points_are_shown_not_clamped_to_zero():
+    summary = SUMMARY.read_text()
+    table = (
+        ROOT / "apps/frontend/src/app/dashboard/backtests/_BacktestsPage/BacktestsTradesTable.tsx"
+    ).read_text()
+    heatmap = (
+        ROOT
+        / "apps/frontend/src/app/dashboard/backtests/_BacktestsPage/BacktestsMonthlyHeatmap.tsx"
+    ).read_text()
+
+    assert "Points captured" in summary
+    assert "Average points" in summary or "Avg points" in summary
+    assert "{ label: 'Points', numeric: true }" in table
+    assert "negativePeak" in heatmap
+    assert "Math.max(0" not in heatmap

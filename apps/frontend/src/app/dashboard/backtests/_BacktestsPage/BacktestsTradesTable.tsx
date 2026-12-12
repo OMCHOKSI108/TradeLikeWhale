@@ -18,6 +18,7 @@ const COLUMNS: Array<{ label: string; sort?: TradeSort; numeric?: boolean }> = [
   { label: 'Gross', numeric: true },
   { label: 'Costs', numeric: true },
   { label: 'Net', sort: 'net_pnl', numeric: true },
+  { label: 'Points', numeric: true },
   { label: 'Balance', sort: 'balance_after', numeric: true },
   { label: 'Reason' },
   { label: 'Bars', sort: 'bars_held', numeric: true },
@@ -136,6 +137,9 @@ export function BacktestsTradesTable({
                     <td className="p-2 text-right">{money(trade.costs ?? trade.commission)}</td>
                     <td className={`p-2 text-right font-semibold ${tone(trade.net_pnl)}`}>
                       {money(trade.net_pnl)}
+                    </td>
+                    <td className={`p-2 text-right ${tone(trade.points)}`}>
+                      {number(trade.points, 2)}
                     </td>
                     <td className="p-2 text-right">{money(trade.balance_after)}</td>
                     <td className="p-2">{trade.exit_reason ?? '—'}</td>

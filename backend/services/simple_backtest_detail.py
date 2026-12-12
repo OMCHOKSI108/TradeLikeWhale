@@ -135,6 +135,16 @@ def _summary(
     }
 
 
+def _point_totals(trades: list[dict[str, Any]]) -> dict[str, float]:
+    """Signed captured points, never clamped at zero."""
+    values = [float(trade["points"]) for trade in trades]
+    total = round(sum(values), 8)
+    return {
+        "captured_points": total,
+        "average_points": round(total / len(values), 8) if values else 0.0,
+    }
+
+
 def _extremes(trades: list[dict[str, Any]]) -> dict[str, Any]:
     if not trades:
         return {}
@@ -158,9 +168,11 @@ def simple_detail(run_id: str) -> dict[str, Any]:
         float(manifest["metrics"].get("initial_balance") or 0.0),
     )
     trades = _trades(directory, manifest, profile)
+    summary = _summary(manifest, block, abs_dd, pct_dd)
+    summary.update(_point_totals(trades))
     return {
         "manifest": manifest,
-        "summary": _summary(manifest, block, abs_dd, pct_dd),
+        "summary": summary,
         "equity": equity,
         "yearly": [],
         "daily": [],

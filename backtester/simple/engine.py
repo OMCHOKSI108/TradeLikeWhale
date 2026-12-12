@@ -64,20 +64,6 @@ def run_simple(
         signals[decision.action] = signals.get(decision.action, 0) + 1
 
         if pending is not None:
-            if position is not None and position.side != pending.side:
-                trade, cash = close_position(
-                    position,
-                    raw_exit=open_,
-                    time=time,
-                    bar=i,
-                    reason="SIGNAL",
-                    costs=costs,
-                    settings=settings,
-                    trade_number=len(trades) + 1,
-                )
-                balance += cash
-                trades.append(trade)
-                position = None
             if position is None:
                 volume = volume_for(settings, balance, pending.sl_distance)
                 fill = costs.fill_price(pending.side, open_, entering=True)
@@ -181,9 +167,14 @@ def run_simple(
 
         sl_distance = decision.sl_distance or 0.0
         tp_distance = decision.tp_distance or 0.0
-        if i < last and decision.is_entry and sl_distance > 0 and tp_distance > 0:
-            if position is None or position.side != decision.action:
-                pending = PendingOrder(decision.action, sl_distance, tp_distance, i)
+        if (
+            i < last
+            and position is None
+            and decision.is_entry
+            and sl_distance > 0
+            and tp_distance > 0
+        ):
+            pending = PendingOrder(decision.action, sl_distance, tp_distance, i)
 
     return SimpleResult(trades, snapshots, rejections, signals)
 

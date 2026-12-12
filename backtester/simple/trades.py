@@ -71,6 +71,11 @@ class SimpleTrade:
         """Alias expected by ``backtester.metrics.compute_metrics``."""
         return self.net_pnl
 
+    @property
+    def funding_cost(self) -> float:
+        """Alias expected by ``backtester.metrics.compute_metrics``."""
+        return self.funding
+
 
 def write_trades(trades: list[SimpleTrade], path: Path) -> None:
     """Write a deterministic CSV, header included even when there are no trades."""

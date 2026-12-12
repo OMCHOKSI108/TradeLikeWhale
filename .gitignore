@@ -47,3 +47,6 @@ reports/portfolio_*/portfolio_drawdown.csv
 # intentionally preserved until the hash/regeneration migration is approved.
 data/
 reports/
+
+# Simple backtester runs are reproducible from a command; keep them untracked.
+simple_backtests/

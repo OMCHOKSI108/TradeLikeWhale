@@ -69,18 +69,30 @@ def load_series(
     start: str | None = None,
     end: str | None = None,
     minimum: int = 210,
+    path: str | Path | None = None,
+    source: str = "csv",
 ) -> Series:
-    """Load one validated series and expose its provenance."""
+    """Load one validated series and expose its provenance.
+
+    ``path`` selects an explicit CSV, which is how a per-strategy runner takes
+    the caller's own file.  Without it the clean in-repo candidates are used.
+    """
     timeframe_seconds(timeframe)
     canonical = canonical_symbol(symbol)
     root = Path(data_dir)
     chosen: tuple[Path, str] | None = None
-    for path, source in _candidates(canonical, timeframe, root):
-        if path.is_file():
-            chosen = (path, source)
-            break
+    if path is not None:
+        explicit = Path(path)
+        if not explicit.is_file():
+            raise DataUnavailable(f"CSV not found: {explicit}")
+        chosen = (explicit, source)
+    else:
+        for candidate, label in _candidates(canonical, timeframe, root):
+            if candidate.is_file():
+                chosen = (candidate, label)
+                break
     if chosen is None:
-        tried = [str(path) for path, _ in _candidates(canonical, timeframe, root)]
+        tried = [str(candidate) for candidate, _ in _candidates(canonical, timeframe, root)]
         raise DataUnavailable(f"No historical data for {canonical}/{timeframe}. Looked in: {tried}")
     path, source = chosen
     raw = pd.read_csv(path)

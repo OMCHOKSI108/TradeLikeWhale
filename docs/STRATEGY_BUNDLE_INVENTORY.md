@@ -19,6 +19,12 @@ These bundles contain the preserved JSON contract and are discoverable through
 Their v2 YAML metadata, Python runtime references, and compatibility artifact
 status are validated by `tests/unit/test_strategy_yaml_registry.py`.
 
+Each bundle also exposes a runnable CSV backtest entry at
+`strategies/<Name>/python/backtest.py`. The file fixes the bundle id and
+defaults, then delegates to `backtester.simple.strategy_cli`; decision logic and
+hyperparameters stay in the bundle's canonical implementation and
+`default.json`. See `docs/SIMPLE_BACKTEST.md`.
+
 ## Top-level strategy bundles (6)
 
 `LuxAlgoV1` is not a strategy bundle. Its preserved MQL5 source is archived under

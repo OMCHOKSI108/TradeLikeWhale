@@ -39,6 +39,7 @@ class RunRequest:
     data_dir: str = "data"
     output: str = "simple_backtests"
     parameters: dict[str, Any] | None = None
+    csv: str | None = None
 
 
 @dataclass(slots=True)
@@ -55,6 +56,7 @@ def _settings(
     contract: Contract,
     regime: CostProfile,
     risk_percent: float,
+    min_history: int,
 ) -> EngineSettings:
     return EngineSettings(
         symbol=series.symbol,
@@ -66,6 +68,7 @@ def _settings(
         lot=request.lot,
         risk_percent=risk_percent,
         contract=contract,
+        min_history=min_history,
     )
 
 
@@ -78,6 +81,7 @@ def run_simple(request: RunRequest) -> RunOutcome:
         data_dir=request.data_dir,
         start=request.start,
         end=request.end,
+        path=request.csv,
     )
     decider = build_decider(request.strategy, parameters)
     prepared = decider.prepare(series.frame)
@@ -93,13 +97,15 @@ def run_simple(request: RunRequest) -> RunOutcome:
         "strategy": request.strategy,
         "symbol": series.symbol,
         "timeframe": series.timeframe,
+        "data_source": series.source,
+        "data_path": series.path,
         "data_sha256": series.sha256,
         "rows": series.rows,
         "start": series.start,
         "end": series.end,
         "parameters": parameters,
         "sizing": [request.sizing, request.lot, risk_percent, request.initial_balance],
-        "code_hash": code_hash(),
+        "code_hash": code_hash(strategy=request.strategy),
     }
     run_id = make_run_id(fingerprint)
     directory = (
@@ -110,7 +116,14 @@ def run_simple(request: RunRequest) -> RunOutcome:
     stem = f"{series.symbol}_{series.timeframe}"
 
     for profile in profiles:
-        settings = _settings(request, series, contract, profile, risk_percent)
+        settings = _settings(
+            request,
+            series,
+            contract,
+            profile,
+            risk_percent,
+            getattr(decider, "min_history", 200),
+        )
         result = run_engine(prepared, decider, settings, profile)
         trades_file = f"trades_{stem}_{profile.profile}.csv"
         write_trades(result.trades, directory / trades_file)

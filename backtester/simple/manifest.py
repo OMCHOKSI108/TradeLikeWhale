@@ -15,7 +15,13 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
-CODE_ROOTS = ("backtester/simple", "strategies/TrendlineBreakTrendVol/python")
+CODE_ROOTS = ("backtester/simple",)
+CODE_FILES = (
+    "backend/core/strategies/parameters.py",
+    "strategies/adapters.py",
+    "strategies/registry.py",
+    "strategies/runtime.py",
+)
 ENGINE_VERSION = "simple-v1"
 
 
@@ -23,13 +29,36 @@ def repo_root() -> Path:
     return Path(__file__).resolve().parents[2]
 
 
-def code_hash(root: Path | None = None) -> str:
+def _code_roots(strategy: str | None) -> list[str]:
+    roots = [*CODE_ROOTS, "backend/core/indicators"]
+    if strategy is None:
+        roots.append("strategies/TrendlineBreakTrendVol/python")
+    else:
+        roots.append(f"strategies/{strategy}/python")
+        if strategy != "TrendlineBreakTrendVol":
+            # The shared ensemble bundles delegate to this canonical module.
+            roots.append("strategies/EnsembleBestStrategy/python")
+    return list(dict.fromkeys(roots))
+
+
+def code_hash(root: Path | None = None, strategy: str | None = None) -> str:
     """Hash every source file the run depends on, in stable path order."""
     base = root or repo_root()
     digest = hashlib.sha256()
-    for relative in CODE_ROOTS:
-        for path in sorted((base / relative).rglob("*.py")):
+    for relative in _code_roots(strategy):
+        folder = base / relative
+        if not folder.is_dir():
+            continue
+        for path in sorted(folder.rglob("*.py")):
+            if "__pycache__" in path.parts:
+                continue
             digest.update(path.relative_to(base).as_posix().encode())
+            digest.update(b"\0")
+            digest.update(path.read_bytes())
+    for relative in CODE_FILES:
+        path = base / relative
+        if path.is_file():
+            digest.update(relative.encode())
             digest.update(b"\0")
             digest.update(path.read_bytes())
     return "sha256:" + digest.hexdigest()
@@ -112,7 +141,7 @@ def manifest(
             for regime in regimes
         ],
         "split": split,
-        "code_hash": code_hash(),
+        "code_hash": code_hash(strategy=getattr(request, "strategy", None)),
         "git_commit": git_commit(),
         "git_dirty": git_dirty(),
     }

@@ -1,0 +1,152 @@
+"""Shared command line for per-strategy CSV backtests.
+
+Every bundle exposes ``python -m strategies.<Name>.python.backtest``, which
+fixes the bundle id and delegates here.  ``python -m backtester.simple`` uses
+the same parser with an explicit ``--strategy``.
+
+Hyperparameters are not embedded in this file: they are resolved from the
+bundle's ``strategy.yaml`` and ``default.json`` (see
+``backtester.simple.bundle.load_parameters``) and can be overridden with
+``--parameters``.  ``--list-params`` prints exactly what a run would use.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+from typing import Any
+
+from backtester.simple.bundle import load_parameters
+from backtester.simple.runner import RunOutcome, RunRequest, run_simple
+
+
+def add_common(
+    parser: argparse.ArgumentParser, *, symbol: str, timeframe: str
+) -> argparse.ArgumentParser:
+    parser.add_argument(
+        "--csv",
+        help=(
+            "CSV file with open/high/low/close/volume columns and a ts, time, or time_utc column"
+        ),
+    )
+    parser.add_argument("--symbol", default=symbol, help="Contract symbol, e.g. XAUUSD or BTCUSD")
+    parser.add_argument("--timeframe", "--tf", dest="timeframe", default=timeframe)
+    parser.add_argument("--start", "--from", dest="start", help="Inclusive start date/time (UTC)")
+    parser.add_argument("--end", "--to", dest="end", help="Inclusive end date/time (UTC)")
+    parser.add_argument(
+        "--split", help="Chronological boundary; metrics are reported for train and test"
+    )
+    parser.add_argument("--initial-balance", type=float, default=10_000.0)
+    parser.add_argument("--sizing", choices=["fixed", "risk_percent"], default="risk_percent")
+    parser.add_argument("--lot", type=float, default=0.01)
+    parser.add_argument("--risk-percent", type=float)
+    parser.add_argument("--data-dir", default="data")
+    parser.add_argument("--output", default="simple_backtests")
+    parser.add_argument(
+        "--parameters",
+        help="JSON object or path to JSON overrides for the symbol's hyperparameters",
+    )
+    parser.add_argument(
+        "--list-params",
+        action="store_true",
+        help="Print the resolved hyperparameters for this symbol and exit",
+    )
+    return parser
+
+
+def build_parser(
+    *,
+    prog: str,
+    strategy_id: str | None = None,
+    symbol: str = "XAUUSD",
+    timeframe: str = "15min",
+    include_strategy: bool = False,
+) -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog=prog,
+        description="Deterministic backtest that shares the live strategy decision code",
+    )
+    if include_strategy:
+        parser.add_argument("--strategy", default=strategy_id or "TrendlineBreakTrendVol")
+    return add_common(parser, symbol=symbol, timeframe=timeframe)
+
+
+def _parameters(value: str | None) -> dict[str, Any] | None:
+    if not value:
+        return None
+    path = Path(value)
+    text = path.read_text() if path.is_file() else value
+    payload = json.loads(text)
+    if not isinstance(payload, dict):
+        raise SystemExit("--parameters must be a JSON object")
+    return payload
+
+
+def summary(outcome: RunOutcome) -> str:
+    data = outcome.series.meta()
+    lines = [
+        f"run {outcome.run_id}  ({data['rows']:,} bars, {data['start']} -> {data['end']})",
+        f"data {data['path']}  source={data['source']}",
+    ]
+    for block in outcome.blocks:
+        metrics = block["metrics"]
+        lines.append(
+            f"{block['profile']:<5} net={metrics['net_profit']:>12.2f} "
+            f"pf={metrics['profit_factor']} trades={metrics['total_trades']:>5} "
+            f"maxdd={metrics['max_drawdown_pct']:.2f}%  -> {block['trades_file']}"
+        )
+    lines.append(f"wrote {outcome.directory}")
+    return "\n".join(lines)
+
+
+def execute(strategy_id: str, args: argparse.Namespace) -> int:
+    overrides = _parameters(args.parameters)
+    if args.list_params:
+        parameters = load_parameters(strategy_id, args.symbol, overrides)
+        payload = {
+            "strategy": strategy_id,
+            "symbol": args.symbol,
+            "timeframe": args.timeframe,
+            "parameters": parameters,
+        }
+        print(json.dumps(payload, indent=2, sort_keys=True, default=str))
+        return 0
+    request = RunRequest(
+        strategy=strategy_id,
+        symbol=args.symbol,
+        timeframe=args.timeframe,
+        start=args.start,
+        end=args.end,
+        split=args.split,
+        initial_balance=args.initial_balance,
+        sizing=args.sizing,
+        lot=args.lot,
+        risk_percent=args.risk_percent,
+        data_dir=args.data_dir,
+        output=args.output,
+        parameters=overrides,
+        csv=args.csv,
+    )
+    print(summary(run_simple(request)))
+    return 0
+
+
+def main(
+    strategy_id: str,
+    argv: list[str] | None = None,
+    *,
+    symbol: str = "XAUUSD",
+    timeframe: str = "15min",
+    prog: str | None = None,
+) -> int:
+    parser = build_parser(
+        prog=prog or f"python -m strategies.{strategy_id}.python.backtest",
+        strategy_id=strategy_id,
+        symbol=symbol,
+        timeframe=timeframe,
+    )
+    return execute(strategy_id, parser.parse_args(argv))
+
+
+__all__ = ["add_common", "build_parser", "execute", "main", "summary"]

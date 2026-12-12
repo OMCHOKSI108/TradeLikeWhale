@@ -2,14 +2,25 @@
 
 Only the per-bar decisions are shared.  Execution (fills, costs, stops) lives in
 the simple engine so it can be audited without the live worker's broker state.
+
+Every registered bundle is supported:
+
+* ``TrendlineBreakTrendVol`` has its own ATR engine and uses ``decide_prepared``.
+* The other bundles share the ensemble runtime and are driven through its
+  ``prepare``/``signal``/``decide`` surface.
+
+Nothing here re-implements a strategy.  A dedicated adapter is only necessary
+when a bundle exposes a decision surface these two adapters cannot describe.
 """
 
 from __future__ import annotations
 
+import math
 from typing import Any
 
 import pandas as pd
 
+from backtester.signals import warmup_bars
 from backtester.simple.decision import Decision, from_runtime
 from strategies.TrendlineBreakTrendVol.python.signals import prepare
 from strategies.TrendlineBreakTrendVol.python.strategy_v1 import TrendlineStrategy
@@ -24,6 +35,7 @@ class TrendlineDecider:
     """Thin adapter over ``TrendlineStrategy`` (the class the worker builds)."""
 
     strategy_id = "TrendlineBreakTrendVol"
+    min_history = MIN_HISTORY
 
     def __init__(self, parameters: dict[str, Any]) -> None:
         self.runtime = TrendlineStrategy(parameters)
@@ -48,13 +60,72 @@ class TrendlineDecider:
         return from_runtime(self.runtime.decide(frame))
 
 
-def build_decider(strategy_id: str, parameters: dict[str, Any]) -> TrendlineDecider:
-    if strategy_id != TrendlineDecider.strategy_id:
+class EnsembleDecider:
+    """Adapter over any bundle runtime with ``prepare``/``signal``/``decide``."""
+
+    def __init__(self, strategy_id: str, parameters: dict[str, Any]) -> None:
+        from strategies.runtime import build_strategy
+
+        self.strategy_id = strategy_id
+        self.parameters = dict(parameters or {})
+        self.runtime = build_strategy(strategy_id, self.parameters)
+        self.warmup = warmup_bars(self.parameters)
+        self.min_history = self.warmup
+        self.sl_atr = float(self.parameters.get("sl_atr", 1.5))
+        self.tp_atr = float(self.parameters.get("tp_atr", 2.0))
+
+    def prepare(self, frame: pd.DataFrame) -> pd.DataFrame:
+        """The bundle's own indicator preparation, run exactly once."""
+        prepared = self.runtime.prepare(frame.copy())
+        prepared["ts"] = pd.to_datetime(prepared["ts"], utc=True)
+        return prepared.sort_values("ts", kind="mergesort").reset_index(drop=True)
+
+    def at(self, prepared: pd.DataFrame, index: int) -> Decision:
+        """Evaluate closed bar ``index`` using the bundle's ``signal`` method."""
+        if index < 0 or index >= len(prepared):
+            raise IndexError(f"bar {index} outside prepared frame of {len(prepared)}")
+        if index < self.warmup:
+            return Decision("HOLD")
+        bar = prepared.iloc[index]
+        atr = float(bar.get("atr", 0.0) or 0.0)
+        if not math.isfinite(atr) or atr <= 0:
+            return Decision("HOLD")
+        action, _ = self.runtime.signal(bar)
+        if action not in {"BUY", "SELL"}:
+            # The live runtime returns a bare HOLD payload, so the adapter must
+            # not attach an ATR to it; parity compares the whole Decision.
+            return Decision("HOLD")
+        return Decision(action, atr, self.sl_atr * atr, self.tp_atr * atr)
+
+    def live(self, frame: pd.DataFrame) -> Decision:
+        """The exact call the worker makes; ``frame`` ends with the forming bar."""
+        return from_runtime(self.runtime.decide(frame))
+
+
+def build_decider(
+    strategy_id: str, parameters: dict[str, Any]
+) -> TrendlineDecider | EnsembleDecider:
+    """Return the adapter for a registered bundle.
+
+    ``TrendlineBreakTrendVol`` keeps its dedicated adapter.  Every other
+    registered bundle shares the ensemble runtime, so ``build_strategy`` is the
+    single source of truth for their decision code.
+    """
+    from strategies.registry import names
+
+    registered = names()
+    if strategy_id not in registered:
         raise ValueError(
-            f"Simple backtests currently support {TrendlineDecider.strategy_id} only; "
-            f"add an adapter for {strategy_id!r} in backtester/simple/strategies.py"
+            f"Unknown strategy {strategy_id!r}; registered bundles: {', '.join(registered)}"
         )
-    return TrendlineDecider(parameters)
+    if strategy_id == TrendlineDecider.strategy_id:
+        return TrendlineDecider(parameters)
+    return EnsembleDecider(strategy_id, parameters)
 
 
-__all__ = ["MIN_HISTORY", "TrendlineDecider", "build_decider"]
+__all__ = [
+    "MIN_HISTORY",
+    "EnsembleDecider",
+    "TrendlineDecider",
+    "build_decider",
+]

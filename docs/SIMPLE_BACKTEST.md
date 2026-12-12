@@ -10,28 +10,51 @@ never places, modifies or closes an order.
 
 ## Run it
 
+Every registered bundle has its own runnable entry point. It accepts a CSV, a
+date range, and that bundle's own hyperparameters:
+
 ```bash
-python -m backtester.simple \
-  --strategy TrendlineBreakTrendVol \
+python -m strategies.TrendlineBreakTrendVol.python.backtest \
+  --csv data/mt5/history_2016_2026/XAUUSD/15min.csv \
   --symbol XAUUSD --timeframe 15min \
-  --start 2022-05-04 --end 2026-12-01 \
+  --from 2022-05-04 --to 2026-12-01 \
   --split 2025-01-01
 ```
 
-Defaults: `XAUUSD` / `15min`, risk-percent sizing at the bundle's own
-`risk_percent`, `$10,000` start, output under `simple_backtests/`. Both fee
-regimes always run; `--split` adds chronological train/test metrics.
+| Bundle | Entry point | Defaults |
+| --- | --- | --- |
+| TrendlineBreakTrendVol | `strategies.TrendlineBreakTrendVol.python.backtest` | XAUUSD 15min |
+| EnsembleBestStrategy | `strategies.EnsembleBestStrategy.python.backtest` | USDJPY 15min |
+| MomentumBreakoutV1 | `strategies.MomentumBreakoutV1.python.backtest` | EURUSD 15min |
+| OptimizedUSDBest | `strategies.OptimizedUSDBest.python.backtest` | USDJPY 15min |
+| ScalpingProV2 | `strategies.ScalpingProV2.python.backtest` | EURUSD 15min |
+| TrendFollowerDCA | `strategies.TrendFollowerDCA.python.backtest` | BTCUSD 1hr |
 
-Useful flags: `--tf`, `--from/--start`, `--to/--end`, `--initial-balance`,
-`--sizing fixed|risk_percent`, `--lot`, `--risk-percent`, `--data-dir`,
-`--output`, and `--parameters` (a JSON object or a path to one) to override the
-bundle's hyperparameters explicitly.
+`python -m backtester.simple --strategy <Name>` is the same path with an
+explicit strategy. Without `--csv` the clean in-repo series is selected.
+
+Hyperparameters are read from the bundle's `strategy.yaml` and `default.json`
+for the chosen symbol, in the same order the worker applies them. They are not
+copied into the runner. `--list-params` prints exactly what a run would use, and
+`--parameters` (a JSON object or a path to one) overrides individual keys
+explicitly.
+
+Defaults: risk-percent sizing at the bundle's own `risk_percent`, `$10,000`
+start, output under `simple_backtests/`. Both fee regimes always run; `--split`
+adds chronological train/test metrics.
+
+Useful flags: `--csv`, `--tf`, `--from/--start`, `--to/--end`,
+`--initial-balance`, `--sizing fixed|risk_percent`, `--lot`, `--risk-percent`,
+`--data-dir`, `--output`, `--parameters`, and `--list-params`.
 
 ## Method
 
 1. **One decision code path.** `TrendlineDecider.at()` calls the same
    `TrendlineStrategy.decide_prepared()` the worker runs; `live()` calls
-   `decide()` for the parity test. Execution rules live only in this module.
+   `decide()` for the parity test. The ensemble bundles are driven through the
+   same `prepare`/`signal`/`decide` surface their live runtime exposes, so the
+   preset names share one implementation instead of five drifting copies.
+   Execution rules live only in this module.
 2. **Closed bars only.** A decision at bar `i` uses no row after `i`. The
    truncation-invariance test re-prepares `frame[:i+1]` and requires the same
    decision.
@@ -50,17 +73,24 @@ bundle's hyperparameters explicitly.
 
 ## Data selection
 
-`load_series` prefers, in order:
+An explicit `--csv` wins. Otherwise `load_series` prefers, in order:
 
 1. `data/mt5/history_2016_2026/<SYMBOL>/<tf>.csv` (clean MT5 download),
 2. `data/mt5/<SYMBOL>/<tf>.csv`,
 3. `data/delta/<SYMBOL>/<tf>.csv`,
 4. `data/<tf>_time/<SYMBOL>_<tf>.csv` and its `#` alias.
 
-The chosen path, source label, row count, first/last timestamp and file SHA-256
-are written into the report and manifest. Missing data raises instead of being
-synthesised. `BTCEUR`-style or unverified symbols fail loudly because
-`backtester/contract_specs.py` has the only accepted point/contract values.
+An explicit CSV is recorded with `source: "csv"` so it is never confused with
+the in-repo series. The chosen path, source label, row count, first/last
+timestamp and file SHA-256 are written into the report and manifest. Missing
+data raises instead of being synthesised.
+
+Contract metadata comes from
+`backtester/contract_specs.py` (the research-verified XAUUSD and crypto
+contracts). FX pairs use the repository's existing `backtester/specs.py`
+conventions (100,000-unit lots, 1% margin) and the paper broker's digit
+convention. The verified registry is not widened for them, because its
+membership also gates the trendline and PDHL research jobs.
 
 ## Fee regimes
 
@@ -107,15 +137,22 @@ funding, costs, net_pnl, exit_reason, bars_held`.
 
 ## Adding a strategy
 
-Create an adapter in `backtester/simple/strategies.py` that:
+A registered bundle is picked up automatically: `build_decider` resolves it
+through `strategies.registry`, and `EnsembleDecider` drives any runtime that
+exposes `prepare`/`signal`/`decide`. To add one:
 
-- subclasses nothing, exposes `strategy_id`, and wraps the bundle's live class;
-- implements `prepare(frame)` once per run and `at(prepared, i)` per bar by
-  delegating to the bundle's pure per-bar function;
-- returns `backtester.simple.decision.Decision` (never a broker call, never an
-  order), with positive `sl_distance`/`tp_distance` on entries.
+1. add the bundle under `strategies/<Name>/` with `strategy.yaml`,
+   `default.json`, and its canonical `python/` implementation;
+2. add `strategies/<Name>/python/backtest.py` that calls
+   `backtester.simple.strategy_cli.main` with the bundle id and defaults
+   (copy an existing one of the six);
+3. only if the bundle exposes a different decision surface, add a dedicated
+   adapter in `backtester/simple/strategies.py` that returns
+   `backtester.simple.decision.Decision` with positive `sl_distance` and
+   `tp_distance` on entries.
 
-Then extend `build_decider`. Nothing else in the engine changes.
+Nothing in the engine changes, and the live and backtest decisions remain one
+code path.
 
 ## Known limits
 

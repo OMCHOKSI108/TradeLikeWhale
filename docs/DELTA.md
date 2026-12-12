@@ -27,6 +27,12 @@ target as Delta bracket prices. Delta order size is an integer number of
 contracts, unlike MT5 lots. Set the application lot size to a valid contract
 count for the selected product.
 
+Minimum lot sizes and the round-trip fee per product are tabulated in
+`docs/DELTA_LOTS_AND_FEES.md`. One lot is one contract, the minimum order is one
+contract, and commission is charged per side plus 18% GST, so a round trip costs
+roughly twice the advertised taker rate. Regenerate that page from `/v2/products`
+and `/v2/tickers` when the catalogue changes.
+
 The worker treats network timeouts after an order submission as `unknown` and
 stops for reconciliation. Reconciliation uses Delta's client order ID endpoint.
 The configured Delta account is treated as a real production account. Keep live

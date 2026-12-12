@@ -45,8 +45,10 @@ class SimpleTrade:
 
     ``points`` is the signed raw price move in the contract's points, so trades
     on different symbols can be compared and totalled without mixing lot sizes.
-    It is deliberately computed from the raw prices: the fee regimes share the
-    same captured points and differ only in costs.
+    It is computed from the raw prices, so it is independent of the costs booked
+    on that trade.  It is not a per-regime constant: different spreads and
+    slippage move the fills, which triggers stops and targets at different bars,
+    so the MT5 and Delta runs can hold different trades.
     """
 
     trade_id: str

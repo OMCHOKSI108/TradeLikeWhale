@@ -159,10 +159,14 @@ funding, costs, net_pnl, exit_reason, bars_held, points`.
 
 `points` is the signed raw price move in the contract's points
 (`(exit_price - entry_price) / contract.point`, negative for a losing short).
-Because it uses raw prices it is identical across the MT5 and Delta fee regimes;
-only the costs differ. Runs written before this column existed are still read:
-the dashboard derives points from the stored prices and the contract's point
-size.
+It is computed from the raw prices, so it is independent of the costs booked on
+that trade. It is not per-regime constant: spread and slippage move the fills, a
+stop on a different bar ends the trade at a different price, and the two regimes
+can therefore hold different trades. Compare the same strategy across regimes by
+trade count and by costs, not by assuming identical point totals.
+
+Runs written before this column existed are still read: the dashboard derives
+points from the stored prices and the contract's point size.
 
 ## Dashboard
 

@@ -28,15 +28,15 @@ from backtester.simple.stops import exit_hit, managed_stop
 from backtester.simple.trades import SimpleTrade
 
 
-def _equity(balance: float, position: OpenPosition | None, mark: float, settings: EngineSettings) -> float:
+def _equity(
+    balance: float, position: OpenPosition | None, mark: float, settings: EngineSettings
+) -> float:
     if position is None:
         return balance
     return balance + unrealized(position, mark, settings.contract) - position.funding
 
 
-def _reject(
-    rejections: list[dict[str, Any]], time: str, bar: int, side: str, reason: str
-) -> None:
+def _reject(rejections: list[dict[str, Any]], time: str, bar: int, side: str, reason: str) -> None:
     rejections.append({"time": time, "bar": bar, "side": side, "reason": reason})
 
 
@@ -160,7 +160,9 @@ def run_simple(
         equity = _equity(balance, position, mark, settings)
         notional = position.quantity * settings.contract.size * mark if position else 0.0
         margin = (
-            position.quantity * settings.contract.size * position.entry_fill
+            position.quantity
+            * settings.contract.size
+            * position.entry_fill
             / settings.contract.leverage
             if position
             else 0.0

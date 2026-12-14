@@ -77,6 +77,18 @@ def test_same_inputs_write_byte_identical_runs(csv_file, tmp_path):
 
     assert first.run_id == second.run_id
     assert first.blocks[0]["metrics"]["total_trades"] > 0
+    assert (
+        first.blocks[0]["canonical_trades_file"]
+        == "MomentumBreakoutV1/trades/momentumbreakoutv1_eurusd_15min_simple_mt5.csv"
+    )
+    assert (
+        first.blocks[1]["canonical_trades_file"]
+        == "MomentumBreakoutV1/trades/momentumbreakoutv1_eurusd_15min_simple_delta.csv"
+    )
+    assert all(
+        (request.output and (tmp_path / "first" / block["canonical_trades_file"]).is_file())
+        for block in first.blocks
+    )
     for path in sorted(first.directory.iterdir()):
         twin = second.directory / path.name
         assert twin.read_bytes() == path.read_bytes(), path.name
@@ -84,6 +96,10 @@ def test_same_inputs_write_byte_identical_runs(csv_file, tmp_path):
 
 @pytest.mark.parametrize("name", names())
 def test_each_bundle_exposes_a_runnable_backtest_entry(name):
+    if name == "Luxalgo":
+        module = importlib.import_module("strategies.Luxalgo.python.luxalgo")
+        assert callable(module.Strategy)
+        return
     module = importlib.import_module(f"strategies.{name}.python.backtest")
 
     assert module.STRATEGY_ID == name

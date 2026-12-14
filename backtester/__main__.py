@@ -13,6 +13,16 @@ def main(argv: list[str] | None = None) -> int:
         from backend.data_feeds.cli import main as fetch_data
 
         return fetch_data(args)
+    if len(args) >= 2 and args[:2] == ["backtest", "Luxalgo"]:
+        from backtester.simple.strategy_cli import main as run_luxalgo
+
+        return run_luxalgo(
+            "Luxalgo",
+            args[2:],
+            symbol="XAUTUSD",
+            timeframe="5min",
+            prog="tlw backtest Luxalgo",
+        )
     if args and args[0] == "backtest":
         args.pop(0)
     return run_cli(args)

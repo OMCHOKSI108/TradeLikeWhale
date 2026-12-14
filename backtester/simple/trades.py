@@ -44,13 +44,11 @@ class SimpleTrade:
     commission and funding; ``net_pnl = gross_pnl - costs``.  The fill prices
     are kept beside them so the arithmetic can be audited without re-running.
 
-    ``points`` is the signed executed price move in the contract's points, so
-    trades on different symbols can be compared and totalled without mixing lot
-    sizes. It is computed from the fill prices, so it reflects spread and
-    slippage paid to execute the trade while remaining independent of lot size
-    and cash fees. It is not a per-regime constant: different costs move the
-    fills, which triggers stops and targets at different bars, so the MT5 and
-    Delta runs can hold different trades.
+    ``points`` is the signed executed price move (``(exit_fill - entry_fill) * direction``),
+    so e.g. a BUY at 4520 exited at 4500 is ``-20.0`` and trades on different
+    symbols can be compared without mixing lot sizes. It is computed from the fill
+    prices, so it reflects spread and slippage paid to execute the trade while
+    remaining independent of lot size and cash fees.
     """
 
     trade_id: str

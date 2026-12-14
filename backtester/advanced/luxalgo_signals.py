@@ -1,10 +1,13 @@
-"""Causal implementation of the supplied LuxAlgo Pine signal logic."""
+"""Signal preparation and Decider adapters for Advanced backtests."""
 
 from __future__ import annotations
+
+import math
 
 import pandas as pd
 
 from backtester.advanced.models import LuxAlgoAdvancedConfig
+from backtester.simple.decision import Decision
 from strategies.TrendlineBreakTrendVol.python import indicators
 
 
@@ -55,4 +58,35 @@ def prepare_luxalgo(frame: pd.DataFrame, config: LuxAlgoAdvancedConfig) -> pd.Da
     return out
 
 
-__all__ = ["prepare_luxalgo"]
+class LuxAlgoAdvancedDecider:
+    """Decider adapter preserving explicit LuxAlgoAdvancedConfig signal rules."""
+
+    strategy_id = "Luxalgo"
+
+    def __init__(self, config: LuxAlgoAdvancedConfig) -> None:
+        self.config = config
+
+    def prepare(self, frame: pd.DataFrame) -> pd.DataFrame:
+        return prepare_luxalgo(frame, self.config)
+
+    def at(self, prepared: pd.DataFrame, index: int) -> Decision:
+        row = prepared.iloc[index]
+        atr = float(row.get("luxalgo_atr", 0.0) or 0.0)
+        if not math.isfinite(atr) or atr <= 0:
+            return Decision("HOLD")
+        buy = bool(row.get("signal_buy", False))
+        sell = bool(row.get("signal_sell", False))
+        if buy and sell:
+            return Decision("HOLD", atr)
+        if buy:
+            side = "BUY"
+        elif sell:
+            side = "SELL"
+        else:
+            return Decision("HOLD", atr)
+        sl = self.config.stop_atr_mult * atr
+        tp = self.config.risk_reward * sl
+        return Decision(side, atr, sl, tp)
+
+
+__all__ = ["LuxAlgoAdvancedDecider", "prepare_luxalgo"]

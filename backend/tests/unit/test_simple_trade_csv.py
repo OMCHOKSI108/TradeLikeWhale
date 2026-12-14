@@ -62,7 +62,7 @@ def test_csv_columns_and_values(tmp_path):
     assert frame.loc[0, "exit_reason"] == "TP"
     assert frame.loc[0, "entry_time"] == "2025-01-01T01:00:00+00:00"
     assert frame.loc[0, "points"] == pytest.approx(
-        (frame.loc[0, "exit_price"] - frame.loc[0, "entry_price"]) / CONTRACT.point
+        frame.loc[0, "exit_price"] - frame.loc[0, "entry_price"]
     )
 
 

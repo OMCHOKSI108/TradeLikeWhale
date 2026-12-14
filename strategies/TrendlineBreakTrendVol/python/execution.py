@@ -114,12 +114,12 @@ def close_position(
     slip = broker.adverse_slippage(price, params)
     fill = price - slip if pos.side == "BUY" else price + slip
     direction = 1.0 if pos.side == "BUY" else -1.0
-    points = (fill - pos.entry_price) * direction / params.point
+    points = (fill - pos.entry_price) * direction
     gross = (fill - pos.entry_price) * direction * params.contract_size * lots
     commission = broker.round_turn_commission_per_lot(params, fill) * lots
     net = gross - commission
-    risk = abs(pos.entry_price - pos.sl_initial) * params.contract_size * (
-        pos.initial_volume or lots
+    risk = (
+        abs(pos.entry_price - pos.sl_initial) * params.contract_size * (pos.initial_volume or lots)
     )
     trade = Trade(
         side=pos.side,

@@ -12,7 +12,8 @@ def test_each_retained_strategy_has_a_yaml_spec_and_existing_python_reference():
     for name in names():
         document = spec(name)
         assert document["id"] == name
-        assert document["implementation"] == "python/strategy_v1.py"
+        assert document["implementation"].startswith("python/")
+        assert document["implementation"].endswith(".py")
         assert ":" in document["runtime"]
         assert (Path("strategies") / name / document["implementation"]).is_file()
         assert document["status"] in {"draft", "backtesting", "paper", "live", "retired"}

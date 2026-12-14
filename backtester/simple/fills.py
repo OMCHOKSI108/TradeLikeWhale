@@ -31,7 +31,7 @@ def _stop_loss_per_unit(
     entry_factor = usd_factor(contract, entry_price)
     exit_factor = usd_factor(contract, exit_fill)
     entry_fee = costs.trade_fee(entry_price, 1.0, contract.size, account_factor=entry_factor)
-    exit_fee = costs.trade_fee(stop_price, 1.0, contract.size, account_factor=exit_factor)
+    exit_fee = costs.trade_fee(exit_fill, 1.0, contract.size, account_factor=exit_factor)
     gross_fill = (exit_fill - entry_price) * direction * contract.size * exit_factor
     return max(0.0, -gross_fill + entry_fee.total + exit_fee.total)
 
@@ -97,7 +97,7 @@ def open_position(
     contract = settings.contract
     factor = usd_factor(contract, fill)
     entry_fee = costs.trade_fee(
-        raw_price,
+        fill,
         volume,
         contract.size,
         account_factor=factor,

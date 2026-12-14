@@ -181,6 +181,7 @@ def resolve_parameters(config: BacktestConfig) -> dict[str, Any]:
         )
         parameters.update(entry.get("hyperparameters", {}))
     parameters.update(config.parameters)
+    parameters["timeframe"] = config.timeframe
     parameters["sl_atr"] = config.risk.sl_atr
     parameters["tp_atr"] = config.risk.tp_atr
     validate_parameters(parameters)

@@ -4,7 +4,7 @@
   "contract_sha256": {
     "backend/tests/fixtures/api_routes.json": "517f59fd5a91a18a9a995729099d0fa6d49b096bcb9a087044080f98d8744fa9",
     "backend/tests/fixtures/ensemble_signals.json": "ec7da6c2135c27380253dafb405030137f68e77e887c761aea39c7beb59e594d",
-    "backend/tests/fixtures/strategy_hashes.json": "065b2b1fb37dd8f7a2f79a59ad4b238efb9d331f59b4121ac6efe78f6e8a0256"
+    "backend/tests/fixtures/strategy_hashes.json": "f618faef3a93f20562c671c6179c09ab806943f1ec85b20c707eef0815afc565"
   },
   "data_files": {},
   "report_files": {},
@@ -16,6 +16,12 @@
       "default_json_sha256": "5ee485f70c12bccb5fec4be5ade52b008f9c1c4693771977c834bf97671a8229",
       "implementation": "strategies/EnsembleBestStrategy/python/strategy_v1.py",
       "implementation_sha256": "5be335219132bc66cf0cf8013613ef57e46f9b1a3f00e59eb37310655dfb9b54"
+    },
+    "Luxalgo": {
+      "default_json": "strategies/Luxalgo/default.json",
+      "default_json_sha256": "6b39402683e779ec45a1239d4ffbadf6e1985c6c8aed69615ae6bdc8c178a2b7",
+      "implementation": "strategies/Luxalgo/python/luxalgo.py",
+      "implementation_sha256": "8ef780fee77fa5a9b25c2d57b5173eccdce17e07676edf12e8b55df11b267b3e"
     },
     "MomentumBreakoutV1": {
       "default_json": "strategies/MomentumBreakoutV1/default.json",

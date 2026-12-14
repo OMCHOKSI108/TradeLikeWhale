@@ -28,7 +28,9 @@ def prepare_frame(
     return prepared.sort_values("ts", kind="mergesort").reset_index(drop=True)
 
 
-def warmup_bars(parameters: dict) -> int:
+def warmup_bars(parameters: dict, strategy_name: str | None = None) -> int:
+    if strategy_name == "Luxalgo":
+        return max(2 * int(parameters.get("length", 14)), 1)
     periods = [
         int(parameters.get("ema_slow", 200)),
         int(parameters.get("macd_slow", 26)) + int(parameters.get("macd_sig", 9)),
@@ -60,8 +62,17 @@ def signal_series(
             actions.append(action if action in {"BUY", "SELL"} else "HOLD")
         return actions
     strategy = build_strategy(strategy_name, parameters)
-    warmup = warmup_bars(parameters)
-    signals: list[str] = []
+    warmup = warmup_bars(parameters, strategy_name)
+    if strategy_name == "Luxalgo":
+        signals: list[str] = []
+        for index, row in prepared.iterrows():
+            if index < warmup:
+                signals.append("HOLD")
+                continue
+            action, _ = strategy.signal(row)
+            signals.append(action if action in {"BUY", "SELL"} else "HOLD")
+        return signals
+    ensemble_signals: list[str] = []
     for index, row in prepared.iterrows():
         atr = row.get("atr", 0.0)
         adx = row.get("adx", 0.0)
@@ -71,8 +82,8 @@ def signal_series(
             or float(atr) <= 0
             or not math.isfinite(float(adx))
         ):
-            signals.append("HOLD")
+            ensemble_signals.append("HOLD")
             continue
         action, _ = strategy.signal(row)
-        signals.append(action if action in {"BUY", "SELL"} else "HOLD")
-    return signals
+        ensemble_signals.append(action if action in {"BUY", "SELL"} else "HOLD")
+    return ensemble_signals

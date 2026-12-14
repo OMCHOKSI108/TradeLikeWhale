@@ -1,0 +1,33 @@
+{
+  "strategy_name": "Luxalgo",
+  "status": "research",
+  "description": "Closed-candle Python implementation of the supplied LuxAlgo Trendlines with Breaks indicator. This draft bundle has no authoritative MQL5 source and is disabled by default.",
+  "engine": "strategies/Luxalgo/python",
+  "authoritative_implementation": {
+    "signals": "strategies/Luxalgo/python/luxalgo.py",
+    "pine_source": "strategies/Luxalgo/pinescript/luxalgo.pine"
+  },
+  "live_execution": false,
+  "symbols": {
+    "XAUTUSD": {
+      "enabled": false,
+      "timeframe": "5min",
+      "hyperparameters": {
+        "length": 14,
+        "mult": 1.0,
+        "slope_method": "atr",
+        "backpaint": true
+      }
+    },
+    "PAXGUSD": {
+      "enabled": false,
+      "timeframe": "5min",
+      "hyperparameters": {
+        "length": 14,
+        "mult": 1.0,
+        "slope_method": "atr",
+        "backpaint": true
+      }
+    }
+  }
+}

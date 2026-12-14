@@ -116,7 +116,7 @@ def summary(outcome: RunOutcome) -> str:
 def execute(strategy_id: str, args: argparse.Namespace) -> int:
     overrides = _parameters(args.parameters)
     if args.list_params:
-        parameters = load_parameters(strategy_id, args.symbol, overrides)
+        parameters = load_parameters(strategy_id, args.symbol, overrides, args.timeframe)
         payload = {
             "strategy": strategy_id,
             "symbol": args.symbol,

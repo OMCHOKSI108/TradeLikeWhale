@@ -5,9 +5,10 @@ def test_all_mode_expands_yaml_strategy_symbols_and_timeframes():
     args = parser().parse_args(["--all"])
     configs = all_configs(args)
 
-    assert len(configs) == 16
+    assert len(configs) == 20
     assert {config.strategy for config in configs} == {
         "EnsembleBestStrategy",
+        "Luxalgo",
         "MomentumBreakoutV1",
         "OptimizedUSDBest",
         "ScalpingProV2",

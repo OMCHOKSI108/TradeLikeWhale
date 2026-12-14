@@ -75,20 +75,36 @@ def _result_rows(metrics: dict[str, Any]) -> list[tuple[str, str]]:
 
 
 def _cost_rows(metrics: dict[str, Any], costs: dict[str, Any]) -> list[tuple[str, str]]:
-    return [
+    taker = float(costs.get("taker_fee_rate") or 0.0)
+    gst = float(costs.get("gst_rate") or 0.0)
+    rows: list[tuple[str, str]] = [
         (
             "Profile rates",
             f"spread {_number(costs['spread_bps'], 2, ' bps')}, "
             f"slippage {_number(costs['slippage_bps'], 2, ' bps')}, "
             f"commission {_number(costs['commission_per_lot'], 2)}/lot",
         ),
-        ("Spread paid", _number(metrics["total_spread_cost"])),
-        ("Slippage paid", _number(metrics["total_slippage_cost"])),
-        ("Commission paid", _number(metrics["total_commission"])),
-        ("GST paid", _number(metrics.get("total_gst", 0.0))),
-        ("Funding paid", _number(metrics["total_funding_cost"])),
-        ("Total costs", _number(metrics["total_costs"])),
     ]
+    if taker > 0:
+        round_trip_pct = 2.0 * taker * (1.0 + gst) * 100.0
+        rows.append(
+            (
+                "Exchange fee formula",
+                f"taker {taker * 100:.4f}%/side + {gst * 100:.1f}% GST "
+                f"(round trip {round_trip_pct:.4f}% of notional)",
+            )
+        )
+    rows.extend(
+        [
+            ("Spread paid", _number(metrics["total_spread_cost"])),
+            ("Slippage paid", _number(metrics["total_slippage_cost"])),
+            ("Commission paid", _number(metrics["total_commission"])),
+            ("GST paid", _number(metrics.get("total_gst", 0.0))),
+            ("Funding paid", _number(metrics["total_funding_cost"])),
+            ("Total costs", _number(metrics["total_costs"])),
+        ]
+    )
+    return rows
 
 
 def _split_block(title: str, segment: dict[str, Any] | None) -> list[str]:
@@ -159,6 +175,9 @@ def render_report(
     for block in blocks:
         metrics = block["metrics"]
         lines += [f"## Results — {block['label']}", ""]
+        if block.get("data"):
+            data_meta = block["data"]
+            lines += [f"Data: `{data_meta['path']}` (source `{data_meta['source']}`)", ""]
         lines += _table(_result_rows(metrics))
         lines += ["", f"Trades CSV: `{block['trades_file']}`", ""]
         lines += ["### Costs", ""]

@@ -17,6 +17,8 @@ from backtester.assumptions import build as build_assumptions
 from backtester.engine import BacktestResult
 from backtester.fee_regimes import metrics_by_regime
 from backtester.report_sections import render_markdown
+from backtester.simple.manifest import pine_source
+from backtester.simple.output import canonical_trades_path
 
 __all__ = [
     "build_manifest",
@@ -115,6 +117,7 @@ def build_manifest(report: dict[str, Any]) -> dict[str, Any]:
         "strategy": strategy,
         "strategy_source": strategy_source,
         "strategy_source_hash": _file_digest(str(strategy_path)) if strategy_source else None,
+        "pine_source": pine_source(strategy),
         "config_hash": _digest(report.get("config", {})),
         "dataset": data,
         "parameters": report.get("parameters", {}),
@@ -165,6 +168,18 @@ def write_reports(
     _csv(pd.DataFrame(result.snapshots), equity_path)
     _csv(pd.DataFrame(result.drawdown), drawdown_path)
     _csv(pd.DataFrame([asdict(trade) for trade in result.trades]), trades_path)
+    canonical_path = None
+    if result.config.strategy:
+        canonical_path = canonical_trades_path(
+            Path("strategies"),
+            strategy=result.config.strategy,
+            symbol=result.config.symbol,
+            timeframe=result.config.timeframe,
+            profile=result.config.cost_profile or "backtest",
+            profile_count=1,
+        )
+        canonical_path.parent.mkdir(parents=True, exist_ok=True)
+        _csv(pd.DataFrame([asdict(trade) for trade in result.trades]), canonical_path)
     return {
         "report": str(json_path),
         "equity": str(equity_path),
@@ -172,4 +187,5 @@ def write_reports(
         "trades": str(trades_path),
         "markdown": str(markdown_path),
         "manifest": str(manifest_path),
+        "canonical_trades": str(canonical_path) if canonical_path else "",
     }

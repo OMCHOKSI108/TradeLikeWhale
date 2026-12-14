@@ -1,8 +1,8 @@
 # Strategy bundle inventory
 
-This inventory separates the six top-level named strategy directories from the
-six bundles currently discoverable by the compatibility registry. It is an
-explicit migration record, not a second runtime registry.
+This inventory separates the seven top-level named strategy directories from the
+six active bundles and one draft bundle discoverable by the compatibility
+registry. It is an explicit migration record, not a second runtime registry.
 
 ## Active registry bundles (6)
 
@@ -25,9 +25,16 @@ defaults, then delegates to `backtester.simple.strategy_cli`; decision logic and
 hyperparameters stay in the bundle's canonical implementation and
 `default.json`. See `docs/SIMPLE_BACKTEST.md`.
 
-## Top-level strategy bundles (6)
+## Draft registry bundle (1)
 
-`LuxAlgoV1` is not a strategy bundle. Its preserved MQL5 source is archived under
+`Luxalgo` is a draft YAML/Python bundle created from the supplied Pine source.
+It supports `XAUTUSD` and `PAXGUSD` on `5min` and `15min`, but all symbol
+presets are disabled, live execution is false, and no backtest has been run.
+MQL5 parity is `N/A` because no authoritative MQL5 source was supplied.
+
+## Top-level strategy bundles (7)
+
+The historical `LuxAlgoV1` artifact is not the draft `Luxalgo` bundle. Its preserved MQL5 source is archived under
 `research/catalog/LuxAlgoV1.mq5`; it has no complete legacy JSON
 preset contract or authoritative Python implementation and is therefore **legacy-only**
 and **not activated** in the registry, worker, or backtest batch.
@@ -42,8 +49,6 @@ implementation, explicit risk/order semantics, and parity evidence.
 
 ## Migration decision
 
-This classification preserves the existing artifact while preventing an
-unverified strategy from becoming executable. A future dedicated milestone may
-either reconstruct `LuxAlgoV1` from authoritative sources or formally retire
-the artifact after operator approval. Until then, it remains a documented
-compatibility asset rather than a live or backtest strategy.
+The draft bundle preserves the supplied Pine logic without promoting it to live
+execution or silently inventing MQL5 parity. The historical artifact remains a
+documented compatibility asset rather than a live strategy.

@@ -13,16 +13,16 @@ def test_all_existing_strategy_presets_are_preserved():
         assert (
             hashlib.sha256(json.dumps(document, sort_keys=True).encode()).hexdigest() == signature
         )
+        bundle = Path("strategies") / name
         assert all(
-            (Path("strategies") / name / filename).is_file()
-            for filename in [
-                "strategy.md",
-                "default.json",
-                "schema.json",
-                "python/strategy_v1.py",
-                "changelog.md",
-            ]
+            (bundle / filename).is_file()
+            for filename in ["strategy.md", "default.json", "schema.json", "changelog.md"]
         )
+        python_files = sorted(path.name for path in (bundle / "python").glob("*.py"))
+        if name == "Luxalgo":
+            assert python_files == ["luxalgo.py"]
+        else:
+            assert "strategy_v1.py" in python_files
         assert not (Path("strategies") / name / "implementation.py").exists()
 
 

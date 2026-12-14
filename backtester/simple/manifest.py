@@ -45,6 +45,27 @@ def repo_root() -> Path:
     return Path(__file__).resolve().parents[2]
 
 
+def pine_source(strategy: str | None) -> dict[str, str] | None:
+    """Return the bundle-declared Pine source and its content hash."""
+    if not strategy:
+        return None
+    try:
+        from strategies.registry import spec
+
+        reference = spec(strategy).get("artifacts", {}).get("pinescript")
+    except (ImportError, KeyError, TypeError, ValueError):
+        return None
+    if not reference:
+        return None
+    path = repo_root() / "strategies" / strategy / reference
+    if not path.is_file():
+        return None
+    return {
+        "path": path.relative_to(repo_root()).as_posix(),
+        "sha256": "sha256:" + hashlib.sha256(path.read_bytes()).hexdigest(),
+    }
+
+
 def _code_roots(strategy: str | None) -> list[str]:
     roots = [*CODE_ROOTS, "backend/core/indicators"]
     if strategy is None:
@@ -125,6 +146,7 @@ def manifest(
     contracts: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """The full record written beside a run's trades and report."""
+    source = pine_source(request.strategy)
     return {
         "engine": ENGINE_VERSION,
         "run_id": run_id,
@@ -156,6 +178,7 @@ def manifest(
         ],
         "split": split,
         "code_hash": code_hash(strategy=getattr(request, "strategy", None)),
+        "pine_source": source,
         "git_commit": git_commit(),
         "git_dirty": git_dirty(),
     }
@@ -170,5 +193,6 @@ __all__ = [
     "git_dirty",
     "make_run_id",
     "manifest",
+    "pine_source",
     "repo_root",
 ]

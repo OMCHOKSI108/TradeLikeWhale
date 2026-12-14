@@ -111,7 +111,7 @@ def test_close_applies_slippage_and_commission():
     assert trade.gross_pnl == pytest.approx(998.0)
     assert trade.commission == pytest.approx(14.0)
     assert trade.net_pnl == pytest.approx(984.0)
-    assert trade.points == pytest.approx(998.0)
+    assert trade.points == pytest.approx(9.98)
     assert balance == pytest.approx(10984.0)
 
 
@@ -121,7 +121,7 @@ def test_points_are_signed_for_short_execution():
     trade, _ = execution.close_position(
         pos, 1990.0, "2024-01-01 01:00:00", "TP", 4, 10000.0, params
     )
-    assert trade.points == pytest.approx(998.0)
+    assert trade.points == pytest.approx(9.98)
 
 
 def test_breakeven_then_atr_trail_only_moves_favourably():

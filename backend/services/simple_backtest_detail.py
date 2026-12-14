@@ -24,15 +24,13 @@ from backend.services.simple_backtest_periods import (
 from backend.services.simple_backtest_summary import build_summary
 
 
-def _points(row: dict[str, Any], point: float) -> float:
+def _points(row: dict[str, Any]) -> float:
     """Return the signed price movement using the actual execution fills.
 
-    Older artifacts stored raw-price points.  When fill columns exist, derive
-    the value instead of trusting that stale field; artifacts without fills
-    retain the raw-price fallback for compatibility.
+    Older artifacts stored raw-price or tick-scaled points. When fill columns
+    exist, derive the signed price move directly from the fills; artifacts
+    without fills retain the raw-price fallback for compatibility.
     """
-    if not point:
-        return 0.0
     direction = -1.0 if row.get("side") == "SELL" else 1.0
     entry_value = row.get("entry_fill_price")
     exit_value = row.get("exit_fill_price")
@@ -42,7 +40,7 @@ def _points(row: dict[str, Any], point: float) -> float:
     else:
         entry = float(row.get("entry_price") or 0.0)
         exit_price = float(row.get("exit_price") or 0.0)
-    return (exit_price - entry) * direction / point
+    return (exit_price - entry) * direction
 
 
 def _trades(directory: Path, manifest: dict[str, Any], profile: str) -> list[dict[str, Any]]:
@@ -51,8 +49,6 @@ def _trades(directory: Path, manifest: dict[str, Any], profile: str) -> list[dic
         return []
     trades: list[dict[str, Any]] = []
     balance = float(manifest["metrics"].get("initial_balance") or 0.0)
-    contract = manifest.get("contract") or {}
-    point = float(contract.get("point") or 0.0)
     with path.open(newline="") as handle:
         for index, row in enumerate(csv.DictReader(handle), start=1):
             try:
@@ -80,7 +76,7 @@ def _trades(directory: Path, manifest: dict[str, Any], profile: str) -> list[dic
                         "funding": float(row.get("funding") or 0.0),
                         "costs": float(row.get("costs") or 0.0),
                         "net_pnl": net,
-                        "points": round(_points(row, point), 8),
+                        "points": round(_points(row), 8),
                         "balance_after": balance,
                         "sl_initial": None,
                         "tp": None,

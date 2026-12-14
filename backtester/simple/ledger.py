@@ -87,7 +87,7 @@ def close_position(
     exit_fill = costs.fill_price(position.side, raw_exit, entering=False)
     factor = usd_factor(contract, exit_fill)
     exit_fee = costs.trade_fee(
-        raw_exit,
+        exit_fill,
         position.quantity,
         contract.size,
         account_factor=factor,
@@ -112,9 +112,7 @@ def close_position(
         + exit_fee.gst
         + position.funding
     )
-    points = (
-        (exit_fill - position.entry_fill) * direction / contract.point if contract.point else 0.0
-    )
+    points = (exit_fill - position.entry_fill) * direction
     trade = SimpleTrade(
         trade_id=f"T{trade_number:06d}",
         strategy_id=settings.strategy_id,

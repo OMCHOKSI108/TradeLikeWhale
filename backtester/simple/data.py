@@ -18,6 +18,8 @@ import pandas as pd
 from backtester.data import DataUnavailable, validate_frame
 from backtester.specs import canonical_symbol, timeframe_seconds
 
+DELTA_SYMBOL_CANDIDATES = {"XAUUSD": ("XAUUSD", "XAUTUSD")}
+
 
 @dataclass(frozen=True, slots=True)
 class Series:
@@ -32,9 +34,10 @@ class Series:
     start: str
     end: str
     sha256: str
+    data_symbol: str = ""
 
     def meta(self) -> dict[str, Any]:
-        return {
+        payload: dict[str, Any] = {
             "symbol": self.symbol,
             "timeframe": self.timeframe,
             "path": self.path,
@@ -46,22 +49,27 @@ class Series:
             "end": self.end,
             "sha256": self.sha256,
         }
+        if self.data_symbol and self.data_symbol != self.symbol:
+            payload["data_symbol"] = self.data_symbol
+        return payload
 
 
 def _candidates(
     canonical: str, timeframe: str, root: Path, broker: str | None = None
-) -> list[tuple[Path, str]]:
+) -> list[tuple[Path, str, str]]:
     mt5 = [
         (
             root / "mt5" / "history_2016_2026" / canonical / f"{timeframe}.csv",
             "mt5_history_2016_2026",
+            canonical,
         ),
-        (root / "mt5" / canonical / f"{timeframe}.csv", "mt5"),
+        (root / "mt5" / canonical / f"{timeframe}.csv", "mt5", canonical),
     ]
-    delta = [(root / "delta" / canonical / f"{timeframe}.csv", "delta")]
+    delta_names = DELTA_SYMBOL_CANDIDATES.get(canonical, (canonical,))
+    delta = [(root / "delta" / name / f"{timeframe}.csv", "delta", name) for name in delta_names]
     canonical_time = [
-        (root / f"{timeframe}_time" / f"{canonical}_{timeframe}.csv", "canonical_time"),
-        (root / f"{timeframe}_time" / f"{canonical}#_{timeframe}.csv", "canonical_time"),
+        (root / f"{timeframe}_time" / f"{canonical}_{timeframe}.csv", "canonical_time", canonical),
+        (root / f"{timeframe}_time" / f"{canonical}#_{timeframe}.csv", "canonical_time", canonical),
     ]
     if broker == "delta":
         return [*delta, *mt5, *canonical_time]
@@ -80,29 +88,25 @@ def load_series(
     source: str = "csv",
     broker: str | None = None,
 ) -> Series:
-    """Load one validated series and expose its provenance.
-
-    ``path`` selects an explicit CSV, which is how a per-strategy runner takes
-    the caller's own file.  Without it the clean in-repo candidates are used.
-    """
+    """Load one validated series and expose its provenance."""
     timeframe_seconds(timeframe)
     canonical = canonical_symbol(symbol)
     root = Path(data_dir)
-    chosen: tuple[Path, str] | None = None
+    chosen: tuple[Path, str, str] | None = None
     if path is not None:
         explicit = Path(path)
         if not explicit.is_file():
             raise DataUnavailable(f"CSV not found: {explicit}")
-        chosen = (explicit, source)
+        chosen = (explicit, source, canonical)
     else:
-        for candidate, label in _candidates(canonical, timeframe, root, broker):
+        for candidate, label, data_sym in _candidates(canonical, timeframe, root, broker):
             if candidate.is_file():
-                chosen = (candidate, label)
+                chosen = (candidate, label, data_sym)
                 break
     if chosen is None:
-        tried = [str(candidate) for candidate, _ in _candidates(canonical, timeframe, root, broker)]
+        tried = [str(c) for c, _, _ in _candidates(canonical, timeframe, root, broker)]
         raise DataUnavailable(f"No historical data for {canonical}/{timeframe}. Looked in: {tried}")
-    path, source = chosen
+    path, source, data_symbol = chosen
     raw = pd.read_csv(path)
     if raw.empty:
         raise DataUnavailable(f"Empty historical file: {path}")
@@ -128,6 +132,7 @@ def load_series(
         start=frame["ts"].iloc[0].isoformat(),
         end=frame["ts"].iloc[-1].isoformat(),
         sha256="sha256:" + hashlib.sha256(path.read_bytes()).hexdigest(),
+        data_symbol=data_symbol,
     )
 
 

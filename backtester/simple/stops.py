@@ -7,6 +7,7 @@ than the live stop manager.  Everything is a pure function of its arguments.
 
 from __future__ import annotations
 
+import math
 from typing import Any
 
 
@@ -98,4 +99,19 @@ def managed_stop(
     return candidate, reason
 
 
-__all__ = ["exit_hit", "initial_levels", "managed_stop"]
+def bar_atr(row: Any, decision_atr: float) -> float:
+    """Return finite positive ATR from decision or prepared candle row."""
+    if math.isfinite(decision_atr) and decision_atr > 0:
+        return decision_atr
+    for column in ("atr", "atr_sl", "luxalgo_atr"):
+        value = row.get(column, 0.0) if hasattr(row, "get") else 0.0
+        try:
+            number = float(value or 0.0)
+        except (TypeError, ValueError):
+            continue
+        if math.isfinite(number) and number > 0:
+            return number
+    return 0.0
+
+
+__all__ = ["bar_atr", "exit_hit", "initial_levels", "managed_stop"]

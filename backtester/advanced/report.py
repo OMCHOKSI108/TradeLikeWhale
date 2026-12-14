@@ -1,15 +1,29 @@
-"""Stable artifacts for the Advanced LuxAlgo monthly-reset run."""
+"""Metrics and CSV writers for monthly-reset Advanced backtests."""
 
 from __future__ import annotations
 
 import csv
-import json
 from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 
 from backtester.advanced.engine import AdvancedMonth
-from backtester.simple.trades import SimpleTrade, write_trades
+from backtester.simple.trades import SimpleTrade
+
+MONTHLY_FIELDS = [
+    "month",
+    "ending_balance",
+    "profit_loss",
+    "withdrawal",
+    "deposit",
+    "trades",
+    "winning_trades",
+    "losing_trades",
+    "costs",
+    "points",
+    "rejected_orders",
+]
+EQUITY_FIELDS = ["month", "time", "bar", "balance", "equity", "open_positions", "drawdown"]
 
 
 def month_rows(months: list[AdvancedMonth]) -> list[dict[str, Any]]:
@@ -21,33 +35,19 @@ def month_rows(months: list[AdvancedMonth]) -> list[dict[str, Any]]:
 
 def write_monthly_csv(months: list[AdvancedMonth], path: Path) -> None:
     rows = month_rows(months)
-    fields = [
-        "month",
-        "ending_balance",
-        "profit_loss",
-        "withdrawal",
-        "deposit",
-        "trades",
-        "winning_trades",
-        "losing_trades",
-        "costs",
-        "points",
-        "rejected_orders",
-    ]
     with path.open("w", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=fields, lineterminator="\n")
+        writer = csv.DictWriter(handle, fieldnames=MONTHLY_FIELDS, lineterminator="\n")
         writer.writeheader()
-        writer.writerows({field: row[field] for field in fields} for row in rows)
+        writer.writerows({field: row[field] for field in MONTHLY_FIELDS} for row in rows)
 
 
 def write_monthly_equity_csv(months: list[AdvancedMonth], path: Path) -> None:
     """Write every mark-to-market snapshot with its reset-month boundary."""
     rows = [{"month": month.month, **snapshot} for month in months for snapshot in month.snapshots]
-    fields = ["month", "time", "bar", "balance", "equity", "open_positions", "drawdown"]
     with path.open("w", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=fields, lineterminator="\n")
+        writer = csv.DictWriter(handle, fieldnames=EQUITY_FIELDS, lineterminator="\n")
         writer.writeheader()
-        writer.writerows({field: row.get(field) for field in fields} for row in rows)
+        writer.writerows({field: row.get(field) for field in EQUITY_FIELDS} for row in rows)
 
 
 def metrics(
@@ -58,6 +58,10 @@ def metrics(
     losses = sum(trade.net_pnl < 0 for trade in trades)
     gross_profit = sum(max(trade.net_pnl, 0.0) for trade in trades)
     gross_loss = abs(sum(min(trade.net_pnl, 0.0) for trade in trades))
+    max_dd_pct = (
+        max((float(s.get("drawdown", 0.0)) for m in months for s in m.snapshots), default=0.0)
+        * 100.0
+    )
     return {
         "mode": "ADVANCED_MONTHLY_RESET",
         "initial_monthly_balance": initial,
@@ -72,120 +76,53 @@ def metrics(
         "gross_profit": round(gross_profit, 8),
         "gross_loss": round(gross_loss, 8),
         "profit_factor": round(gross_profit / gross_loss, 8) if gross_loss else None,
+        "max_drawdown_pct": round(max_dd_pct, 8),
+        "total_spread_cost": round(sum(trade.spread_cost for trade in trades), 8),
+        "total_slippage_cost": round(sum(trade.slippage_cost for trade in trades), 8),
+        "total_commission": round(sum(trade.commission for trade in trades), 8),
+        "total_gst": round(sum(trade.gst for trade in trades), 8),
+        "total_funding_cost": round(sum(trade.funding for trade in trades), 8),
         "total_costs": round(sum(trade.costs for trade in trades), 8),
         "total_points": round(sum(trade.points for trade in trades), 8),
         "best_month": max((month.profit_loss for month in months), default=0.0),
         "worst_month": min((month.profit_loss for month in months), default=0.0),
-        "monthly_return_on_reset_pct": round(100 * pnl / (initial * len(months)), 8)
-        if months
-        else 0.0,
+        "monthly_return_on_reset_pct": (
+            round(100 * pnl / (initial * len(months)), 8) if months else 0.0
+        ),
     }
 
 
-def render_report(
-    *,
-    run_id: str,
-    symbol: str,
-    timeframe: str,
-    data: dict[str, Any],
-    config: dict[str, Any],
-    summary: dict[str, Any],
-    months: list[AdvancedMonth],
-) -> str:
+def fee_summary_lines(
+    summary: dict[str, Any], costs: dict[str, Any], contract: dict[str, Any]
+) -> list[str]:
+    taker = float(costs.get("taker_fee_rate") or 0.0)
+    gst = float(costs.get("gst_rate") or 0.0)
     lines = [
-        f"# Advanced LUXALGO backtest — {symbol} {timeframe}",
-        "",
-        f"- Run ID: `{run_id}`",
-        "- Broker: `DELTA`",
-        f"- Data: `{data['path']}` ({data['start']} → {data['end']})",
-        f"- Data SHA-256: `{data['sha256']}`",
-        f"- Monthly reset balance: `${config['monthly_reset_balance']:.2f}`",
-        f"- Maximum modeled loss per trade: `${config['max_loss_per_trade']:.2f}`",
-        "",
-        "## Monthly reset policy",
-        "",
-        "Each calendar month starts with $100. Surplus is withdrawn at month end;",
-        "a shortfall is deposited so the next month starts at exactly $100.",
-        "Overall profit/loss is the sum of each month's ending balance minus $100.",
-        "",
-        "## Summary",
-        "",
-        f"- Overall profit/loss: `${summary['overall_profit_loss']:.2f}`",
-        f"- Withdrawals: `${summary['total_withdrawals']:.2f}`",
-        f"- Deposits: `${summary['total_deposits']:.2f}`",
-        f"- Trades: `{summary['total_trades']}`",
-        f"- Win rate: `{summary['win_rate_pct']:.2f}%`",
-        f"- Profit factor: `{summary['profit_factor']}`",
-        f"- Total costs: `${summary['total_costs']:.2f}`",
-        "",
-        "## Monthly performance",
-        "",
-        "| Month | Ending | P&L | Withdraw | Deposit | Trades | Wins | Losses | Costs | Points |",
-        "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+        f"- Contract: `size={contract['size']}` `lot_min={contract['lot_min']}` "
+        f"`leverage={contract['leverage']}x`",
+        f"- Spread / slippage: `{costs['spread_bps']:.2f} bps` / `{costs['slippage_bps']:.2f} bps`",
     ]
-    lines.extend(
-        f"| {month.month} | ${month.ending_balance:.2f} | ${month.profit_loss:.2f} | "
-        f"${month.withdrawal:.2f} | ${month.deposit:.2f} | {month.trades} | "
-        f"{month.winning_trades} | {month.losing_trades} | ${month.costs:.2f} | "
-        f"{month.points:.2f} |"
-        for month in months
-    )
-    lines += [
-        "",
-        "## Method",
-        "",
-        "- Entry alerts are the supplied Pine `upos > upos[1]` and `dnos > dnos[1]` transitions.",
-        "- The indicator is evaluated on closed candles with no backpainting.",
-        "- Entries fill at the next candle open.",
-        "- Stop/target execution, Delta fees, GST, spread and slippage are explicit assumptions.",
-        "- A $5 value is a maximum modeled stop risk, not a requirement to lose $5.",
-        "- Historical results are not a profitability guarantee.",
-        "",
-    ]
-    return "\n".join(lines)
-
-
-def write_artifacts(
-    directory: Path,
-    *,
-    run_id: str,
-    symbol: str,
-    timeframe: str,
-    data: dict[str, Any],
-    config: dict[str, Any],
-    summary: dict[str, Any],
-    months: list[AdvancedMonth],
-    trades: list[SimpleTrade],
-    manifest: dict[str, Any],
-) -> None:
-    directory.mkdir(parents=True, exist_ok=True)
-    write_trades(trades, directory / f"trades_{symbol}_{timeframe}_delta.csv")
-    write_monthly_csv(months, directory / "monthly_performance.csv")
-    write_monthly_equity_csv(months, directory / "monthly_equity.csv")
-    (directory / "metrics.json").write_text(
-        json.dumps({"summary": summary, "months": month_rows(months)}, indent=2, sort_keys=True)
-        + "\n"
-    )
-    (directory / "run_manifest.json").write_text(
-        json.dumps(manifest, indent=2, sort_keys=True) + "\n"
-    )
-    (directory / "report.md").write_text(
-        render_report(
-            run_id=run_id,
-            symbol=symbol,
-            timeframe=timeframe,
-            data=data,
-            config=config,
-            summary=summary,
-            months=months,
+    if taker > 0:
+        rt_pct = 2.0 * taker * (1.0 + gst) * 100.0
+        lines.append(
+            f"- Exchange fees: `taker {taker * 100:.4f}%/side + {gst * 100:.1f}% GST` "
+            f"(round trip `{rt_pct:.4f}%` of notional)"
         )
+    else:
+        lines.append(f"- Commission rate: `${costs['commission_per_lot']:.2f}/lot`")
+    lines.append(
+        f"- Costs breakdown: `spread=${summary['total_spread_cost']:.2f}` "
+        f"`slippage=${summary['total_slippage_cost']:.2f}` "
+        f"`commission=${summary['total_commission']:.2f}` "
+        f"`gst=${summary['total_gst']:.2f}` `total=${summary['total_costs']:.2f}`"
     )
+    return lines
 
 
 __all__ = [
+    "fee_summary_lines",
     "metrics",
     "month_rows",
-    "write_artifacts",
     "write_monthly_csv",
     "write_monthly_equity_csv",
 ]

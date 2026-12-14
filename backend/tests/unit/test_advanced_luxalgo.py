@@ -7,7 +7,7 @@ from backend.tests.unit.backtest_support import make_frame
 from backtester.advanced.luxalgo_signals import prepare_luxalgo
 from backtester.advanced.models import LuxAlgoAdvancedConfig
 from backtester.advanced.monthly import settle_month
-from backtester.advanced.runner import run_advanced
+from backtester.advanced.runner import PINE_SOURCE, run_advanced
 from strategies.TrendlineBreakTrendVol.python import indicators
 
 
@@ -86,6 +86,10 @@ def test_supplied_luxalgo_source_is_preserved_with_license_header():
     assert "alertcondition(upos > upos[1]" in source
 
 
+def test_advanced_runner_hashes_the_bundle_pine_source():
+    assert PINE_SOURCE == "strategies/Luxalgo/pinescript/luxalgo.pine"
+
+
 def test_advanced_runner_writes_monthly_reset_artifacts_for_delta(tmp_path):
     frame = make_frame(n=240, seed=22)
     frame["ts"] = pd.date_range("2026-01-01", periods=len(frame), freq="12h", tz="UTC")
@@ -107,3 +111,6 @@ def test_advanced_runner_writes_monthly_reset_artifacts_for_delta(tmp_path):
     assert (directory / "monthly_equity.csv").is_file()
     assert (directory / "run_manifest.json").is_file()
     assert (directory / "report.md").is_file()
+    assert (
+        tmp_path / "advanced_backtests" / "Luxalgo" / "trades" / "luxalgo_xautusd_5min_advanced.csv"
+    ).is_file()

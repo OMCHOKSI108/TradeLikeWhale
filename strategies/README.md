@@ -33,9 +33,8 @@ recording provenance, and validating it through the same worker/risk/execution c
 Saved pickle/dill model files are trusted-local research artifacts and are never loaded
 by the API or trading worker.
 
-LuxAlgo Trendlines with Breaks is implemented as a research strategy, not a live
-preset: the archived Pine indicator is `research/catalog/LuxAlgoV1.pine`,
-the fitted Pine strategy is `strategies/TrendlineBreakTrendVol/pinescript/strategy_v1.pine`,
-the config package is
-`strategies/TrendlineBreakTrendVol/`, and the authoritative engine is
-`strategies/TrendlineBreakTrendVol/python`. It has no worker registration or order path.
+LuxAlgo Trendlines with Breaks is preserved as the draft `Luxalgo` bundle. Its
+supplied Pine source is `strategies/Luxalgo/pinescript/luxalgo.pine`, and its
+closed-candle Python signal runtime is `strategies/Luxalgo/python`. It remains
+disabled and has no live order path; the archived MQL5 source remains under
+`research/catalog/` for provenance only.

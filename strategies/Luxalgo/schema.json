@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["strategy_name", "status", "symbols"],
+  "properties": {
+    "strategy_name": {"const": "Luxalgo"},
+    "status": {"enum": ["research", "validated"]},
+    "live_execution": {"const": false},
+    "symbols": {
+      "type": "object",
+      "required": ["XAUTUSD", "PAXGUSD"],
+      "additionalProperties": {
+        "type": "object",
+        "required": ["enabled", "timeframe", "hyperparameters"],
+        "properties": {
+          "enabled": {"const": false},
+          "timeframe": {"enum": ["5min", "15min"]},
+          "hyperparameters": {
+            "type": "object",
+            "required": ["length", "mult", "slope_method", "backpaint"],
+            "properties": {
+              "length": {"type": "integer", "minimum": 2},
+              "mult": {"type": "number", "minimum": 0},
+              "slope_method": {"enum": ["atr", "stdev", "linreg"]},
+              "backpaint": {"type": "boolean"}
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -29,6 +29,7 @@ python -m strategies.TrendlineBreakTrendVol.python.backtest \
 | OptimizedUSDBest | `strategies.OptimizedUSDBest.python.backtest` | USDJPY 15min |
 | ScalpingProV2 | `strategies.ScalpingProV2.python.backtest` | EURUSD 15min |
 | TrendFollowerDCA | `strategies.TrendFollowerDCA.python.backtest` | BTCUSD 1hr |
+| Luxalgo | `python -m backtester.simple --strategy Luxalgo` or `tlw backtest Luxalgo` | XAUTUSD/PAXGUSD 5min/15min |
 
 `python -m backtester.simple --strategy <Name>` is the same path with an
 explicit strategy. Without `--csv` the clean in-repo series is selected.
@@ -47,6 +48,11 @@ Useful flags: `--csv`, `--tf`, `--from/--start`, `--to/--end`,
 `--initial-balance`, `--sizing fixed|risk_percent`, `--lot`, `--risk-percent`,
 `--max-loss-per-trade`, `--broker mt5|delta|both`, `--data-dir`, `--output`,
 `--parameters`, and `--list-params`.
+
+Luxalgo intentionally has one Python source file, `strategies/Luxalgo/python/luxalgo.py`.
+Its Pine-derived signals are prepared by the shared simple engine; no second
+`python/backtest.py` wrapper is created. A single Delta or MT5 run writes the
+canonical CSV to `strategies/Luxalgo/trades/luxalgo_<symbol>_<timeframe>.csv`.
 
 For a reproducible Delta run, select `--broker delta`. The runner then prefers
 `data/delta/<SYMBOL>/<timeframe>.csv`, uses the verified Delta contract (whole

@@ -16,6 +16,7 @@ when a bundle exposes a decision surface these two adapters cannot describe.
 from __future__ import annotations
 
 import math
+from types import SimpleNamespace
 from typing import Any
 
 import pandas as pd
@@ -60,6 +61,22 @@ class TrendlineDecider:
         return from_runtime(self.runtime.decide(frame))
 
 
+def _managed_params(parameters: dict[str, Any]) -> SimpleNamespace | None:
+    use_be = bool(parameters.get("use_breakeven", False))
+    use_trail = bool(parameters.get("use_trailing", False))
+    if not (use_be or use_trail):
+        return None
+    return SimpleNamespace(
+        use_breakeven=use_be,
+        use_trailing=use_trail,
+        breakeven_r=float(parameters.get("breakeven_r", 1.0)),
+        breakeven_points=float(parameters.get("breakeven_points", 0.0)),
+        trail_start_r=float(parameters.get("trail_start_r", 1.5)),
+        trail_atr_mult=float(parameters.get("trail_atr_mult", 1.5)),
+        trail_step_points=float(parameters.get("trail_step_points", 10.0)),
+    )
+
+
 class EnsembleDecider:
     """Adapter over any bundle runtime with ``prepare``/``signal``/``decide``."""
 
@@ -69,10 +86,11 @@ class EnsembleDecider:
         self.strategy_id = strategy_id
         self.parameters = dict(parameters or {})
         self.runtime = build_strategy(strategy_id, self.parameters)
-        self.warmup = warmup_bars(self.parameters)
+        self.warmup = warmup_bars(self.parameters, strategy_id)
         self.min_history = self.warmup
         self.sl_atr = float(self.parameters.get("sl_atr", 1.5))
         self.tp_atr = float(self.parameters.get("tp_atr", 2.0))
+        self.params = _managed_params(self.parameters)
 
     def prepare(self, frame: pd.DataFrame) -> pd.DataFrame:
         """The bundle's own indicator preparation, run exactly once."""

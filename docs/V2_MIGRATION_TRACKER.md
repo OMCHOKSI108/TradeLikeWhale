@@ -1728,8 +1728,10 @@ the manual dashboard walkthrough remain external gates.
   `enabled: false`; no bundle-level enable flag is present. `ALLOW_LIVE_TRADING`
   remains false by default and the running worker performed read-only gateway
   polling only.
-- `LuxAlgoV1` is not registered under `strategies/`; its archived MQL5 source
-  remains at `research/catalog/LuxAlgoV1.mq5`.
+- Historical `LuxAlgoV1` is not registered under `strategies/`; its archived
+  MQL5 source remains at `research/catalog/LuxAlgoV1.mq5`. The newly supplied
+  Pine source is represented by the separate draft `strategies/Luxalgo/` bundle;
+  its Python runtime is disabled by default and has not been backtested.
 
 Acceptance: complete for the day-one load/backtest/off-by-default check. The
 five bundles without authoritative Pine/MQL5 parity remain explicitly
@@ -2464,8 +2466,11 @@ bundles load and complete their paper/no-write `tlw` backtests successfully:
 `TrendlineBreakTrendVol`, `EnsembleBestStrategy`, `OptimizedUSDBest`,
 `TrendFollowerDCA`, `MomentumBreakoutV1`, and `ScalpingProV2`. Their YAML status
 labels remain unchanged and every default symbol toggle is `enabled: false`.
-`LuxAlgoV1` is not registered; its archived MQL5 source remains under
-`research/catalog/LuxAlgoV1.mq5`. The five bundles without authoritative
+The separate `Luxalgo` draft bundle loads from its single
+`strategies/Luxalgo/python/luxalgo.py` implementation, declares the supplied
+Pine artifact, keeps MQL5 parity `N/A`, and has not been backtested. Historical
+`LuxAlgoV1` remains unregistered with its archived MQL5 source under
+`research/catalog/LuxAlgoV1.mq5`. The five original bundles without authoritative
 Pine/MQL5 sources retain null artifacts and N/A parity. Trendline parity remains
 an explained WARN pending MT5 Strategy Tester exports.
 

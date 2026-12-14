@@ -31,7 +31,7 @@ from backtester.simple.ledger import (
     usd_factor,
 )
 from backtester.simple.models import EngineSettings, PendingOrder, SimpleResult
-from backtester.simple.stops import exit_hit, managed_stop
+from backtester.simple.stops import bar_atr, exit_hit, managed_stop
 from backtester.simple.trades import SimpleTrade
 
 
@@ -154,7 +154,7 @@ def run_simple(
                 entry=position.entry_fill,
                 current=position.sl,
                 price=mark,
-                atr=decision.atr,
+                atr=bar_atr(row, decision.atr),
                 risk=position.risk,
                 params=getattr(decider, "params", None),
                 point=settings.contract.point,

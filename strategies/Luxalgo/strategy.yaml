@@ -1,0 +1,11 @@
+id: Luxalgo
+version: "1.0"
+status: draft
+implementation: python/luxalgo.py
+runtime: strategies.Luxalgo.python.luxalgo:LuxalgoStrategy
+artifacts:
+  pinescript: pinescript/luxalgo.pine
+  mql5: null
+parity: not_applicable
+symbols: [XAUTUSD, PAXGUSD]
+timeframes: [5min, 15min]

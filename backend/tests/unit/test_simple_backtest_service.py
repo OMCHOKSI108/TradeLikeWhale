@@ -62,10 +62,10 @@ def test_detail_exposes_summary_trades_and_downsampled_equity(tmp_path, monkeypa
     assert detail["summary"]["net_profit"] == 100.0
     assert detail["summary"]["regime"] == "mt5"
     assert len(detail["trades"]) == 2
-    assert detail["trades"][0]["points"] == pytest.approx(196.0)
-    assert detail["trades"][1]["points"] == pytest.approx(-104.0)
-    assert detail["summary"]["captured_points"] == pytest.approx(92.0)
-    assert detail["summary"]["average_points"] == pytest.approx(46.0)
+    assert detail["trades"][0]["points"] == pytest.approx(0.0196)
+    assert detail["trades"][1]["points"] == pytest.approx(-0.0104)
+    assert detail["summary"]["captured_points"] == pytest.approx(0.0092)
+    assert detail["summary"]["average_points"] == pytest.approx(0.0046)
     assert detail["summary"]["gst"] == pytest.approx(0.0)
     assert detail["summary"]["account_status"] == "COMPLETED"
     assert detail["trades"][1]["balance_after"] == pytest.approx(10086.0)
@@ -115,9 +115,9 @@ def test_detail_derives_execution_points_for_legacy_trade_csvs(tmp_path, monkeyp
 
     detail = simple_detail(f"simple-{RUN_ID}-mt5")
 
-    assert detail["trades"][0]["points"] == pytest.approx(196.0)
-    assert detail["trades"][1]["points"] == pytest.approx(-104.0)
-    assert detail["summary"]["captured_points"] == pytest.approx(92.0)
+    assert detail["trades"][0]["points"] == pytest.approx(0.0196)
+    assert detail["trades"][1]["points"] == pytest.approx(-0.0104)
+    assert detail["summary"]["captured_points"] == pytest.approx(0.0092)
 
 
 def test_detail_applies_inclusive_exit_date_filters_to_metrics_and_trades(tmp_path, monkeypatch):
@@ -142,7 +142,7 @@ def test_detail_uses_execution_fills_when_stored_points_are_raw(tmp_path, monkey
 
     detail = simple_detail(f"simple-{RUN_ID}-mt5")
 
-    assert [trade["points"] for trade in detail["trades"]] == pytest.approx([196.0, -104.0])
+    assert [trade["points"] for trade in detail["trades"]] == pytest.approx([0.0196, -0.0104])
 
 
 def test_missing_root_yields_no_runs(tmp_path, monkeypatch):

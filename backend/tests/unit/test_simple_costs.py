@@ -112,8 +112,8 @@ def test_points_use_executed_fill_prices():
     profile = CostProfile("k", "l", "p", 10.0, 5.0, 0.0, 0.0)
     trade = run_simple(frame(), Once(), settings("mt5"), profile).trades[0]
     direction = 1.0 if trade.side == "BUY" else -1.0
-    filled_points = (trade.exit_fill_price - trade.entry_fill_price) * direction / CONTRACT.point
-    raw_points = (trade.exit_price - trade.entry_price) * direction / CONTRACT.point
+    filled_points = (trade.exit_fill_price - trade.entry_fill_price) * direction
+    raw_points = (trade.exit_price - trade.entry_price) * direction
 
     assert trade.points == pytest.approx(filled_points)
     assert trade.points != pytest.approx(raw_points)

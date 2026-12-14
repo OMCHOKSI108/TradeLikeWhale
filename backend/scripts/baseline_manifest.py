@@ -8,6 +8,8 @@ import subprocess
 from pathlib import Path
 from typing import Any
 
+import yaml
+
 SCHEMA_VERSION = 1
 CONTRACT_FILES = {
     "api_routes_fixture": "backend/tests/fixtures/api_routes.json",
@@ -44,19 +46,30 @@ def _file_hashes(root: Path, paths: list[str]) -> dict[str, str]:
     return {path: sha256_file(root / path) for path in paths}
 
 
+def _implementation_path(path: Path) -> Path:
+    """Resolve the implementation declared by the bundle, including draft bundles."""
+    yaml_path = path / "strategy.yaml"
+    if yaml_path.is_file():
+        document = yaml.safe_load(yaml_path.read_text()) or {}
+        implementation = document.get("implementation")
+        if isinstance(implementation, str) and implementation:
+            return path / implementation
+    return path / "python/strategy_v1.py"
+
+
 def build_manifest(root: Path, baseline_commit: str) -> dict[str, Any]:
     strategy_paths = sorted(
         path for path in (root / "strategies").iterdir() if (path / "default.json").is_file()
     )
-    strategies = {
-        path.name: {
+    strategies = {}
+    for path in strategy_paths:
+        implementation = _implementation_path(path)
+        strategies[path.name] = {
             "default_json": f"strategies/{path.name}/default.json",
             "default_json_sha256": sha256_file(path / "default.json"),
-            "implementation": f"strategies/{path.name}/python/strategy_v1.py",
-            "implementation_sha256": sha256_file(path / "python/strategy_v1.py"),
+            "implementation": implementation.relative_to(root).as_posix(),
+            "implementation_sha256": sha256_file(implementation),
         }
-        for path in strategy_paths
-    }
     data_files = _tracked_files(root, "data")
     report_files = [path for path in _tracked_files(root, "reports") if path not in RETIRED_FILES]
     contract_hashes = _file_hashes(root, list(CONTRACT_FILES.values()))

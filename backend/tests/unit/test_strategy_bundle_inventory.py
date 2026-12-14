@@ -15,4 +15,5 @@ def test_inventory_distinguishes_active_registry_bundles_from_legacy_bundles():
     inventory = Path("docs/STRATEGY_BUNDLE_INVENTORY.md").read_text()
 
     assert "Active registry bundles (6)" in inventory
-    assert "Top-level strategy bundles (6)" in inventory
+    assert "Draft registry bundle (1)" in inventory
+    assert "Top-level strategy bundles (7)" in inventory

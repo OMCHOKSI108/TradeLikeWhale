@@ -50,3 +50,11 @@ caveats: `docs/TRENDLINE_BACKTEST.md`.
 
 A closed candle produces a signal; risk and execution live outside the strategy.
 Nothing in this folder activates live trading.
+
+<!-- backtest-stats:start -->
+## Backtest Stats
+
+| Mode | Symbol | TF | Broker | Period | Trades | Win % | PF | Net P&L | Return % | Max DD % | Costs | Run ID | Trades CSV |
+| --- | --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- |
+| advanced | XAUUSD | 15min | delta | 2024-01-02..2026-11-30 | 1095 | 9.3% | 0.23 | $-8,702.34 | -24.86% | 58.76% | $8,828.90 | `e717715e11f3` | `trades/trendlinebreaktrendvol_xauusd_15min_advanced.csv` |
+<!-- backtest-stats:end -->

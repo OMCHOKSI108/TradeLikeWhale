@@ -65,9 +65,12 @@ def _json_parameters(path: Any, symbol: str) -> dict[str, Any]:
 
 
 def load_parameters(
-    strategy: str, symbol: str, overrides: dict[str, Any] | None = None
+    strategy: str,
+    symbol: str,
+    overrides: dict[str, Any] | None = None,
+    timeframe: str | None = None,
 ) -> dict[str, Any]:
-    """Resolve the bundle's hyperparameters for one symbol."""
+    """Resolve one symbol's hyperparameters and record its requested timeframe."""
     root = repo_root() / "strategies" / strategy
     parameters: dict[str, Any] = {}
     parameters.update(_yaml_parameters(root / "strategy.yaml", symbol))
@@ -78,6 +81,8 @@ def load_parameters(
             "Pass --parameters to supply them explicitly."
         )
     parameters.update(overrides or {})
+    if timeframe is not None:
+        parameters["timeframe"] = timeframe
     parameters.setdefault("risk_percent", 1.0)
     return parameters
 

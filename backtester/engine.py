@@ -52,7 +52,7 @@ def run(
     )
     parameters = resolve_parameters(config)
     prepared = prepare_frame(history.frame, parameters, config.strategy)
-    warmup = warmup_bars(parameters)
+    warmup = warmup_bars(parameters, config.strategy)
     if len(prepared) <= warmup + config.costs.delay_bars + 1:
         raise ValueError(
             f"Need more than {warmup + config.costs.delay_bars + 1} candles; got {len(prepared)}"

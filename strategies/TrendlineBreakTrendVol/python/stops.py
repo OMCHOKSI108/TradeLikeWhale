@@ -34,22 +34,23 @@ def entry_stop(
 
 
 def resolve_exit(pos: OpenPosition, bar) -> tuple[str, float] | None:
+    stop = pos.stop_reason
     if pos.side == "BUY":
         if bar.bid_open <= pos.sl:
-            return "SL", bar.bid_open
+            return stop, bar.bid_open
         if bar.bid_open >= pos.tp:
             return "TP", bar.bid_open
         if bar.bid_low <= pos.sl:
-            return "SL", pos.sl
+            return stop, pos.sl
         if bar.bid_high >= pos.tp:
             return "TP", pos.tp
     else:
         if bar.ask_open >= pos.sl:
-            return "SL", bar.ask_open
+            return stop, bar.ask_open
         if bar.ask_open <= pos.tp:
             return "TP", bar.ask_open
         if bar.ask_high >= pos.sl:
-            return "SL", pos.sl
+            return stop, pos.sl
         if bar.ask_low <= pos.tp:
             return "TP", pos.tp
     return None
@@ -69,6 +70,7 @@ def update_trailing(
         else (pos.entry_price - bar.ask_close)
     )
     new_sl = pos.sl
+    trailed = False
     if params.use_breakeven and profit >= params.breakeven_r * r_unit:
         be = (
             pos.entry_price + params.breakeven_buffer
@@ -82,7 +84,10 @@ def update_trailing(
             if pos.side == "BUY"
             else bar.ask_close + params.trail_atr_mult * atr
         )
-        new_sl = max(new_sl, trail) if pos.side == "BUY" else min(new_sl, trail)
+        updated = max(new_sl, trail) if pos.side == "BUY" else min(new_sl, trail)
+        if updated != new_sl:
+            trailed = True
+        new_sl = updated
     minimum = max(params.min_stop_points * params.point, spread)
     if pos.side == "BUY":
         new_sl = min(new_sl, bar.bid_close - minimum)
@@ -100,3 +105,5 @@ def update_trailing(
     if improved <= 0 or (pos.sl != 0 and improved < params.trail_step):
         return
     pos.sl = new_sl
+    if trailed:
+        pos.stop_reason = "TSL"

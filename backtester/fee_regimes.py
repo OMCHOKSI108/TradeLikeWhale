@@ -1,12 +1,13 @@
 """Fee regimes recorded side by side in every persisted backtest report.
 
-Delta Exchange charges a percentage taker fee (plus taxes on that fee), while
-the MT5/ECN profile charges a per-lot commission. A single simulation cannot
-answer both questions, so each report stores one result block per regime.
+Delta Exchange charges percentage maker/taker fees plus GST on those fees,
+while the MT5/ECN profile charges a per-lot commission. A single simulation
+cannot answer both questions, so each report stores one result block per
+regime.
 
-The regimes reuse the validated profiles in ``backtester/costs.yaml``; no fee
-or tax rate is invented here. Delta's taker fee is expressed as ``spread_bps``
-in the ``delta`` profile, and the repository holds no separate tax rate.
+The regimes reuse the validated profiles in ``backtester/costs.yaml``. Delta's
+spread/slippage assumptions remain separate from its percentage fee fields;
+verified product metadata can override the maker/taker/GST rates for a symbol.
 """
 
 from __future__ import annotations
@@ -36,6 +37,9 @@ class FeeRegime:
             slippage_bps=values["slippage_bps"],
             commission_per_lot=values["commission_per_lot"],
             funding_per_lot_per_day=values["funding_per_lot_per_day"],
+            maker_fee_rate=values.get("maker_fee_rate", 0.0),
+            taker_fee_rate=values.get("taker_fee_rate", 0.0),
+            gst_rate=values.get("gst_rate", 0.0),
         )
 
 

@@ -47,6 +47,28 @@ def test_risk_and_fixed_lot_sizing():
     assert sizing.size_position(2000.0, 1995.0, 10000.0, fixed) == 0.37
 
 
+def test_static_max_loss_overrides_percentage_sizing():
+    params = TrendlineParams(
+        max_loss_per_trade=5.0,
+        slippage_points=0.0,
+        commission_per_lot=0.0,
+        lot_min=0.01,
+        lot_step=0.01,
+    )
+    assert sizing.size_position(2000.0, 1995.0, 10000.0, params) == pytest.approx(0.01)
+
+
+def test_static_max_loss_rejects_when_minimum_lot_exceeds_budget():
+    params = TrendlineParams(
+        max_loss_per_trade=4.0,
+        slippage_points=0.0,
+        commission_per_lot=0.0,
+        lot_min=0.01,
+        lot_step=0.01,
+    )
+    assert sizing.size_position(2000.0, 1995.0, 10000.0, params) == 0.0
+
+
 def test_entry_stop_modes_and_atr_fallback():
     params = TrendlineParams(sl_mode="atr", sl_atr_mult=1.5)
     signal = {

@@ -25,6 +25,22 @@ CODE_FILES = (
 ENGINE_VERSION = "simple-v1"
 
 
+def contract_payload(contract: Any) -> dict[str, Any]:
+    return {
+        "size": contract.size,
+        "point": contract.point,
+        "lot_min": contract.lot_min,
+        "lot_step": contract.lot_step,
+        "lot_max": contract.lot_max,
+        "leverage": contract.leverage,
+        "quote_is_jpy": contract.quote_is_jpy,
+        "maintenance_margin_rate": contract.maintenance_margin_rate,
+        "maker_fee_rate": contract.maker_fee_rate,
+        "taker_fee_rate": contract.taker_fee_rate,
+        "gst_rate": contract.gst_rate,
+    }
+
+
 def repo_root() -> Path:
     return Path(__file__).resolve().parents[2]
 
@@ -106,6 +122,7 @@ def manifest(
     regimes: Sequence[Any],
     split: str | None,
     run_id: str,
+    contracts: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """The full record written beside a run's trades and report."""
     return {
@@ -121,17 +138,13 @@ def manifest(
             "mode": request.sizing,
             "lot": request.lot,
             "risk_percent": request.risk_percent,
+            "max_loss_per_trade": request.max_loss_per_trade,
             "initial_balance": request.initial_balance,
+            "maintenance_margin_rate": request.maintenance_margin_rate,
         },
-        "contract": {
-            "size": contract.size,
-            "point": contract.point,
-            "lot_min": contract.lot_min,
-            "lot_step": contract.lot_step,
-            "lot_max": contract.lot_max,
-            "leverage": contract.leverage,
-            "quote_is_jpy": contract.quote_is_jpy,
-        },
+        "broker": getattr(request, "broker", "both"),
+        "contract": contract_payload(contract),
+        "contracts": {name: contract_payload(value) for name, value in (contracts or {}).items()},
         "fee_regimes": [
             {
                 "key": regime.key,
@@ -152,6 +165,7 @@ __all__ = [
     "ENGINE_VERSION",
     "canonical_json",
     "code_hash",
+    "contract_payload",
     "git_commit",
     "git_dirty",
     "make_run_id",

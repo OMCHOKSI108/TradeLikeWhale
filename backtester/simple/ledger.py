@@ -27,8 +27,10 @@ class OpenPosition:
     tp: float
     risk: float
     entry_commission: float
+    entry_gst: float
     entry_spread: float
     entry_slippage: float
+    stop_reason: str = "SL"
     funding: float = 0.0
     funding_last: str = ""
 
@@ -83,8 +85,14 @@ def close_position(
     contract = settings.contract
     direction = 1.0 if position.side == "BUY" else -1.0
     exit_fill = costs.fill_price(position.side, raw_exit, entering=False)
-    exit_commission = costs.commission(position.quantity)
     factor = usd_factor(contract, exit_fill)
+    exit_fee = costs.trade_fee(
+        raw_exit,
+        position.quantity,
+        contract.size,
+        account_factor=factor,
+    )
+    exit_commission = exit_fee.base
     exit_spread = costs.spread_cost(raw_exit, position.quantity, contract.size) * factor
     exit_slippage = costs.slippage_cost(raw_exit, position.quantity, contract.size) * factor
     gross_raw = (
@@ -100,9 +108,13 @@ def close_position(
         + exit_slippage
         + position.entry_commission
         + exit_commission
+        + position.entry_gst
+        + exit_fee.gst
         + position.funding
     )
-    points = (raw_exit - position.entry_raw) * direction / contract.point if contract.point else 0.0
+    points = (
+        (exit_fill - position.entry_fill) * direction / contract.point if contract.point else 0.0
+    )
     trade = SimpleTrade(
         trade_id=f"T{trade_number:06d}",
         strategy_id=settings.strategy_id,
@@ -127,8 +139,9 @@ def close_position(
         exit_reason=reason,
         bars_held=max(0, bar - position.entry_bar),
         points=points,
+        gst=position.entry_gst + exit_fee.gst,
     )
-    realized_cash = gross_fill - exit_commission - position.funding
+    realized_cash = gross_fill - exit_commission - exit_fee.gst - position.funding
     return trade, realized_cash
 
 

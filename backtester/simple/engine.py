@@ -19,6 +19,7 @@ from typing import Any
 
 import pandas as pd
 
+from backtester.simple.accounting import liquidation_triggered, snapshot
 from backtester.simple.costs import CostProfile
 from backtester.simple.decision import Decider
 from backtester.simple.fills import mark_price, open_position, volume_for
@@ -27,20 +28,11 @@ from backtester.simple.ledger import (
     close_position,
     completed_days,
     stamp,
-    unrealized,
     usd_factor,
 )
 from backtester.simple.models import EngineSettings, PendingOrder, SimpleResult
 from backtester.simple.stops import exit_hit, managed_stop
 from backtester.simple.trades import SimpleTrade
-
-
-def _equity(
-    balance: float, position: OpenPosition | None, mark: float, settings: EngineSettings
-) -> float:
-    if position is None:
-        return balance
-    return balance + unrealized(position, mark, settings.contract) - position.funding
 
 
 def _reject(rejections: list[dict[str, Any]], time: str, bar: int, side: str, reason: str) -> None:
@@ -61,6 +53,7 @@ def run_simple(
     snapshots: list[dict[str, Any]] = []
     rejections: list[dict[str, Any]] = []
     signals = {"BUY": 0, "SELL": 0, "HOLD": 0}
+    liquidated = False
     last = len(prepared) - 1
 
     for i in range(len(prepared)):
@@ -72,8 +65,15 @@ def run_simple(
 
         if pending is not None:
             if position is None:
-                volume = volume_for(settings, balance, pending.sl_distance)
                 fill = costs.fill_price(pending.side, open_, entering=True)
+                volume = volume_for(
+                    settings,
+                    balance,
+                    pending.sl_distance,
+                    costs,
+                    entry_price=fill,
+                    side=pending.side,
+                )
                 margin = (
                     volume
                     * settings.contract.size
@@ -100,23 +100,27 @@ def run_simple(
                         costs=costs,
                         settings=settings,
                     )
-                    balance -= position.entry_commission
+                    balance -= position.entry_commission + position.entry_gst
             pending = None
 
         if position is not None:
             hit = exit_hit(position.side, position.sl, position.tp, open_, high, low)
             if hit is not None:
+                reason = "TP" if hit[1] == "TARGET" else position.stop_reason
                 trade, cash = close_position(
                     position,
                     raw_exit=hit[0],
                     time=time,
                     bar=i,
-                    reason=hit[1],
+                    reason=reason,
                     costs=costs,
                     settings=settings,
                     trade_number=len(trades) + 1,
                 )
                 balance += cash
+                if balance <= 0:
+                    balance = 0.0
+                    liquidated = True
                 trades.append(trade)
                 position = None
 
@@ -126,22 +130,26 @@ def run_simple(
                 raw_exit=close,
                 time=time,
                 bar=i,
-                reason="END_OF_DATA",
+                reason="END_OF_TEST",
                 costs=costs,
                 settings=settings,
                 trade_number=len(trades) + 1,
             )
             balance += cash
+            if balance <= 0:
+                balance = 0.0
+                liquidated = True
             trades.append(trade)
             position = None
 
         if position is not None:
+            previous_sl = position.sl
             days = completed_days(position.funding_last, time)
             if days:
                 position.funding += costs.funding(position.quantity, days)
                 position.funding_last = time
             mark = mark_price(position.side, close, costs)
-            position.sl = managed_stop(
+            position.sl, stop_reason = managed_stop(
                 side=position.side,
                 entry=position.entry_fill,
                 current=position.sl,
@@ -151,30 +159,31 @@ def run_simple(
                 params=getattr(decider, "params", None),
                 point=settings.contract.point,
             )
+            if position.sl != previous_sl and stop_reason == "TSL":
+                position.stop_reason = stop_reason
         else:
             mark = close
 
-        equity = _equity(balance, position, mark, settings)
-        notional = position.quantity * settings.contract.size * mark if position else 0.0
-        margin = (
-            position.quantity
-            * settings.contract.size
-            * position.entry_fill
-            / settings.contract.leverage
-            if position
-            else 0.0
-        )
-        snapshots.append(
-            {
-                "time": time,
-                "bar": i,
-                "balance": round(balance, 8),
-                "equity": round(equity, 8),
-                "open_positions": 1 if position else 0,
-                "exposure": round(notional / equity, 8) if equity > 0 else 0.0,
-                "margin_usage": round(margin / equity, 8) if equity > 0 else 0.0,
-            }
-        )
+        if position is not None and liquidation_triggered(balance, position, mark, settings):
+            trade, cash = close_position(
+                position,
+                raw_exit=close,
+                time=time,
+                bar=i,
+                reason="LIQUIDATION",
+                costs=costs,
+                settings=settings,
+                trade_number=len(trades) + 1,
+            )
+            balance = max(0.0, balance + cash)
+            trades.append(trade)
+            position = None
+            liquidated = True
+
+        snapshots.append(snapshot(balance, position, mark, time, i, settings))
+
+        if liquidated:
+            break
 
         sl_distance = decision.sl_distance or 0.0
         tp_distance = decision.tp_distance or 0.0
@@ -187,7 +196,7 @@ def run_simple(
         ):
             pending = PendingOrder(decision.action, sl_distance, tp_distance, i)
 
-    return SimpleResult(trades, snapshots, rejections, signals)
+    return SimpleResult(trades, snapshots, rejections, signals, liquidated)
 
 
 __all__ = ["run_simple"]

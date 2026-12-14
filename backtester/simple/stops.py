@@ -57,23 +57,27 @@ def managed_stop(
     risk: float,
     params: Any,
     point: float,
-) -> float:
+) -> tuple[float, str | None]:
     """Apply breakeven/ATR trailing exactly like the live stop manager.
 
     ``price`` is the liquidation-side mark (bid for a long, ask for a short).
     The stop only ever moves in the favourable direction and must improve by the
     strategy's configured step, which prevents sub-tick churn at the broker.
+    Return the accepted stop and the mechanism that moved it, if any.
     """
     if risk <= 0 or not (
         getattr(params, "use_breakeven", False) or getattr(params, "use_trailing", False)
     ):
-        return current
+        return current, None
     r_multiple = (price - entry) / risk if side == "BUY" else (entry - price) / risk
     candidate = current
+    reason: str | None = None
     if getattr(params, "use_breakeven", False) and r_multiple >= float(params.breakeven_r):
         offset = float(params.breakeven_points) * point
         breakeven = entry + offset if side == "BUY" else entry - offset
         candidate = max(candidate, breakeven) if side == "BUY" else min(candidate, breakeven)
+        if candidate != current:
+            reason = "SL"
     if (
         getattr(params, "use_trailing", False)
         and r_multiple >= float(params.trail_start_r)
@@ -81,14 +85,17 @@ def managed_stop(
     ):
         distance = float(params.trail_atr_mult) * atr
         trail = price - distance if side == "BUY" else price + distance
-        candidate = max(candidate, trail) if side == "BUY" else min(candidate, trail)
+        updated = max(candidate, trail) if side == "BUY" else min(candidate, trail)
+        if updated != candidate:
+            reason = "TSL"
+        candidate = updated
     step = float(params.trail_step_points) * point
     if side == "BUY":
         if candidate <= current + step or candidate >= price:
-            return current
+            return current, None
     elif candidate >= current - step or candidate <= price:
-        return current
-    return candidate
+        return current, None
+    return candidate, reason
 
 
 __all__ = ["exit_hit", "initial_levels", "managed_stop"]

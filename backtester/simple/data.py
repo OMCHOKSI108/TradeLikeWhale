@@ -48,17 +48,24 @@ class Series:
         }
 
 
-def _candidates(canonical: str, timeframe: str, root: Path) -> list[tuple[Path, str]]:
-    return [
+def _candidates(
+    canonical: str, timeframe: str, root: Path, broker: str | None = None
+) -> list[tuple[Path, str]]:
+    mt5 = [
         (
             root / "mt5" / "history_2016_2026" / canonical / f"{timeframe}.csv",
             "mt5_history_2016_2026",
         ),
         (root / "mt5" / canonical / f"{timeframe}.csv", "mt5"),
-        (root / "delta" / canonical / f"{timeframe}.csv", "delta"),
+    ]
+    delta = [(root / "delta" / canonical / f"{timeframe}.csv", "delta")]
+    canonical_time = [
         (root / f"{timeframe}_time" / f"{canonical}_{timeframe}.csv", "canonical_time"),
         (root / f"{timeframe}_time" / f"{canonical}#_{timeframe}.csv", "canonical_time"),
     ]
+    if broker == "delta":
+        return [*delta, *mt5, *canonical_time]
+    return [*mt5, *delta, *canonical_time]
 
 
 def load_series(
@@ -71,6 +78,7 @@ def load_series(
     minimum: int = 210,
     path: str | Path | None = None,
     source: str = "csv",
+    broker: str | None = None,
 ) -> Series:
     """Load one validated series and expose its provenance.
 
@@ -87,12 +95,12 @@ def load_series(
             raise DataUnavailable(f"CSV not found: {explicit}")
         chosen = (explicit, source)
     else:
-        for candidate, label in _candidates(canonical, timeframe, root):
+        for candidate, label in _candidates(canonical, timeframe, root, broker):
             if candidate.is_file():
                 chosen = (candidate, label)
                 break
     if chosen is None:
-        tried = [str(candidate) for candidate, _ in _candidates(canonical, timeframe, root)]
+        tried = [str(candidate) for candidate, _ in _candidates(canonical, timeframe, root, broker)]
         raise DataUnavailable(f"No historical data for {canonical}/{timeframe}. Looked in: {tried}")
     path, source = chosen
     raw = pd.read_csv(path)

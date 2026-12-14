@@ -8,14 +8,15 @@ import re
 from pathlib import Path
 from typing import Any
 
+from backend.services.backtest_filters import matches_run
 from backend.services.simple_backtest_service import (
     SimpleRunNotFound,
+    filtered_trades_csv,
     is_simple_run,
     list_simple_runs,
     simple_detail,
     simple_run_file,
 )
-from backtester.contract_specs import SYMBOL_SPECS
 
 RUN_FILES = {
     "manifest.json",
@@ -78,15 +79,42 @@ def list_reports() -> list[dict[str, Any]]:
     ]
 
 
-def list_runs() -> list[dict[str, Any]]:
+def list_runs(
+    strategy: str | None = None,
+    *,
+    symbol: str | None = None,
+    timeframe: str | None = None,
+    engine: str | None = None,
+    start: str | None = None,
+    end: str | None = None,
+) -> list[dict[str, Any]]:
     runs: list[dict[str, Any]] = []
     for root in runs_roots():
         for manifest in sorted(root.glob("*/manifest.json")):
             try:
-                runs.append(read_json(manifest))
+                run = read_json(manifest)
+                if matches_run(
+                    run,
+                    strategy=strategy,
+                    symbol=symbol,
+                    timeframe=timeframe,
+                    engine=engine,
+                    start=start,
+                    end=end,
+                ):
+                    runs.append(run)
             except (OSError, ValueError):
                 continue
-    runs.extend(list_simple_runs())
+    runs.extend(
+        list_simple_runs(
+            strategy,
+            symbol=symbol,
+            timeframe=timeframe,
+            engine=engine,
+            start=start,
+            end=end,
+        )
+    )
     return sorted(
         runs,
         key=lambda item: (str(item.get("created_at") or ""), str(item.get("id") or "")),
@@ -94,11 +122,16 @@ def list_runs() -> list[dict[str, Any]]:
     )
 
 
-def run_detail(run_id: str) -> dict[str, Any]:
+def run_detail(
+    run_id: str,
+    *,
+    start: str | None = None,
+    end: str | None = None,
+) -> dict[str, Any]:
     """Return the stored detail payload for either engine family."""
     if is_simple_run(run_id):
         try:
-            return simple_detail(run_id)
+            return simple_detail(run_id, start=start, end=end)
         except SimpleRunNotFound as error:
             raise RunNotFound("Run not found") from error
     directory = run_directory(run_id)
@@ -127,35 +160,10 @@ def run_file(run_id: str, name: str) -> Path:
     return path
 
 
-def list_datasets() -> list[dict[str, Any]]:
-    root = Path(os.getenv("DATA_DIR", "data"))
-    found: dict[tuple[str, str], dict[str, Any]] = {}
-    for folder in sorted(root.glob("*_time")):
-        timeframe = folder.name[: -len("_time")]
-        suffix = f"_{timeframe}"
-        for path in sorted(folder.glob("*.csv")):
-            symbol = path.stem[: -len(suffix)] if path.stem.endswith(suffix) else path.stem
-            if symbol not in SYMBOL_SPECS and f"{symbol}#" in SYMBOL_SPECS:
-                symbol = f"{symbol}#"
-            key = (symbol.rstrip("#"), timeframe)
-            spec = SYMBOL_SPECS.get(symbol.rstrip("#"))
-            if key in found and symbol.endswith("#"):
-                continue
-            found[key] = {
-                "symbol": symbol,
-                "timeframe": timeframe,
-                "bytes": path.stat().st_size,
-                "supported": spec is not None,
-                "ask_source": spec["ask_source"] if spec else None,
-            }
-    datasets = [found[key] for key in sorted(found)]
-    present = {(row["symbol"].rstrip("#"), row["timeframe"]) for row in datasets}
-    for row in list(datasets):
-        if row["timeframe"] != "15min" or not row["supported"]:
-            continue
-        for timeframe in ("30min", "1hr", "4hr"):
-            if (row["symbol"].rstrip("#"), timeframe) in present:
-                continue
-            datasets.append({**row, "timeframe": timeframe, "derived_from": "15min"})
-            present.add((row["symbol"].rstrip("#"), timeframe))
-    return sorted(datasets, key=lambda row: (row["symbol"], row["timeframe"]))
+def filtered_trade_csv(run_id: str, *, start: str | None, end: str | None) -> str:
+    if not is_simple_run(run_id):
+        raise RunNotFound("File not found")
+    try:
+        return filtered_trades_csv(run_id, start=start, end=end)
+    except SimpleRunNotFound as error:
+        raise RunNotFound("File not found") from error

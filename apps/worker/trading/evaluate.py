@@ -72,7 +72,11 @@ def _risk_volume(runtime, decision, metadata):
     if not params or not risk_percent or not stop or stop <= 0 or contract <= 0:
         return None
     equity = float(runtime.broker.account()["equity"])
-    raw = (equity * risk_percent / 100) / (stop * contract)
+    risk_budget = equity * risk_percent / 100
+    max_loss = float(getattr(params, "max_loss_per_trade", 0.0) or 0.0)
+    if max_loss > 0:
+        risk_budget = min(risk_budget, max_loss)
+    raw = risk_budget / (stop * contract)
     if raw < minimum:
         return None
     volume = round(math.floor(raw / step + 1e-9) * step, 8)

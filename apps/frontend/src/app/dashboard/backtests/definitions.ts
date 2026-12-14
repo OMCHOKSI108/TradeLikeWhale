@@ -67,6 +67,7 @@ export interface BacktestTrade {
   bars_held: number;
   gross_pnl: number;
   commission: number;
+  gst?: number;
   spread_cost?: number;
   slippage_cost?: number;
   funding?: number;

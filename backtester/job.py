@@ -26,6 +26,7 @@ def _mapping(payload: dict) -> dict:
         "start": payload.get("start"),
         "end": payload.get("end"),
         "initial_balance": payload.get("initial_balance", 10000.0),
+        "leverage": payload.get("leverage"),
         "strategy": payload.get("strategy", "EnsembleBestStrategy"),
         "parameters": payload.get("parameters", {}),
         "sizing": {

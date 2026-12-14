@@ -3,6 +3,7 @@
 import json
 
 import pytest
+from pypdf import PdfReader
 
 from backtester.simple.runner import RunRequest, run_simple
 from tests.unit.backtest_support import make_frame
@@ -70,6 +71,28 @@ def test_report_has_one_section_per_fee_regime(data_root, tmp_path):
     assert outcome.run_id in text
 
 
+def test_report_displays_account_status(data_root, tmp_path):
+    outcome = run_simple(request(data_root, tmp_path / "out"))
+    text = (outcome.directory / "report.md").read_text()
+    assert "| Account status | COMPLETED |" in text
+
+
+def test_run_writes_a_pdf_report_with_run_identity(data_root, tmp_path):
+    outcome = run_simple(request(data_root, tmp_path / "out"))
+
+    pdf = outcome.directory / "report.pdf"
+    assert pdf.is_file()
+    text = "\n".join(page.extract_text() or "" for page in PdfReader(str(pdf)).pages)
+    assert outcome.run_id in text
+    assert "XAUUSD" in text
+    assert "TrendlineBreakTrendVol" in text
+    assert "Monthly heatmap" in text
+    assert "Monthly P&L" in text
+    assert "Gross P&L" in text
+    assert "Winning trades" in text
+    assert "Average winning trade" in text
+
+
 def test_manifest_records_data_and_code_provenance(data_root, tmp_path):
     outcome = run_simple(request(data_root, tmp_path / "out"))
     record = json.loads((outcome.directory / "run_manifest.json").read_text())
@@ -79,6 +102,37 @@ def test_manifest_records_data_and_code_provenance(data_root, tmp_path):
     assert record["rows_used"] == 260
     assert record["parameters"]["rr"] == 1.0
     assert [entry["profile"] for entry in record["fee_regimes"]] == ["mt5", "delta"]
+
+
+def test_manifest_records_explicit_leverage_override(data_root, tmp_path):
+    outcome = run_simple(request(data_root, tmp_path / "out", leverage=25.0))
+    record = json.loads((outcome.directory / "run_manifest.json").read_text())
+
+    assert record["contract"]["leverage"] == 25.0
+
+
+def test_manifest_records_distinct_mt5_and_delta_contracts(tmp_path):
+    data_root = tmp_path / "btc-data"
+    folder = data_root / "mt5" / "history_2016_2026" / "BTCUSD"
+    folder.mkdir(parents=True)
+    make_frame(n=260, seed=4).to_csv(folder / "15min.csv", index=False)
+
+    outcome = run_simple(
+        request(data_root, tmp_path / "out", symbol="BTCUSD", data_dir=str(data_root))
+    )
+    record = json.loads((outcome.directory / "run_manifest.json").read_text())
+
+    assert record["contracts"]["mt5"]["size"] == 1.0
+    assert record["contracts"]["delta"]["size"] == 0.001
+    delta_block = next(block for block in outcome.blocks if block["profile"] == "delta")
+    assert delta_block["contract"]["point"] == 0.5
+
+
+def test_manifest_records_maintenance_margin_configuration(data_root, tmp_path):
+    outcome = run_simple(request(data_root, tmp_path / "out", maintenance_margin_rate=0.01))
+    record = json.loads((outcome.directory / "run_manifest.json").read_text())
+
+    assert record["sizing"]["maintenance_margin_rate"] == 0.01
 
 
 def test_metrics_json_has_both_regimes(data_root, tmp_path):

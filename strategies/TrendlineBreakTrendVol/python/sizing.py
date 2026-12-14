@@ -20,6 +20,12 @@ def normalize_lots(lots: float, params: TrendlineParams) -> float:
 
 
 def size_position(entry: float, sl: float, balance: float, params: TrendlineParams) -> float:
+    if params.max_loss_per_trade > 0:
+        loss_per_lot = broker.max_loss_cost_per_lot(entry, sl, params)
+        raw = params.max_loss_per_trade / loss_per_lot if loss_per_lot > 0 else 0.0
+        if raw < params.lot_min:
+            return 0.0
+        return normalize_lots(raw, params)
     if not params.use_risk:
         return normalize_lots(params.fixed_lot, params)
     distance = abs(entry - sl)

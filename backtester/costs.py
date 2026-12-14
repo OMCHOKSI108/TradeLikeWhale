@@ -8,7 +8,15 @@ from typing import Any
 import yaml
 
 ROOT = Path(__file__).with_name("costs.yaml")
-FIELDS = {"spread_bps", "slippage_bps", "commission_per_lot", "funding_per_lot_per_day"}
+FIELDS = {
+    "spread_bps",
+    "slippage_bps",
+    "commission_per_lot",
+    "funding_per_lot_per_day",
+    "maker_fee_rate",
+    "taker_fee_rate",
+    "gst_rate",
+}
 
 
 def load_cost_profile(name: str, path: str | Path = ROOT) -> dict[str, float]:

@@ -23,6 +23,7 @@ def parser() -> argparse.ArgumentParser:
     result.add_argument("--strategy")
     result.add_argument("--parameters")
     result.add_argument("--initial-balance", type=float)
+    result.add_argument("--leverage", type=float)
     result.add_argument("--sizing", choices=["fixed", "risk_percent"])
     result.add_argument("--lot", type=float)
     result.add_argument("--risk-percent", type=float)

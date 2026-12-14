@@ -38,10 +38,21 @@ class Costs:
     slippage_bps: float = 1.0
     commission_per_lot: float | None = None
     funding_per_lot_per_day: float = 0.0
+    maker_fee_rate: float = 0.0
+    taker_fee_rate: float = 0.0
+    gst_rate: float = 0.0
     delay_bars: int = 1
 
     def __post_init__(self) -> None:
-        for name in ("spread", "spread_bps", "slippage_bps", "commission_per_lot"):
+        for name in (
+            "spread",
+            "spread_bps",
+            "slippage_bps",
+            "commission_per_lot",
+            "maker_fee_rate",
+            "taker_fee_rate",
+            "gst_rate",
+        ):
             value = getattr(self, name)
             if value is not None and value < 0:
                 raise ValueError(f"costs.{name} cannot be negative")
@@ -66,6 +77,7 @@ class BacktestConfig:
     start: str | None = None
     end: str | None = None
     initial_balance: float = 10000.0
+    leverage: float | None = None
     strategy: str | None = "EnsembleBestStrategy"
     parameters: dict[str, Any] = field(default_factory=dict)
     sizing: Sizing = field(default_factory=Sizing)
@@ -86,6 +98,8 @@ class BacktestConfig:
             raise ValueError(f"Unsupported timeframe: {self.timeframe}")
         if not 0 < self.initial_balance <= 1_000_000_000:
             raise ValueError("initial_balance must be positive")
+        if self.leverage is not None and self.leverage <= 0:
+            raise ValueError("leverage must be positive")
         if not 1 <= self.max_positions <= 100:
             raise ValueError("max_positions must be between 1 and 100")
         if not 1 <= self.max_positions_per_symbol <= self.max_positions:
@@ -110,6 +124,8 @@ class BacktestConfig:
             if name not in values:
                 raise ValueError(f"Unknown spec override: {name}")
             values[name] = value
+        if self.leverage is not None:
+            values["margin_rate"] = 1.0 / self.leverage
         spec = SymbolSpec(**values)
         if spec.contract_size <= 0 or spec.margin_rate <= 0:
             raise ValueError("contract_size and margin_rate must be positive")

@@ -34,6 +34,8 @@ def _config(args: argparse.Namespace, base: dict | None = None):
         data["parameters"] = json.loads(args.parameters)
     if args.initial_balance is not None:
         data["initial_balance"] = args.initial_balance
+    if args.leverage is not None:
+        data["leverage"] = args.leverage
     if args.max_positions is not None:
         data["max_positions"] = args.max_positions
     if args.output:

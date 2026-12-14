@@ -3,6 +3,7 @@ import pytest
 from backend.services import backtest_service
 from backend.services.simple_backtest_service import (
     SimpleRunNotFound,
+    filtered_trades_csv,
     is_simple_run,
     simple_run_file,
 )
@@ -23,6 +24,17 @@ def test_files_use_canonical_names_and_reject_others(tmp_path, monkeypatch):
         simple_run_file(run_id, "summary.json")
     with pytest.raises(SimpleRunNotFound):
         simple_run_file("simple-unknown-mt5", "report.md")
+
+
+def test_filtered_trade_export_matches_detail_date_window(tmp_path, monkeypatch):
+    configure(monkeypatch, tmp_path)
+    write_run(tmp_path)
+
+    csv_text = filtered_trades_csv(f"simple-{RUN_ID}-mt5", start="2022-09-20", end="2022-09-20")
+
+    assert csv_text.splitlines()[0].startswith("trade_id,")
+    assert "T000002" in csv_text
+    assert "T000001" not in csv_text
 
 
 def test_backtest_service_lists_and_resolves_simple_runs(tmp_path, monkeypatch):

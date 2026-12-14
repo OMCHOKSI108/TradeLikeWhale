@@ -16,6 +16,16 @@ export interface PerformanceMetrics {
   max_drawdown_date: string;
   consecutive_wins: number;
   consecutive_losses: number;
+  max_consecutive_winning_trades: number;
+  max_consecutive_losing_trades: number;
+  current_winning_trade_streak: number;
+  current_losing_trade_streak: number;
+  average_winning_streak: number;
+  average_losing_streak: number;
+  max_consecutive_winning_months: number;
+  max_consecutive_losing_months: number;
+  current_winning_month_streak: number;
+  current_losing_month_streak: number;
   largest_win: number;
   largest_loss: number;
   sharpe_ratio?: number | null;
@@ -59,7 +69,13 @@ export interface MonthlyPerformance {
   month: string;
   profit: number;
   trades: number;
+  winning: number;
+  losing: number;
   win_rate: number;
+  profit_factor: number | null;
+  average_profit: number;
+  average_loss: number;
+  return_pct: number | null;
 }
 
 export interface PerformanceData {
@@ -94,6 +110,16 @@ export const EMPTY_PERFORMANCE: PerformanceData = {
     "max_drawdown_date": "",
     "consecutive_wins": 0,
     "consecutive_losses": 0,
+    "max_consecutive_winning_trades": 0,
+    "max_consecutive_losing_trades": 0,
+    "current_winning_trade_streak": 0,
+    "current_losing_trade_streak": 0,
+    "average_winning_streak": 0,
+    "average_losing_streak": 0,
+    "max_consecutive_winning_months": 0,
+    "max_consecutive_losing_months": 0,
+    "current_winning_month_streak": 0,
+    "current_losing_month_streak": 0,
     "largest_win": 0,
     "largest_loss": 0,
     "breakeven_trades": 0

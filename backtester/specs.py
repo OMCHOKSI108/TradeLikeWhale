@@ -39,6 +39,7 @@ SPECS = {
     "GBPUSD": SymbolSpec(contract_size=100_000.0),
     "USDJPY": SymbolSpec(contract_size=100_000.0),
 }
+DELTA_ONLY_SYMBOLS = {"PAXGUSD", "XAUTUSD"}
 
 
 def canonical_symbol(symbol: str) -> str:
@@ -48,7 +49,7 @@ def canonical_symbol(symbol: str) -> str:
     if LEGACY_SYMBOL.match(value):
         raise ValueError("Retired symbol suffix is not supported; use BTCUSD/ETHUSD/XAUUSD")
     base = value.rstrip("#")
-    if base not in SPECS:
+    if base not in SPECS and base not in DELTA_ONLY_SYMBOLS:
         raise ValueError(f"Unsupported backtest symbol: {symbol}")
     return base
 

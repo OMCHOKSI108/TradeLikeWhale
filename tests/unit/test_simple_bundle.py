@@ -50,6 +50,13 @@ def test_missing_symbol_asks_for_explicit_parameters():
         load_parameters("ScalpingProV2", "XAUUSD")
 
 
+def test_explicit_parameters_can_define_a_new_verified_symbol():
+    parameters = load_parameters("TrendlineBreakTrendVol", "XAUTUSD", {"rr": 5.0})
+
+    assert parameters["rr"] == 5.0
+    assert parameters["risk_percent"] == 1.0
+
+
 @pytest.mark.parametrize(
     "symbol", ["XAUUSD", "BTCUSD#", "BTCUSD", "ETHUSD", "EURUSD", "GBPUSD", "USDJPY"]
 )
@@ -65,6 +72,16 @@ def test_contract_specs_resolve_for_every_supported_symbol(symbol):
 def test_unknown_symbol_contract_is_reported_not_guessed():
     with pytest.raises(ValueError, match="contract spec"):
         contract_for("NOSUCHPAIR")
+
+
+def test_delta_contracts_are_selected_without_changing_mt5_defaults():
+    mt5 = contract_for("BTCUSD")
+    delta = contract_for("BTCUSD", broker="delta")
+
+    assert mt5.size == 1.0
+    assert delta.size == 0.001
+    assert delta.point == 0.5
+    assert delta.leverage == 200.0
 
 
 def test_fx_contracts_come_from_simulation_specs_not_the_research_registry():

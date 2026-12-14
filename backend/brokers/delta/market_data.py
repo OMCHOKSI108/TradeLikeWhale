@@ -42,6 +42,8 @@ class DeltaMarketData:
         product = self._product(symbol)
         max_size = int(product.get("position_size_limit") or 0) or 1_000_000
         tick = float(product.get("tick_size") or 0)
+        initial_margin = float(product.get("initial_margin") or 0)
+        maintenance_margin = float(product.get("maintenance_margin") or 0)
         return {
             "symbol": product["symbol"],
             "volume_min": 1,
@@ -52,6 +54,10 @@ class DeltaMarketData:
             "contract_size": float(product.get("contract_value") or 1),
             "digits": max(0, len(str(product.get("tick_size", "1")).split(".")[-1])),
             "point": tick,
+            "leverage": 100.0 / initial_margin if initial_margin > 0 else 0.0,
+            "maintenance_margin_rate": maintenance_margin / 100.0,
+            "maker_fee_rate": float(product.get("maker_commission_rate") or 0),
+            "taker_fee_rate": float(product.get("taker_commission_rate") or 0),
         }
 
     symbol_info = metadata

@@ -13,7 +13,15 @@ function shade(value: number, peak: number): { backgroundColor: string } | undef
   };
 }
 
-export function BacktestsMonthlyHeatmap({ matrix }: { matrix: MonthMatrix }) {
+export function BacktestsMonthlyHeatmap({
+  matrix,
+  selectedMonth,
+  onSelectMonth,
+}: {
+  matrix: MonthMatrix;
+  selectedMonth: string | null;
+  onSelectMonth: (month: string) => void;
+}) {
   const [metric, setMetric] = useState<BreakdownMetric>('net');
   const values = matrix.years.flatMap(year => matrix.cells[year].map(cell => cell[metric]));
   // Scale the two sides independently so a strong positive year cannot wash
@@ -86,6 +94,7 @@ export function BacktestsMonthlyHeatmap({ matrix }: { matrix: MonthMatrix }) {
                     </th>
                     {cells.map((cell, index) => {
                       const value = metric === 'net' ? cell.net : cell.points;
+                      const month = `${year}-${String(index + 1).padStart(2, '0')}`;
                       return (
                         <td
                           key={MONTH_LABELS[index]}
@@ -94,11 +103,24 @@ export function BacktestsMonthlyHeatmap({ matrix }: { matrix: MonthMatrix }) {
                             'net',
                           )}, ${compactValue(cell.points, 'points')}`}
                           style={shade(value, value < 0 ? negativePeak : positivePeak)}
-                          className={`numeric min-w-[48px] rounded px-1 py-2 text-center ${
+                          className={`numeric min-w-[48px] rounded px-1 py-0 text-center ${
                             cell.trades ? '' : 'text-[var(--text-muted)]'
                           }`}
                         >
-                          {cell.trades ? compactValue(value, metric) : '·'}
+                          {cell.trades ? (
+                            <button
+                              type="button"
+                              onClick={() => onSelectMonth(month)}
+                              className={`w-full rounded px-1 py-2 ${
+                                selectedMonth === month ? 'ring-2 ring-[var(--terminal-orange)]' : ''
+                              }`}
+                              aria-label={`Open ${month} details`}
+                            >
+                              {compactValue(value, metric)}
+                            </button>
+                          ) : (
+                            '·'
+                          )}
                         </td>
                       );
                     })}

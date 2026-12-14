@@ -50,3 +50,4 @@ reports/
 
 # Simple backtester runs are reproducible from a command; keep them untracked.
 simple_backtests/
+advanced_backtests/

@@ -58,6 +58,12 @@ def cost_per_lot(entry: float, sl: float, params: TrendlineParams) -> float:
     return distance * params.contract_size + round_turn_commission_per_lot(params, entry)
 
 
+def max_loss_cost_per_lot(entry: float, sl: float, params: TrendlineParams) -> float:
+    """Conservative initial-stop loss for one lot, including modeled slippage."""
+    slippage = adverse_slippage(entry, params) + adverse_slippage(sl, params)
+    return cost_per_lot(entry, sl, params) + slippage * params.contract_size
+
+
 def normalize_lots(lots: float, params: TrendlineParams) -> float:
     """Floor to the broker lot step, then clamp to the min/max band."""
     step = params.lot_step
@@ -86,9 +92,21 @@ def size_lot(
     """
     if entry <= 0 or sl <= 0 or entry == sl:
         return Sizing(0.0, 0.0, 0.0, "invalid stop")
-    cost = cost_per_lot(entry, sl, params)
+    cost = (
+        max_loss_cost_per_lot(entry, sl, params)
+        if params.max_loss_per_trade > 0
+        else cost_per_lot(entry, sl, params)
+    )
     if cost <= 0 or equity <= 0:
         return Sizing(0.0, 0.0, cost, "invalid risk")
+
+    if params.max_loss_per_trade > 0:
+        budget = params.max_loss_per_trade
+        raw = budget / cost
+        if raw < params.lot_min:
+            return Sizing(0.0, cost, cost, "max_loss_per_trade")
+        lots = normalize_lots(raw, params)
+        return Sizing(lots, cost * lots, cost) if lots > 0 else Sizing(0.0, cost, cost)
 
     if not params.use_risk:
         lots = normalize_lots(params.fixed_lot, params)
@@ -159,6 +177,7 @@ def adverse_slippage(price: float, params: TrendlineParams) -> float:
 __all__ = [
     "Sizing",
     "cost_per_lot",
+    "max_loss_cost_per_lot",
     "margin_allows",
     "margin_level",
     "normalize_lots",

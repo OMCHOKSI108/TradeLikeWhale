@@ -45,6 +45,7 @@ def write_metrics(payload: dict[str, Any], path: Path) -> None:
 
 def _result_rows(metrics: dict[str, Any]) -> list[tuple[str, str]]:
     return [
+        ("Account status", str(metrics.get("account_status", "COMPLETED"))),
         ("Initial balance", _number(metrics["initial_balance"])),
         ("Final equity", _number(metrics["final_equity"])),
         ("Net profit", _number(metrics["net_profit"])),
@@ -69,6 +70,7 @@ def _result_rows(metrics: dict[str, Any]) -> list[tuple[str, str]]:
         ("Time in market", _number(metrics["time_in_market_pct"], 2, "%")),
         ("Average bars held", _number(metrics["average_bars_held"], 1)),
         ("Rejected orders", str(metrics["rejected_orders"])),
+        ("Max modeled stop-loss risk", _number(metrics.get("max_loss_per_trade", 0.0))),
     ]
 
 
@@ -83,6 +85,7 @@ def _cost_rows(metrics: dict[str, Any], costs: dict[str, Any]) -> list[tuple[str
         ("Spread paid", _number(metrics["total_spread_cost"])),
         ("Slippage paid", _number(metrics["total_slippage_cost"])),
         ("Commission paid", _number(metrics["total_commission"])),
+        ("GST paid", _number(metrics.get("total_gst", 0.0))),
         ("Funding paid", _number(metrics["total_funding_cost"])),
         ("Total costs", _number(metrics["total_costs"])),
     ]
@@ -134,6 +137,7 @@ def render_report(
             )
             + f", start balance {_number(request.initial_balance)}"
         ),
+        f"- Maximum modeled stop-loss risk: {_number(request.max_loss_per_trade)} per trade",
         f"- Split: {request.split or 'none (single full-sample block)'}",
         "",
         "## Method",
@@ -145,6 +149,9 @@ def render_report(
         "  the stop is assumed to fill first.",
         "- Every entry and exit pays spread, slippage, commission and funding from the",
         "  selected profile; costs are reported separately from the price move.",
+        "- The maximum-loss setting is a position-sizing ceiling. If the strategy's",
+        "  stop risks less, the smaller risk is preserved; a gap can still exceed the",
+        "  modeled stop risk because the engine fills a gapped stop at the bar open.",
         "- Breakeven/trailing stops mirror `apps/worker/trading/manage.py` and only move in",
         "  the favourable direction. No parameters are fitted anywhere in this module.",
         "",
@@ -170,8 +177,9 @@ def render_report(
     lines += [
         "## Assumptions and limits",
         "",
-        "- One position at a time, no partial closes, no multi-symbol portfolio and no",
-        "  equity circuit breaker. An entry order is only queued while flat, matching the",
+        "- One position at a time, no partial closes and no multi-symbol portfolio. A",
+        "  configured maintenance-margin or zero-equity circuit breaker stops the run.",
+        "  An entry order is only queued while flat, matching the",
         "  bundle's own simulator, so an opposite signal does not reverse an open trade.",
         "  (The live worker's `execute()` closes and reverses; that divergence is an",
         "  existing finding and is not modelled here.)",

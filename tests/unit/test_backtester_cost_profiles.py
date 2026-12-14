@@ -44,3 +44,18 @@ def test_negative_funding_is_allowed_as_a_credit():
         }
     )
     assert config.costs.funding_per_lot_per_day == -2.0
+
+
+def test_leverage_override_changes_required_margin_rate_without_changing_balance():
+    config = config_from_mapping(
+        {
+            "symbol": "BTCUSD",
+            "timeframe": "1hr",
+            "initial_balance": 100.0,
+            "leverage": 100.0,
+        }
+    )
+
+    assert config.initial_balance == 100.0
+    assert config.leverage == 100.0
+    assert config.spec().margin_rate == pytest.approx(0.01)

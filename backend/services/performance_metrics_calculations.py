@@ -5,6 +5,8 @@ from collections import defaultdict
 from collections.abc import Sequence
 from typing import Any
 
+from backend.services.performance_streaks import monthly_values
+
 
 def net_trade_profit(trade: Any) -> float:
     """Return realized P&L after charges recorded on the trade."""
@@ -39,6 +41,16 @@ def empty_result(period: str) -> dict[str, Any]:
         "max_drawdown_date": "",
         "consecutive_wins": 0,
         "consecutive_losses": 0,
+        "max_consecutive_winning_trades": 0,
+        "max_consecutive_losing_trades": 0,
+        "current_winning_trade_streak": 0,
+        "current_losing_trade_streak": 0,
+        "average_winning_streak": 0.0,
+        "average_losing_streak": 0.0,
+        "max_consecutive_winning_months": 0,
+        "max_consecutive_losing_months": 0,
+        "current_winning_month_streak": 0,
+        "current_losing_month_streak": 0,
         "largest_win": 0.0,
         "largest_loss": 0.0,
     }
@@ -132,19 +144,38 @@ def daily_performance(trades: Sequence[Any]) -> list[dict[str, Any]]:
 
 
 def monthly_performance(trades: Sequence[Any]) -> list[dict[str, Any]]:
-    grouped: dict[str, list[float]] = defaultdict(list)
-    for trade in ordered_trades(trades):
-        when = trade.close_time or trade.open_time
-        if when:
-            grouped[when.strftime("%Y-%m")].append(net_trade_profit(trade))
     return [
         {
             "month": month,
             "profit": round(sum(values), 2),
             "trades": len(values),
-            "win_rate": round(sum(value > 0 for value in values) / len(values) * 100, 2),
+            "winning": sum(value > 0 for value in values),
+            "losing": sum(value < 0 for value in values),
+            "win_rate": round(sum(value > 0 for value in values) / len(values) * 100, 2)
+            if values
+            else 0.0,
+            "profit_factor": (
+                round(
+                    sum(value for value in values if value > 0)
+                    / abs(sum(value for value in values if value < 0)),
+                    2,
+                )
+                if any(value < 0 for value in values)
+                else None
+            ),
+            "average_profit": round(
+                sum(value for value in values if value > 0) / sum(value > 0 for value in values), 2
+            )
+            if any(value > 0 for value in values)
+            else 0.0,
+            "average_loss": round(
+                sum(value for value in values if value < 0) / sum(value < 0 for value in values), 2
+            )
+            if any(value < 0 for value in values)
+            else 0.0,
+            "return_pct": None,
         }
-        for month, values in sorted(grouped.items())
+        for month, values in monthly_values(trades, net_trade_profit)
     ]
 
 

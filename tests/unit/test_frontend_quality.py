@@ -102,6 +102,30 @@ def test_full_page_loader_is_a_centered_traditional_circle():
     assert 'role="status"' in loader
 
 
+def test_backtests_exposes_symbol_filter_and_passes_it_to_the_query():
+    page = (FRONTEND / "app/dashboard/backtests/page.tsx").read_text()
+    filters = (FRONTEND / "app/dashboard/backtests/_BacktestsPage/BacktestsFilters.tsx").read_text()
+    state = (
+        FRONTEND / "app/dashboard/backtests/_BacktestsPage/useBacktestsPageState.tsx"
+    ).read_text()
+
+    assert "<BacktestsFilters" in page
+    assert "onChange={value => onChange('symbol', value)}" in filters
+    assert "symbol: ''" in state
+    assert "Object.entries(filters)" in state
+
+
+def test_month_detail_renders_day_wise_heatmap_instead_of_trade_history_table():
+    detail = (
+        FRONTEND / "app/dashboard/backtests/_BacktestsPage/BacktestsMonthDetail.tsx"
+    ).read_text()
+    analytics = (FRONTEND / "app/dashboard/backtests/_BacktestsPage/analytics.ts").read_text()
+
+    assert "Day-wise performance" in detail
+    assert "byDay" in analytics
+    assert "<table" not in detail
+
+
 def test_config_exposes_independent_broker_toggles():
     section = (FRONTEND / "app/dashboard/config/_ConfigPage/ConfigPageSection1.tsx").read_text()
     state = (FRONTEND / "app/dashboard/config/_ConfigPage/useConfigPageState.tsx").read_text()

@@ -19,6 +19,7 @@ import yaml
 
 from backend.brokers.paper.market_data import digits_for
 from backtester.contract_specs import SYMBOL_SPECS
+from backtester.delta_contracts import delta_contract_for
 from backtester.simple.manifest import repo_root
 from backtester.simple.models import Contract
 from backtester.specs import SPECS as SIMULATION_SPECS
@@ -71,7 +72,7 @@ def load_parameters(
     parameters: dict[str, Any] = {}
     parameters.update(_yaml_parameters(root / "strategy.yaml", symbol))
     parameters.update(_json_parameters(root / "default.json", symbol))
-    if not parameters:
+    if not parameters and not overrides:
         raise ValueError(
             f"{strategy} has no hyperparameters for {symbol} in {root}. "
             "Pass --parameters to supply them explicitly."
@@ -81,7 +82,7 @@ def load_parameters(
     return parameters
 
 
-def contract_for(symbol: str) -> Contract:
+def contract_for(symbol: str, *, broker: str | None = None) -> Contract:
     """Verified metadata first, then the repository's simulation conventions.
 
     ``contract_specs.SYMBOL_SPECS`` intentionally lists only the instruments
@@ -90,6 +91,15 @@ def contract_for(symbol: str) -> Contract:
     existing ``backtester.specs`` conventions and the paper broker's digits.
     """
     key = symbol.rstrip("#").upper()
+    if broker == "delta":
+        try:
+            return delta_contract_for(key).as_contract()
+        except ValueError:
+            # Existing XAUUSD/FX research runs predate a verified Delta product
+            # contract. Preserve those artifacts until an exchange spec exists.
+            pass
+    elif broker not in {None, "mt5"}:
+        raise ValueError(f"Unsupported backtest broker: {broker}")
     verified = SYMBOL_SPECS.get(key)
     if verified is not None:
         return Contract(

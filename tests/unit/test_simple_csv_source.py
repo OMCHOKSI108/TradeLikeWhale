@@ -41,6 +41,21 @@ def test_missing_csv_is_reported(tmp_path):
         load_series("EURUSD", "15min", path=tmp_path / "absent.csv")
 
 
+def test_delta_broker_prefers_delta_dataset_over_mt5_dataset(tmp_path):
+    mt5 = tmp_path / "mt5" / "history_2016_2026" / "BTCUSD" / "1hr.csv"
+    delta = tmp_path / "delta" / "BTCUSD" / "1hr.csv"
+    mt5.parent.mkdir(parents=True)
+    delta.parent.mkdir(parents=True)
+    frame = make_frame(n=500, seed=5)
+    mt5.write_text(frame.to_csv(index=False))
+    delta.write_text(frame.to_csv(index=False))
+
+    series = load_series("BTCUSD", "1hr", data_dir=tmp_path, broker="delta")
+
+    assert series.source == "delta"
+    assert series.path == str(delta.resolve())
+
+
 def test_same_inputs_write_byte_identical_runs(csv_file, tmp_path):
     request = RunRequest(
         strategy="MomentumBreakoutV1",

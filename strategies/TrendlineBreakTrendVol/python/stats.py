@@ -99,6 +99,7 @@ def summarize(result: BacktestResult, calendar: str = "fx") -> dict:
         "data_end": result.data_end,
         "rows": result.rows,
         "initial_balance": params.initial_balance,
+        "max_loss_per_trade": params.max_loss_per_trade,
         "final_balance": round(final_balance, 6),
         "final_equity": round(final_equity, 6),
         "net_profit": round(final_balance - params.initial_balance, 6),

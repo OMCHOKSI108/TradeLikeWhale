@@ -117,6 +117,19 @@ def test_risk_sizing_rounds_to_step_and_refuses_below_minimum():
     assert _risk_volume(runtime, {"params": params, "sl_distance": 100000}, metadata) is None
 
 
+def test_live_risk_sizing_treats_max_loss_as_a_ceiling():
+    runtime = SimpleNamespace(broker=SimpleNamespace(account=lambda: {"equity": 100}))
+    metadata = {
+        "contract_size": 0.001,
+        "volume_step": 1,
+        "volume_min": 1,
+        "volume_max": 100_000,
+    }
+    params = SimpleNamespace(risk_percent=10.0, max_loss_per_trade=5.0)
+
+    assert _risk_volume(runtime, {"params": params, "sl_distance": 100}, metadata) == 50
+
+
 def test_closed_bar_start_uses_previous_interval():
     assert _closed_bar_start(10 * 3600 + 30, "1hr") == 9 * 3600
     assert _closed_bar_start(10 * 3600 + 30, "15min") == 9 * 3600 + 45 * 60

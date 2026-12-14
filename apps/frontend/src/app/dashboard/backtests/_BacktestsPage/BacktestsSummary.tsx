@@ -58,6 +58,7 @@ export function BacktestsSummary({
     active.files?.trades ? ['trades.csv', 'Trades CSV'] : null,
     active.files?.equity ? ['equity.csv', 'Equity CSV'] : null,
     active.files?.report ? ['report.md', 'Report MD'] : null,
+    active.files?.pdf ? ['report.pdf', 'Report PDF'] : null,
     active.files?.manifest ? ['manifest.json', 'Manifest'] : null,
     active.files?.detail ? ['detail.json', 'Detail JSON'] : null,
   ].filter((item): item is [string, string] => item !== null);

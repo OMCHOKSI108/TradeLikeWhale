@@ -52,6 +52,9 @@ class TrendlineParams:
     # Money management
     use_risk: bool = True
     risk_percent: float = 1.0
+    # Optional fixed account-currency risk budget. When positive, this takes
+    # precedence over percentage/fixed-lot sizing for every new entry.
+    max_loss_per_trade: float = 0.0
     fixed_lot: float = 0.10
     # Exact broker sizing. When enabled, lots are floored to lot_step and a
     # min-lot trade is only allowed if its risk is inside min_lot_risk_cap_pct.
@@ -128,7 +131,11 @@ class TrendlineParams:
             raise ValueError("invalid partial-close settings")
         if not 0 <= self.drawdown_pause_pct < 1 or self.drawdown_window_days < 1:
             raise ValueError("invalid drawdown circuit breaker")
-        if not 0 < self.risk_percent <= 100 or not 0 < self.fixed_lot <= self.lot_max:
+        if (
+            not 0 < self.risk_percent <= 100
+            or not 0 < self.fixed_lot <= self.lot_max
+            or not 0 <= self.max_loss_per_trade
+        ):
             raise ValueError("invalid risk or fixed lot")
         if self.point <= 0 or self.contract_size <= 0 or self.leverage <= 0:
             raise ValueError("point, contract_size and leverage must be positive")

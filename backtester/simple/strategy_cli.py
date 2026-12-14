@@ -38,9 +38,22 @@ def add_common(
         "--split", help="Chronological boundary; metrics are reported for train and test"
     )
     parser.add_argument("--initial-balance", type=float, default=10_000.0)
+    parser.add_argument("--leverage", type=float, help="Override the contract leverage")
+    parser.add_argument(
+        "--maintenance-margin-rate",
+        type=float,
+        help="Maintenance margin as a fraction of position notional; zero disables it",
+    )
     parser.add_argument("--sizing", choices=["fixed", "risk_percent"], default="risk_percent")
     parser.add_argument("--lot", type=float, default=0.01)
     parser.add_argument("--risk-percent", type=float)
+    parser.add_argument(
+        "--max-loss-per-trade",
+        type=float,
+        default=0.0,
+        help="Maximum modeled stop-loss risk in account currency; smaller strategy risk is preserved",
+    )
+    parser.add_argument("--broker", choices=["mt5", "delta", "both"], default="both")
     parser.add_argument("--data-dir", default="data")
     parser.add_argument("--output", default="simple_backtests")
     parser.add_argument(
@@ -120,9 +133,13 @@ def execute(strategy_id: str, args: argparse.Namespace) -> int:
         end=args.end,
         split=args.split,
         initial_balance=args.initial_balance,
+        leverage=args.leverage,
+        maintenance_margin_rate=args.maintenance_margin_rate,
         sizing=args.sizing,
         lot=args.lot,
         risk_percent=args.risk_percent,
+        max_loss_per_trade=args.max_loss_per_trade,
+        broker=args.broker,
         data_dir=args.data_dir,
         output=args.output,
         parameters=overrides,

@@ -31,6 +31,7 @@ TRADE_COLUMNS = (
     "exit_reason",
     "bars_held",
     "points",
+    "gst",
 )
 
 
@@ -43,12 +44,13 @@ class SimpleTrade:
     commission and funding; ``net_pnl = gross_pnl - costs``.  The fill prices
     are kept beside them so the arithmetic can be audited without re-running.
 
-    ``points`` is the signed raw price move in the contract's points, so trades
-    on different symbols can be compared and totalled without mixing lot sizes.
-    It is computed from the raw prices, so it is independent of the costs booked
-    on that trade.  It is not a per-regime constant: different spreads and
-    slippage move the fills, which triggers stops and targets at different bars,
-    so the MT5 and Delta runs can hold different trades.
+    ``points`` is the signed executed price move in the contract's points, so
+    trades on different symbols can be compared and totalled without mixing lot
+    sizes. It is computed from the fill prices, so it reflects spread and
+    slippage paid to execute the trade while remaining independent of lot size
+    and cash fees. It is not a per-regime constant: different costs move the
+    fills, which triggers stops and targets at different bars, so the MT5 and
+    Delta runs can hold different trades.
     """
 
     trade_id: str
@@ -74,6 +76,7 @@ class SimpleTrade:
     exit_reason: str
     bars_held: int
     points: float
+    gst: float = 0.0
 
     @property
     def pnl(self) -> float:

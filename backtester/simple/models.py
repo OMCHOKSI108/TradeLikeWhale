@@ -17,6 +17,10 @@ class Contract:
     lot_max: float
     leverage: float
     quote_is_jpy: bool = False
+    maintenance_margin_rate: float = 0.0
+    maker_fee_rate: float = 0.0
+    taker_fee_rate: float = 0.0
+    gst_rate: float = 0.0
 
 
 @dataclass(frozen=True, slots=True)
@@ -30,7 +34,9 @@ class EngineSettings:
     lot: float
     risk_percent: float
     contract: Contract
+    max_loss_per_trade: float = 0.0
     min_history: int = 200
+    maintenance_margin_rate: float = 0.0
 
 
 @dataclass(frozen=True, slots=True)
@@ -47,6 +53,7 @@ class SimpleResult:
     snapshots: list[dict[str, Any]]
     rejections: list[dict[str, Any]]
     signals: dict[str, int]
+    liquidated: bool = False
 
 
 __all__ = ["Contract", "EngineSettings", "PendingOrder", "SimpleResult"]

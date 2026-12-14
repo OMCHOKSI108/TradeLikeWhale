@@ -1,16 +1,17 @@
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel, Field
 
 from apps.api.auth import verify_token
 from apps.api.routes.control import command
 from backend.core.strategies.parameters import validate_parameters
+from backend.services.backtest_datasets import list_datasets
 from backend.services.backtest_service import (
     ReportNotFound,
     RunNotFound,
-    list_datasets,
+    filtered_trade_csv,
     list_reports,
     list_runs,
     report_file,
@@ -55,6 +56,7 @@ class ResearchJob(BaseModel):
     start: str | None = Field(None, max_length=40)
     end: str | None = Field(None, max_length=40)
     initial_balance: float = Field(10000.0, gt=0, le=1_000_000_000)
+    leverage: float | None = Field(None, gt=0, le=1000)
     sizing_mode: Literal["fixed", "risk_percent"] = "fixed"
     lot: float = Field(0.01, gt=0, le=100)
     risk_percent: float = Field(1.0, gt=0, le=100)
@@ -125,20 +127,58 @@ def backtest_datasets(email=Depends(verify_token)):
 
 
 @router.get("/research/backtests")
-def backtest_runs(email=Depends(verify_token)):
-    return {"runs": list_runs()}
+def backtest_runs(
+    strategy: str | None = None,
+    symbol: str | None = None,
+    timeframe: str | None = None,
+    engine: str | None = None,
+    start: str | None = None,
+    end: str | None = None,
+    email=Depends(verify_token),
+):
+    return {
+        "runs": list_runs(
+            strategy,
+            symbol=symbol,
+            timeframe=timeframe,
+            engine=engine,
+            start=start,
+            end=end,
+        )
+    }
 
 
 @router.get("/research/backtests/{run_id}")
-def backtest_detail(run_id: str, email=Depends(verify_token)):
+def backtest_detail(
+    run_id: str,
+    start: str | None = None,
+    end: str | None = None,
+    email=Depends(verify_token),
+):
     try:
-        return run_detail(run_id)
+        return run_detail(run_id, start=start, end=end)
     except RunNotFound as error:
         raise HTTPException(404, str(error)) from error
 
 
 @router.get("/research/backtests/{run_id}/files/{name}")
-def backtest_file(run_id: str, name: str, email=Depends(verify_token)):
+def backtest_file(
+    run_id: str,
+    name: str,
+    start: str | None = None,
+    end: str | None = None,
+    email=Depends(verify_token),
+):
+    if name == "trades.csv" and (start or end):
+        try:
+            content = filtered_trade_csv(run_id, start=start, end=end)
+        except RunNotFound as error:
+            raise HTTPException(404, str(error)) from error
+        return Response(
+            content=content,
+            media_type="text/csv",
+            headers={"Content-Disposition": f'attachment; filename="{run_id}-trades.csv"'},
+        )
     try:
         path = run_file(run_id, name)
     except RunNotFound as error:

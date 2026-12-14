@@ -22,6 +22,14 @@ export interface MonthMatrix {
   cells: Record<string, MonthCell[]>;
 }
 
+export interface DayCell {
+  key: string;
+  day: number;
+  net: number;
+  points: number;
+  trades: number;
+}
+
 export type BreakdownMetric = 'net' | 'points';
 
 export const MONTH_LABELS = [
@@ -46,6 +54,12 @@ function closeDate(trade: BacktestTrade): Date | null {
   if (!raw) return null;
   const parsed = new Date(raw.includes('T') ? raw : raw.replace(' ', 'T'));
   return Number.isNaN(parsed.getTime()) ? null : parsed;
+}
+
+export function monthKey(trade: BacktestTrade): string | null {
+  const date = closeDate(trade);
+  if (!date) return null;
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
 }
 
 export function capturedPoints(trade: BacktestTrade): number {
@@ -100,16 +114,16 @@ export function byMonth(trades: BacktestTrade[]): MonthMatrix {
   const cells: Record<string, MonthCell[]> = {};
   const years = new Set<string>();
   for (const trade of trades) {
-    const date = closeDate(trade);
-    if (!date) continue;
-    const year = String(date.getFullYear());
+    const key = monthKey(trade);
+    if (!key) continue;
+    const year = key.slice(0, 4);
     years.add(year);
     const row = (cells[year] ??= Array.from({ length: 12 }, () => ({
       net: 0,
       points: 0,
       trades: 0,
     })));
-    const cell = row[date.getMonth()];
+    const cell = row[Number(key.slice(5, 7)) - 1];
     cell.net += Number(trade.net_pnl) || 0;
     cell.points += capturedPoints(trade);
     cell.trades += 1;
@@ -118,6 +132,39 @@ export function byMonth(trades: BacktestTrade[]): MonthMatrix {
     years: [...years].sort((left, right) => right.localeCompare(left)),
     cells,
   };
+}
+
+export function byDay(trades: BacktestTrade[], month: string): DayCell[] {
+  const [year, monthNumber] = month.split('-').map(Number);
+  if (!year || !monthNumber || monthNumber < 1 || monthNumber > 12) return [];
+
+  const daysInMonth = new Date(year, monthNumber, 0).getDate();
+  const cells = Array.from({ length: daysInMonth }, (_, index) => {
+    const day = index + 1;
+    return {
+      key: `${month}-${String(day).padStart(2, '0')}`,
+      day,
+      net: 0,
+      points: 0,
+      trades: 0,
+    };
+  });
+  const byKey = new Map(cells.map(cell => [cell.key, cell]));
+
+  for (const trade of trades) {
+    const date = closeDate(trade);
+    if (!date) continue;
+    const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(
+      date.getDate(),
+    ).padStart(2, '0')}`;
+    const cell = byKey.get(key);
+    if (!cell) continue;
+    cell.net += Number(trade.net_pnl) || 0;
+    cell.points += capturedPoints(trade);
+    cell.trades += 1;
+  }
+
+  return cells;
 }
 
 function compact(value: number): string {

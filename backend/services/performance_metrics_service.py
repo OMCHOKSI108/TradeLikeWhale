@@ -16,6 +16,7 @@ from backend.services.performance_metrics_calculations import (
     strategy_breakdown,
     symbol_breakdown,
 )
+from backend.services.performance_streaks import monthly_streak_stats, streak_stats
 
 _PERIOD_DAYS = {"7d": 7, "30d": 30, "90d": 90, "1y": 365}
 
@@ -49,6 +50,10 @@ class PerformanceMetricsService:
         sharpe = sharpe_ratio(profits)
         curve, max_drawdown, max_drawdown_date = equity_curve(trades)
         consecutive_wins, consecutive_losses = consecutive_counts(profits)
+        trade_streaks = streak_stats(profits)
+        monthly_streaks = monthly_streak_stats(
+            [(row["month"], [row["profit"]]) for row in monthly_performance(trades)]
+        )
         durations = [
             (trade.close_time - trade.open_time).total_seconds() / 3600
             for trade in trades
@@ -72,6 +77,16 @@ class PerformanceMetricsService:
                 "max_drawdown_date": max_drawdown_date,
                 "consecutive_wins": consecutive_wins,
                 "consecutive_losses": consecutive_losses,
+                "max_consecutive_winning_trades": trade_streaks["max_wins"],
+                "max_consecutive_losing_trades": trade_streaks["max_losses"],
+                "current_winning_trade_streak": trade_streaks["current_wins"],
+                "current_losing_trade_streak": trade_streaks["current_losses"],
+                "average_winning_streak": round(float(trade_streaks["average_wins"]), 2),
+                "average_losing_streak": round(float(trade_streaks["average_losses"]), 2),
+                "max_consecutive_winning_months": monthly_streaks["max_wins"],
+                "max_consecutive_losing_months": monthly_streaks["max_losses"],
+                "current_winning_month_streak": monthly_streaks["current_wins"],
+                "current_losing_month_streak": monthly_streaks["current_losses"],
                 "largest_win": round(max(winning, default=0.0), 2),
                 "largest_loss": round(min(losing, default=0.0), 2),
                 "winning_trades": len(winning),

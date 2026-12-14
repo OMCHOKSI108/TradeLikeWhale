@@ -26,6 +26,7 @@ def _costs(params: Any, spread_note: str) -> dict[str, Any]:
     return {
         "slippage_points": params.slippage_points,
         "commission_per_lot": params.commission_per_lot,
+        "max_loss_per_trade": params.max_loss_per_trade,
         "spread": spread_note,
         "contract_size": params.contract_size,
         "point": params.point,

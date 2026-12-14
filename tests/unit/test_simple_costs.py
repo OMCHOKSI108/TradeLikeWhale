@@ -6,6 +6,7 @@ import pandas as pd
 import pytest
 
 from backtester.costs import load_cost_profile
+from backtester.delta_contracts import delta_contract_for
 from backtester.simple.costs import CostProfile, regimes, zero_costs
 from backtester.simple.decision import Decision
 from backtester.simple.engine import run_simple
@@ -107,6 +108,49 @@ def test_trade_arithmetic_is_auditable():
     )
 
 
+def test_points_use_executed_fill_prices():
+    profile = CostProfile("k", "l", "p", 10.0, 5.0, 0.0, 0.0)
+    trade = run_simple(frame(), Once(), settings("mt5"), profile).trades[0]
+    direction = 1.0 if trade.side == "BUY" else -1.0
+    filled_points = (trade.exit_fill_price - trade.entry_fill_price) * direction / CONTRACT.point
+    raw_points = (trade.exit_price - trade.entry_price) * direction / CONTRACT.point
+
+    assert trade.points == pytest.approx(filled_points)
+    assert trade.points != pytest.approx(raw_points)
+
+
 def test_zero_costs_are_explicit_and_never_default():
     assert zero_costs().meta()["commission_per_lot"] == 0.0
     assert all(profile.profile in {"mt5", "delta"} for profile in regimes())
+
+
+def test_delta_fee_model_applies_maker_or_taker_rate_then_gst():
+    delta = regimes()[1]
+
+    maker = delta.trade_fee(100_000.0, 1_000.0, 0.001, liquidity="maker")
+    taker = delta.trade_fee(100_000.0, 1_000.0, 0.001, liquidity="taker")
+
+    assert maker.base == pytest.approx(20.0)
+    assert maker.gst == pytest.approx(3.6)
+    assert maker.total == pytest.approx(23.6)
+    assert taker.base == pytest.approx(50.0)
+    assert taker.gst == pytest.approx(9.0)
+    assert taker.total == pytest.approx(59.0)
+
+
+def test_delta_fee_rates_follow_product_contract_metadata():
+    delta = regimes()[1].for_contract(delta_contract_for("PAXGUSD").as_contract())
+
+    assert delta.maker_fee_rate == pytest.approx(0.0001)
+    assert delta.taker_fee_rate == pytest.approx(0.0001)
+    assert delta.gst_rate == pytest.approx(0.18)
+
+
+def test_simple_trade_records_delta_gst_separately_from_trading_fee():
+    delta = regimes()[1]
+    trade = run_simple(frame(), Once(), settings("delta"), delta).trades[0]
+
+    assert trade.gst > 0
+    assert trade.costs == pytest.approx(
+        trade.spread_cost + trade.slippage_cost + trade.commission + trade.gst + trade.funding
+    )

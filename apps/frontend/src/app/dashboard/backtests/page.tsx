@@ -6,6 +6,7 @@ import { FlaskConical } from 'lucide-react';
 import CenteredLoader from '@/components/CenteredLoader';
 import { BacktestsBreakdownCards } from './_BacktestsPage/BacktestsBreakdownCards';
 import { BacktestsEquityChart } from './_BacktestsPage/BacktestsEquityChart';
+import { BacktestsFilters } from './_BacktestsPage/BacktestsFilters';
 import { BacktestsRunsList } from './_BacktestsPage/BacktestsRunsList';
 import { BacktestsSummary } from './_BacktestsPage/BacktestsSummary';
 import { BacktestsTradesTable } from './_BacktestsPage/BacktestsTradesTable';
@@ -13,7 +14,7 @@ import { useBacktestsPageState } from './_BacktestsPage/useBacktestsPageState';
 
 function BacktestsContent() {
   const state = useBacktestsPageState();
-  const { runs, stored, active, activeId, detail, report } = state;
+  const { runs, catalog, stored, active, activeId, detail, report } = state;
 
   if (runs.isLoading) return <CenteredLoader label="Loading backtests…" />;
 
@@ -29,6 +30,17 @@ function BacktestsContent() {
           report. Simple runs appear once per fee regime.
         </p>
       </div>
+
+      <BacktestsFilters
+        filters={state.filters}
+        options={{
+          strategies: [...new Set((catalog.data ?? []).map(run => run.strategy))].sort(),
+          symbols: [...new Set((catalog.data ?? []).map(run => run.symbol))].sort(),
+          timeframes: [...new Set((catalog.data ?? []).map(run => run.timeframe))].sort(),
+        }}
+        onChange={state.setFilter}
+        onClear={state.clearFilters}
+      />
 
       {runs.isError && (
         <p className="terminal-card p-4 text-sm text-[var(--terminal-red)]">
@@ -55,7 +67,12 @@ function BacktestsContent() {
                 onDownload={state.download}
               />
               <BacktestsEquityChart points={detail.data?.equity ?? []} />
-              <BacktestsBreakdownCards trades={detail.data?.trades ?? []} />
+              <BacktestsBreakdownCards
+                trades={detail.data?.trades ?? []}
+                onExportMonth={month =>
+                  state.download('trades.csv', { start: `${month}-01`, end: `${month}-31` })
+                }
+              />
               <BacktestsTradesTable
                 trades={state.pageTrades}
                 page={state.currentPage}

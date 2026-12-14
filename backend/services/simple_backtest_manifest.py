@@ -63,6 +63,7 @@ def manifest_for(loaded: dict[str, Any], profile: str) -> dict[str, Any] | None:
             "trades": trades_name(symbol, timeframe, profile),
             "equity": f"equity_curve_{profile}.csv",
             "report": "report.md",
+            "pdf": "report.pdf",
         },
         "fee_regime": {
             "profile": profile,
@@ -73,7 +74,39 @@ def manifest_for(loaded: dict[str, Any], profile: str) -> dict[str, Any] | None:
     }
 
 
-def list_simple_runs(strategy: str | None = None) -> list[dict[str, Any]]:
+def _matches(
+    manifest: dict[str, Any],
+    *,
+    symbol: str | None,
+    timeframe: str | None,
+    engine: str | None,
+    start: str | None,
+    end: str | None,
+) -> bool:
+    if symbol and str(manifest.get("symbol", "")).upper() != symbol.upper():
+        return False
+    if timeframe and manifest.get("timeframe") != timeframe:
+        return False
+    if engine and manifest.get("fee_regime", {}).get("profile") != engine.lower():
+        return False
+    run_start = str(manifest.get("start") or "")
+    run_end = str(manifest.get("end") or "")
+    if start and run_end and run_end < start:
+        return False
+    if end and run_start and run_start > end:
+        return False
+    return True
+
+
+def list_simple_runs(
+    strategy: str | None = None,
+    *,
+    symbol: str | None = None,
+    timeframe: str | None = None,
+    engine: str | None = None,
+    start: str | None = None,
+    end: str | None = None,
+) -> list[dict[str, Any]]:
     runs: list[dict[str, Any]] = []
     seen: set[str] = set()
     for directory in run_directories():
@@ -84,7 +117,18 @@ def list_simple_runs(strategy: str | None = None) -> list[dict[str, Any]]:
             continue
         for profile in PROFILES:
             manifest = manifest_for(loaded, profile)
-            if manifest is not None and manifest["id"] not in seen:
+            if (
+                manifest is not None
+                and _matches(
+                    manifest,
+                    symbol=symbol,
+                    timeframe=timeframe,
+                    engine=engine,
+                    start=start,
+                    end=end,
+                )
+                and manifest["id"] not in seen
+            ):
                 seen.add(manifest["id"])
                 runs.append(manifest)
     return runs

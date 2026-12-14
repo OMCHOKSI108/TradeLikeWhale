@@ -25,6 +25,7 @@ ENGINE = "trendline"
 PARAM_FIELDS = (
     "initial_balance",
     "risk_percent",
+    "max_loss_per_trade",
     "use_risk",
     "fixed_lot",
     "commission_per_lot",
@@ -75,6 +76,7 @@ def _reproduce(payload: dict, run_id: str) -> str:
         f"  --timeframe {payload.get('timeframe', '15min')} \\\n"
         f"  --start {start} --end {end} \\\n"
         f"  --initial-balance {balance} \\\n"
+        f"  --max-loss-per-trade {payload.get('max_loss_per_trade', 0.0)} \\\n"
         f"  --out reports/trendline/{run_id}\n"
     )
 

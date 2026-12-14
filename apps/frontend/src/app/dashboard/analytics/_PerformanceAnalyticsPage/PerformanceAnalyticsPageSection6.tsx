@@ -16,6 +16,7 @@ import { PerformanceAnalyticsPageSection4 } from "./PerformanceAnalyticsPageSect
 import { PerformanceAnalyticsPageSection5 } from "./PerformanceAnalyticsPageSection5";
 import { PerformanceAnalyticsPageSection7 } from "./PerformanceAnalyticsPageSection7";
 import { PerformanceAnalyticsPageSection8 } from "./PerformanceAnalyticsPageSection8";
+import { PerformanceAnalyticsPageSection9 } from "./PerformanceAnalyticsPageSection9";
 type Context = ReturnType<typeof usePerformanceAnalyticsPageState>;
 export function PerformanceAnalyticsPageSection6({context}: {context: Context}) {
 const { formatCurrency, getDrawdownRiskLevel, symbol_breakdown, drawdown_periods } = context;
@@ -25,6 +26,7 @@ return (<div className="px-6 pb-6">
 
           {/* Additional Metrics */}
           <PerformanceAnalyticsPageSection2 context={context} />
+          <PerformanceAnalyticsPageSection9 context={context} />
 
           {/* Charts Row 1: Equity Curve and Monthly Performance */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">

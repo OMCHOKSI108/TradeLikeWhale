@@ -10,9 +10,11 @@ Nothing here invents a number: if a file is missing the run is skipped.
 
 from __future__ import annotations
 
+import csv
 import json
 import os
 from functools import lru_cache
+from io import StringIO
 from pathlib import Path
 from typing import Any
 
@@ -109,6 +111,7 @@ def simple_run_file(run_id: str, name: str) -> Path:
         "manifest.json": "run_manifest.json",
         "metrics.json": "metrics.json",
         "report.md": "report.md",
+        "report.pdf": "report.pdf",
         "trades.csv": trades_name(symbol, timeframe, profile),
         "equity.csv": f"equity_curve_{profile}.csv",
     }
@@ -118,6 +121,22 @@ def simple_run_file(run_id: str, name: str) -> Path:
     if path.parent != directory.resolve() or not path.is_file():
         raise SimpleRunNotFound("File not found")
     return path
+
+
+def filtered_trades_csv(run_id: str, *, start: str | None = None, end: str | None = None) -> str:
+    path = simple_run_file(run_id, "trades.csv")
+    with path.open(newline="") as handle:
+        reader = csv.DictReader(handle)
+        if reader.fieldnames is None:
+            return ""
+        output = StringIO(newline="")
+        writer = csv.DictWriter(output, fieldnames=reader.fieldnames, lineterminator="\n")
+        writer.writeheader()
+        for row in reader:
+            day = str(row.get("exit_time") or row.get("entry_time") or "")[:10]
+            if day and (not start or day >= start) and (not end or day <= end):
+                writer.writerow(row)
+    return output.getvalue()
 
 
 __all__ = [
@@ -130,5 +149,6 @@ __all__ = [
     "run_directories",
     "simple_root",
     "simple_run_file",
+    "filtered_trades_csv",
     "trades_name",
 ]

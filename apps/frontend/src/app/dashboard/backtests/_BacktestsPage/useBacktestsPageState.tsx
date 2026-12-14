@@ -6,6 +6,7 @@ import { useQuery } from '@tanstack/react-query';
 
 import api from '@/lib/api';
 import type { BacktestDetail, BacktestManifest, BacktestTrade } from '../definitions';
+import type { BacktestFilters } from './BacktestsFilters';
 
 export type TradeSort = 'entry_time' | 'net_pnl' | 'bars_held' | 'balance_after';
 
@@ -24,22 +25,49 @@ export function useBacktestsPageState() {
   const [sortKey, setSortKey] = useState<TradeSort>('entry_time');
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('asc');
   const [showCsv, setShowCsv] = useState(false);
+  const [filters, setFilters] = useState<BacktestFilters>({
+    strategy: '',
+    symbol: '',
+    timeframe: '',
+    engine: '',
+    start: '',
+    end: '',
+  });
 
-  const runs = useQuery({
-    queryKey: ['backtest-runs'],
+  const catalog = useQuery({
+    queryKey: ['backtest-runs-catalog'],
     queryFn: async () =>
       (await api.get<{ runs: BacktestManifest[] }>('/api/research/backtests')).data.runs,
   });
+
+  const runs = useQuery({
+    queryKey: ['backtest-runs', filters],
+    queryFn: async () => {
+      const params = Object.fromEntries(
+        Object.entries(filters).filter(([, value]) => Boolean(value)),
+      );
+      return (await api.get<{ runs: BacktestManifest[] }>('/api/research/backtests', { params }))
+        .data.runs;
+    },
+  });
   const stored = runs.data ?? [];
-  const activeId = selectedId || requested || stored[0]?.id || '';
+  const activeId =
+    (selectedId && stored.some(run => run.id === selectedId) ? selectedId : '') ||
+    (requested && stored.some(run => run.id === requested) ? requested : '') ||
+    stored[0]?.id ||
+    '';
   const active = stored.find(run => run.id === activeId);
 
   const detail = useQuery({
     queryKey: ['backtest-detail', activeId],
     enabled: Boolean(activeId),
     queryFn: async () =>
-      (await api.get<BacktestDetail>(`/api/research/backtests/${encodeURIComponent(activeId)}`))
-        .data,
+      (
+        await api.get<BacktestDetail>(
+          `/api/research/backtests/${encodeURIComponent(activeId)}`,
+          { params: Object.fromEntries(Object.entries(filters).filter(([, value]) => Boolean(value))) },
+        )
+      ).data,
   });
 
   const report = useQuery({
@@ -63,7 +91,14 @@ export function useBacktestsPageState() {
       (
         await api.get<string>(
           `/api/research/backtests/${encodeURIComponent(activeId)}/files/trades.csv`,
-          { responseType: 'text' },
+          {
+            responseType: 'text',
+            params: Object.fromEntries(
+              Object.entries(filters).filter(([key, value]) =>
+                (key === 'start' || key === 'end') && Boolean(value),
+              ),
+            ),
+          },
         )
       ).data,
   });
@@ -107,10 +142,23 @@ export function useBacktestsPageState() {
     setTradePage(0);
   };
 
-  const download = async (name: string) => {
+  const setFilter = (key: keyof BacktestFilters, value: string) => {
+    setFilters(current => ({ ...current, [key]: value }));
+    setSelectedId('');
+    setTradePage(0);
+  };
+
+  const download = async (
+    name: string,
+    range: Pick<BacktestFilters, 'start' | 'end'> = filters,
+  ) => {
+    const params =
+      name === 'trades.csv'
+        ? Object.fromEntries(Object.entries(range).filter(([, value]) => Boolean(value)))
+        : undefined;
     const response = await api.get(
       `/api/research/backtests/${encodeURIComponent(activeId)}/files/${name}`,
-      { responseType: 'blob' },
+      { responseType: 'blob', params },
     );
     const url = URL.createObjectURL(new Blob([response.data]));
     const link = document.createElement('a');
@@ -124,6 +172,10 @@ export function useBacktestsPageState() {
 
   return {
     runs,
+    catalog,
+    filters,
+    setFilter,
+    clearFilters: () => setFilters({ strategy: '', symbol: '', timeframe: '', engine: '', start: '', end: '' }),
     stored,
     active,
     activeId,

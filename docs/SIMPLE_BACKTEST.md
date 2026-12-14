@@ -45,7 +45,16 @@ adds chronological train/test metrics.
 
 Useful flags: `--csv`, `--tf`, `--from/--start`, `--to/--end`,
 `--initial-balance`, `--sizing fixed|risk_percent`, `--lot`, `--risk-percent`,
-`--data-dir`, `--output`, `--parameters`, and `--list-params`.
+`--max-loss-per-trade`, `--broker mt5|delta|both`, `--data-dir`, `--output`,
+`--parameters`, and `--list-params`.
+
+For a reproducible Delta run, select `--broker delta`. The runner then prefers
+`data/delta/<SYMBOL>/<timeframe>.csv`, uses the verified Delta contract (whole
+contract quantities, product leverage, maker/taker fees and 18% GST), and writes
+only the Delta result block. `--max-loss-per-trade 5` is a ceiling: if the
+strategy's requested risk is $3, the position remains a $3-risk position. A
+market gap can exceed the modeled stop risk because the simulator fills a
+gapped stop at the bar open.
 
 Small accounts are explicit. This runs a bundle at the contract's minimum lot on
 a `$100` balance:
@@ -119,14 +128,15 @@ membership also gates the trendline and PDHL research jobs.
 Each run simulates the same strategy and data twice, using the validated
 profiles in `backtester/costs.yaml` through `backtester/fee_regimes.py`:
 
-| Profile | Spread | Slippage | Commission |
+| Profile | Spread | Slippage | Commission / exchange fees |
 | --- | --- | --- | --- |
 | `mt5` | 2 bps | 1 bp | $7 / lot |
-| `delta` | 5 bps | 2 bps | $0 |
+| `delta` | 5 bps | 2 bps | maker/taker percentage + 18% GST |
 
-`delta` carries Delta's percentage taker fee as spread; the repository holds no
-separate tax rate, so none is invented. Reports show one result section per
-regime and the trades CSVs are per regime.
+`delta` applies percentage maker/taker fees to order notional and 18% GST to
+those fees. Verified product metadata overrides the BTCUSD/ETHUSD default rates
+when available. Reports show one result section per regime and the trades CSVs
+are per regime.
 
 Sizing compounds on realised balance, so after the first trade the two regimes
 can hold different lot sizes and diverge. The `mt5` profile's $7/lot commission
@@ -157,16 +167,18 @@ entry_time, entry_price, entry_fill_price, exit_time, exit_price,
 exit_fill_price, quantity, gross_pnl, spread_cost, slippage_cost, commission,
 funding, costs, net_pnl, exit_reason, bars_held, points`.
 
-`points` is the signed raw price move in the contract's points
-(`(exit_price - entry_price) / contract.point`, negative for a losing short).
-It is computed from the raw prices, so it is independent of the costs booked on
-that trade. It is not per-regime constant: spread and slippage move the fills, a
-stop on a different bar ends the trade at a different price, and the two regimes
-can therefore hold different trades. Compare the same strategy across regimes by
-trade count and by costs, not by assuming identical point totals.
+`points` is the signed executed price movement in the contract's points
+(`(exit_fill_price - entry_fill_price) / contract.point`, signed by side). It
+reflects spread and slippage in the actual execution while remaining independent
+of lot size and cash fees. It is not per-regime constant: spread and slippage
+move the fills, a stop on a different bar ends the trade at a different price,
+and the two regimes can therefore hold different trades. Compare the same
+strategy across regimes by trade count and by costs, not by assuming identical
+point totals.
 
 Runs written before this column existed are still read: the dashboard derives
-points from the stored prices and the contract's point size.
+execution points from fill columns and the contract's point size; artifacts
+without fill columns use the raw-price fallback.
 
 ## Dashboard
 
@@ -224,5 +236,7 @@ code path.
 - Stop placement uses the adapter's ATR distances; other `sl_mode` variants are
   not expressible through `decide_prepared`.
 - Funding is zero because both profiles carry a zero daily rate.
-- Delta tax on fees is not modelled; only the taker fee above.
+- Delta GST is modelled at 18% of the applicable trading fee. Funding and
+  settlement charges remain explicit profile inputs and default to zero until
+  historical product-specific data is supplied.
 - Results are for one broker feed and are not a profitability claim.

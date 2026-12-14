@@ -2679,3 +2679,86 @@ Verification: 591 tests passed with 2 documented skips; frontend lint, typecheck
 build, Ruff, formatting, mypy, architecture checks (0 errors), and diff checks
 passed. API, worker, frontend, PostgreSQL, Redis, and MT5 gateway containers are
 running; persistent volumes were preserved.
+
+## Backtesting, analytics, and reporting upgrade — implemented slices
+
+This milestone followed the approved phased plan without changing live order
+execution. Existing strategy implementations and stored artifacts remain the
+source of truth.
+
+### Completed
+
+- Exit reasons are normalized to `SL`, `TP`, `TSL`, `LIQUIDATION`, and
+  `END_OF_TEST`; trailing stops only move in the favorable direction and have
+  public-seam tests for BUY and SELL paths.
+- Simple backtests now persist leverage and maintenance-margin settings, enforce
+  margin/zero-equity liquidation stops, and record `LIQUIDATED` versus
+  `COMPLETED` status.
+- MT5 and Delta cost profiles are independent. Delta maker/taker fee and GST
+  fields are centralized and persisted; MT5 retains its separate spread,
+  commission, swap, and execution assumptions.
+- Signed points are derived from execution fills and contract point size, with
+  legacy CSV fallback coverage. Gross P&L, costs, GST, and net P&L remain
+  separately available.
+- Stored-run filters now support strategy, symbol, timeframe, execution engine,
+  and overlapping date range on the backend and Backtests UI.
+- Canonical detail responses now include daily/yearly buckets and monthly
+  performance rows. Analytics exposes trade and calendar-month streak metrics;
+  the dashboard has clickable monthly detail with month-only trades and equity.
+- Each simple run writes a deterministic PDF artifact with run identity, summary,
+  fee assumptions, equity chart, monthly table, streaks, and paginated trade
+  history. The artifact is downloadable through the existing API boundary.
+- PDF reports now include deterministic monthly heatmap cells and a zero-based
+  monthly P&L bar chart derived from the same closed-trade rows as the monthly
+  table; positive and negative months remain visually distinct.
+- PDF performance summaries now include gross P&L, winning/losing/breakeven
+  counts, Sharpe, average and largest winning/losing trades, in addition to
+  the existing net, drawdown, cost, GST, and equity fields.
+- Leverage is available through the validated `tlw backtest` configuration and
+  research job/API payload while preserving the existing default contract values.
+- Filtered `trades.csv` downloads now use the same inclusive date window as the
+  selected run detail, including the monthly-detail CSV action in the Backtests
+  page. Dataset listing was moved into its own service to keep the backtest
+  service under the architecture hard-size limit.
+- Delta product metadata now has an isolated normalized contract model and the
+  broker metadata response exposes contract size, tick size, leverage,
+  maintenance margin, and maker/taker rates. The verified offline snapshot
+  covers BTCUSD, ETHUSD, and PAXGUSD; it does not guess an XAUUSD Delta product.
+- The simple runner now selects verified Delta contracts per Delta result block,
+  keeps MT5 defaults unchanged, applies product maintenance margin when no
+  override is supplied, and persists both regime contracts in the run manifest.
+  Existing symbols without a verified Delta product retain their prior
+  compatibility behavior and are not represented as newly verified.
+- Delta cost profiles now inherit verified product maker/taker/GST fields for
+  symbols that provide them, so PAXGUSD does not silently use BTCUSD/ETHUSD
+  commission rates. MT5 cost profiles remain independent.
+
+### Verification
+
+- `pytest -q`: **740 passed, 2 skipped** (PostgreSQL CI service and missing MQL5
+  sources are the documented skips).
+- `ruff check .` and `ruff format --check .`: passed after the final formatting
+  pass.
+- `mypy`: passed with no issues in 203 source files.
+- `python3 scripts/check_architecture.py`: 0 errors; 62 existing preferred-size
+  warnings remain, including files outside this milestone.
+- Frontend lint, typecheck, and production build: passed. Next.js reports only
+  its existing middleware-to-proxy deprecation warning.
+- Post-export and Delta-metadata verification: `pytest -q` **751 passed, 2
+  skipped**; Ruff check/format, mypy (207 source files), architecture (0 errors,
+  70 preferred-size warnings), frontend typecheck/lint/build, and `git diff
+  --check` passed. No live broker mutation was performed.
+
+### Pending follow-up slices
+
+- PDF export request scoping remains a follow-up for runs that contain multiple
+  dimensions in one artifact; CSV trade export is now scoped by the selected
+  date range and monthly detail action.
+- Refresh the offline Delta product snapshot as part of a documented data
+  refresh workflow, and add explicit run-time product metadata capture for
+  backtests that use live Delta product responses.
+- Expand PDF visual sections into a full monthly heatmap and strategy-attribution
+  page for runs that carry attribution, without fabricating missing attribution.
+- Run Docker rebuild/start verification for the changed worker dependency and
+  report artifact path; no live broker orders are authorized or required for this
+  backtesting milestone.

@@ -59,7 +59,7 @@ def metrics(net: float) -> dict:
         "sharpe": 1.0,
         "exposure_avg_pct": 12.0,
         "rejected_orders": 0,
-        "exit_reasons": {"TARGET": 1, "STOP": 1},
+        "exit_reasons": {"TP": 1, "SL": 1},
         "long_trades": 1,
         "short_trades": 1,
     }
@@ -96,7 +96,7 @@ def _write_trades(path: Path, profile: str, commission: float, *, legacy: bool =
                 0.0,
                 7.0,
                 193.0,
-                "TARGET",
+                "TP",
                 4,
                 200.0,
             ]
@@ -123,7 +123,7 @@ def _write_trades(path: Path, profile: str, commission: float, *, legacy: bool =
                 0.0,
                 7.0,
                 -107.0,
-                "STOP",
+                "SL",
                 4,
                 -100.0,
             ]

@@ -29,6 +29,8 @@ def _extras(
     metrics["long_trades"] = sum(1 for trade in trades if trade.side == "BUY")
     metrics["short_trades"] = sum(1 for trade in trades if trade.side == "SELL")
     metrics["total_costs"] = round(sum(trade.costs for trade in trades), 8)
+    metrics["liquidated"] = result.liquidated
+    metrics["account_status"] = "LIQUIDATED" if result.liquidated else "COMPLETED"
     return metrics
 
 
@@ -41,7 +43,9 @@ def summarize(result: SimpleResult, settings: EngineSettings) -> dict[str, Any]:
         calendar=calendar_for(settings.symbol),
         rejected_orders=len(result.rejections),
     )
-    return _extras(metrics, result, result.snapshots)
+    summary = _extras(metrics, result, result.snapshots)
+    summary["max_loss_per_trade"] = settings.max_loss_per_trade
+    return summary
 
 
 def _segment(
@@ -61,7 +65,9 @@ def _segment(
         calendar=calendar_for(settings.symbol),
     )
     subset = SimpleResult(trades, snapshots, [], result.signals)
-    return _extras(metrics, subset, snapshots)
+    summary = _extras(metrics, subset, snapshots)
+    summary["max_loss_per_trade"] = settings.max_loss_per_trade
+    return summary
 
 
 def split_summary(

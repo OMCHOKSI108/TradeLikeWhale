@@ -30,6 +30,7 @@ def _parser() -> argparse.ArgumentParser:
     p.add_argument("--json", action="store_true", help="Print the full summary JSON")
     p.add_argument("--rr", type=float, default=None)
     p.add_argument("--risk-percent", type=float, default=None)
+    p.add_argument("--max-loss-per-trade", type=float, default=None)
     p.add_argument("--fixed-lot", type=float, default=None)
     p.add_argument("--use-risk", action=argparse.BooleanOptionalAction, default=None)
     p.add_argument("--sl-mode", choices=["atr", "swing", "candle"], default=None)
@@ -64,6 +65,7 @@ def _params(args: argparse.Namespace) -> TrendlineParams:
     for name in (
         "rr",
         "risk_percent",
+        "max_loss_per_trade",
         "fixed_lot",
         "use_risk",
         "sl_mode",
@@ -114,6 +116,7 @@ def main(argv: list[str] | None = None) -> int:
         "spread": "bid/ask bars from source; no extra spread added",
         "initial_balance": params.initial_balance,
         "risk_percent": params.risk_percent,
+        "max_loss_per_trade": params.max_loss_per_trade,
         "fixed_lot": params.fixed_lot,
     }
     if not args.no_write:

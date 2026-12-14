@@ -107,7 +107,7 @@ def test_position_is_held_against_an_opposite_signal():
     decisions = {1: Decision("BUY", 1.0, 2.0, 20.0), 3: Decision("SELL", 1.0, 1.0, 2.0)}
     result = run_simple(frame(rows), Scripted(decisions), settings(), zero_costs())
     assert len(result.trades) == 1
-    assert result.trades[0].exit_reason == "END_OF_DATA"
+    assert result.trades[0].exit_reason == "END_OF_TEST"
     assert {snap["open_positions"] for snap in result.snapshots[2:-1]} == {1}
 
 
@@ -120,7 +120,7 @@ def test_short_entry_fills_and_holds():
     trade = result.trades[0]
     assert trade.side == "SELL"
     assert trade.entry_price == rows[1][0]
-    assert trade.exit_reason == "END_OF_DATA"
+    assert trade.exit_reason == "END_OF_TEST"
 
 
 def test_too_few_bars_is_an_error():

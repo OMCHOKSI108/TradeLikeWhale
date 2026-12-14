@@ -24,6 +24,7 @@ class AdvancedConfig:
     start: str | None = None
     end: str | None = None
     csv: str | None = None
+    weekon: bool = False
 
     def __post_init__(self) -> None:
         if not self.strategy or not self.strategy.strip():

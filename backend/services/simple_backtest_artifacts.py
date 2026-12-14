@@ -19,6 +19,8 @@ from io import StringIO
 from pathlib import Path
 from typing import Any
 
+from backend.services.advanced_backtest_adapter import advanced_equity_filename, is_advanced_run
+
 RUN_PREFIX = "simple-"
 PROFILES = ("mt5", "delta")
 
@@ -102,8 +104,15 @@ def locate(run_id: str) -> tuple[Path, str, dict[str, Any]] | None:
     return None
 
 
-def trades_name(symbol: str, timeframe: str, profile: str) -> str:
-    return f"trades_{symbol}_{timeframe}_{profile}.csv"
+def trades_name(symbol: str, timeframe: str, profile: str, *, advanced: bool = False) -> str:
+    suffix = "_advanced" if advanced else ""
+    return f"trades_{symbol}_{timeframe}_{profile}{suffix}.csv"
+
+
+def equity_name(loaded: dict[str, Any], profile: str) -> str:
+    if is_advanced_run(loaded):
+        return advanced_equity_filename(loaded, profile)
+    return f"equity_curve_{profile}.csv"
 
 
 def simple_run_file(run_id: str, name: str) -> Path:
@@ -119,8 +128,8 @@ def simple_run_file(run_id: str, name: str) -> Path:
         "metrics.json": "metrics.json",
         "report.md": "report.md",
         "report.pdf": "report.pdf",
-        "trades.csv": trades_name(symbol, timeframe, profile),
-        "equity.csv": f"equity_curve_{profile}.csv",
+        "trades.csv": trades_name(symbol, timeframe, profile, advanced=is_advanced_run(loaded)),
+        "equity.csv": equity_name(loaded, profile),
     }
     if name not in allowed:
         raise SimpleRunNotFound("File not found")
@@ -149,6 +158,7 @@ def filtered_trades_csv(run_id: str, *, start: str | None = None, end: str | Non
 __all__ = [
     "PROFILES",
     "SimpleRunNotFound",
+    "equity_name",
     "is_simple_run",
     "load",
     "locate",

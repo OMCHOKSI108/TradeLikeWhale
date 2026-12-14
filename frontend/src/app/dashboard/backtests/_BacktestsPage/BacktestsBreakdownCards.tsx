@@ -2,16 +2,19 @@
 
 import { useMemo, useState } from 'react';
 
-import type { BacktestTrade } from '../definitions';
+import type { BacktestSummary, BacktestTrade } from '../definitions';
+import { BacktestsMonthlyDeposits } from './BacktestsMonthlyDeposits';
 import { BacktestsMonthlyHeatmap } from './BacktestsMonthlyHeatmap';
 import { BacktestsMonthDetail } from './BacktestsMonthDetail';
 import { BacktestsPeriodCard } from './BacktestsPeriodCard';
 import { byMonth, byWeekday, byYear, monthKey } from './analytics';
 
 export function BacktestsBreakdownCards({
+  summary,
   trades,
   onExportMonth,
 }: {
+  summary?: BacktestSummary;
   trades: BacktestTrade[];
   onExportMonth: (month: string) => void;
 }) {
@@ -29,6 +32,11 @@ export function BacktestsBreakdownCards({
 
   return (
     <div className="space-y-6">
+      <BacktestsMonthlyDeposits
+        summary={summary}
+        selectedMonth={selectedMonth}
+        onSelectMonth={setSelectedMonth}
+      />
       <BacktestsMonthlyHeatmap
         matrix={months}
         selectedMonth={selectedMonth}

@@ -69,6 +69,11 @@ def render_report(
         f"- Data SHA-256: `{data['sha256']}`",
         f"- Monthly reset balance: `${reset:.2f}`",
         f"- Maximum modeled loss per trade: `${max_loss:.2f}`",
+        *(
+            ["- Weekend filter (`--weekon`): no new entries Saturday 00:00 UTC until Monday 00:00 UTC"]
+            if config.get("weekon")
+            else []
+        ),
         "",
         "## Monthly reset policy",
         "",

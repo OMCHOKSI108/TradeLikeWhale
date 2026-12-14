@@ -52,6 +52,11 @@ export function BacktestsRunsList({
                     simple
                   </span>
                 )}
+                {run.engine === 'advanced' && (
+                  <span className="rounded bg-[var(--terminal-orange)]/15 px-1.5 py-0.5 text-[var(--terminal-orange)]">
+                    advanced
+                  </span>
+                )}
               </span>
             </button>
           );

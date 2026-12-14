@@ -16,9 +16,26 @@ function kpis(active: BacktestManifest, summary?: BacktestSummary): Kpi[] {
   const metrics = active.metrics;
   const netProfit = summary?.net_profit ?? metrics?.net_profit;
   const returnPct = summary?.return_pct ?? metrics?.return_pct;
-  return [
-    { label: 'Net P&L', value: money(netProfit), signed: netProfit },
+  const initial = summary?.monthly_reset_balance ?? summary?.initial_balance ?? metrics?.initial_balance;
+  const overall = summary?.overall_balance ?? summary?.final_balance ?? metrics?.overall_balance;
+  const isAdvanced = summary?.mode === 'ADVANCED_MONTHLY_RESET' || active.engine === 'advanced';
+  const rows: Kpi[] = [
+    { label: isAdvanced ? 'Monthly reset' : 'Initial balance', value: money(initial) },
+    { label: isAdvanced ? 'Final month ending' : 'Overall balance', value: money(overall) },
+    { label: isAdvanced ? 'Overall P&L' : 'Net P&L', value: money(netProfit), signed: netProfit },
     { label: 'Return', value: percent(returnPct), signed: returnPct },
+  ];
+  if (isAdvanced || summary?.total_deposits != null) {
+    rows.push(
+      { label: 'Total deposits', value: money(summary?.total_deposits ?? metrics?.total_deposits) },
+      {
+        label: 'Total withdrawals',
+        value: money(summary?.total_withdrawals ?? metrics?.total_withdrawals),
+        signed: summary?.total_withdrawals ?? metrics?.total_withdrawals,
+      },
+    );
+  }
+  rows.push(
     { label: 'Trades', value: number(summary?.total_trades ?? metrics?.total_trades, 0) },
     { label: 'Win rate', value: percent(summary?.win_rate ?? metrics?.win_rate) },
     { label: 'Profit factor', value: number(summary?.profit_factor ?? metrics?.profit_factor, 3) },
@@ -38,7 +55,8 @@ function kpis(active: BacktestManifest, summary?: BacktestSummary): Kpi[] {
       value: number(summary?.average_points, 1),
       signed: summary?.average_points,
     },
-  ];
+  );
+  return rows;
 }
 
 export function BacktestsSummary({

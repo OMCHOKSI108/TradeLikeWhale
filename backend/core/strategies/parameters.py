@@ -38,6 +38,11 @@ def validate_parameters(parameters):
                 raise ValueError(f"{key} must be a list of weekday numbers 0-6")
             continue
 
+        if key == "weekon":
+            if not isinstance(value, bool):
+                raise ValueError("weekon must be boolean")
+            continue
+
         if key != "timeframe" and not isinstance(value, (int, float, bool)):
             raise ValueError(f"{key} must be numeric or boolean")
 
@@ -50,8 +55,16 @@ def validate_parameters(parameters):
                 or not 1 <= value <= 5000
             ):
                 raise ValueError(f"{key} must be between 1 and 5000")
-        if key in {"sl_atr", "tp_atr", "bb_std", "signal_threshold"}:
-            if not isinstance(value, (int, float)) or value <= 0:
+        positive_keys = {
+            "sl_atr",
+            "tp_atr",
+            "bb_std",
+            "signal_threshold",
+            "initial_balance",
+            "monthly_reset_balance",
+        }
+        if key in positive_keys:
+            if isinstance(value, bool) or not isinstance(value, (int, float)) or value <= 0:
                 raise ValueError(f"{key} must be positive")
     if "timeframe" in parameters and parameters["timeframe"] not in TIMEFRAMES:
         raise ValueError("Unsupported timeframe")

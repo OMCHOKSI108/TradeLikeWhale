@@ -68,6 +68,7 @@ function BacktestsContent() {
               />
               <BacktestsEquityChart points={detail.data?.equity ?? []} />
               <BacktestsBreakdownCards
+                summary={detail.data?.summary}
                 trades={detail.data?.trades ?? []}
                 onExportMonth={month =>
                   state.download('trades.csv', { start: `${month}-01`, end: `${month}-31` })

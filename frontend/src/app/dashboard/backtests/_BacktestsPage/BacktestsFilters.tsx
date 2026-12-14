@@ -80,7 +80,7 @@ export function BacktestsFilters({
         <SelectFilter
           label="Execution engine"
           value={filters.engine}
-          values={['mt5', 'delta']}
+          values={['mt5', 'delta', 'simple', 'advanced']}
           onChange={value => onChange('engine', value)}
         />
         <label className="flex min-w-32 flex-1 flex-col gap-1 text-xs text-[var(--text-secondary)]">

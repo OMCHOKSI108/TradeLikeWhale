@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from backend.services.advanced_backtest_adapter import advanced_monthly_rows
 from backend.services.simple_backtest_periods import monthly_rows
 
 
@@ -15,15 +16,28 @@ def build_summary(
     trades: list[dict[str, Any]],
 ) -> dict[str, Any]:
     metrics = block["metrics"]
+    initial = float(metrics.get("initial_balance") or 0.0)
+    months_raw = block.get("months")
+    monthly = (
+        advanced_monthly_rows(months_raw, initial)
+        if isinstance(months_raw, list)
+        else monthly_rows(trades, initial)
+    )
+    overall_balance = metrics.get("overall_balance", metrics.get("final_equity"))
     return {
         "symbol": manifest["symbol"],
         "timeframe": manifest["timeframe"],
         "data_start": manifest["window"]["start"],
         "data_end": manifest["window"]["end"],
         "rows": manifest["window"]["rows"],
+        "mode": metrics.get("mode", "SIMPLE"),
         "initial_balance": metrics.get("initial_balance"),
-        "final_balance": metrics.get("final_equity"),
-        "final_equity": metrics.get("final_equity"),
+        "monthly_reset_balance": metrics.get("initial_monthly_balance"),
+        "final_balance": overall_balance,
+        "final_equity": overall_balance,
+        "overall_balance": overall_balance,
+        "total_deposits": metrics.get("total_deposits"),
+        "total_withdrawals": metrics.get("total_withdrawals"),
         "net_profit": metrics.get("net_profit"),
         "return_pct": metrics.get("total_return_pct"),
         "gross_profit": metrics.get("gross_profit"),
@@ -54,9 +68,9 @@ def build_summary(
         "sharpe": metrics.get("sharpe"),
         "exposure_pct": metrics.get("exposure_avg_pct"),
         "skipped": metrics.get("rejected_orders"),
-        "positive_months": None,
-        "total_months": None,
-        "monthly": monthly_rows(trades, float(metrics.get("initial_balance") or 0.0)),
+        "positive_months": sum(1 for row in monthly if float(row.get("net_pnl") or 0.0) > 0),
+        "total_months": len(monthly),
+        "monthly": monthly,
         "rules": {},
         "regime": manifest["fee_regime"]["profile"],
         "regime_label": block.get("label"),

@@ -11,6 +11,7 @@ export interface ResearchInput {
   candles: number;
   trials: number;
   seed: number;
+  initial_balance?: number;
   parameters: Record<string, unknown>;
 }
 interface Job { id: string; status: string; result: { report?: string; error?: string }; }

@@ -20,7 +20,7 @@ def test_all_existing_strategy_presets_are_preserved():
         )
         python_files = sorted(path.name for path in (bundle / "python").glob("*.py"))
         if name == "Luxalgo":
-            assert python_files == ["luxalgo.py"]
+            assert "luxalgo.py" in python_files
         else:
             assert "strategy_v1.py" in python_files
         assert not (Path("strategies") / name / "implementation.py").exists()

@@ -3,9 +3,25 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from typing import Any
 
 from backtester.simple.trades import SimpleTrade
+
+WEEKEND_WEEKDAYS = (5, 6)  # Saturday 00:00 UTC through Sunday 23:59 UTC
+
+
+def entry_blocked_by_weekday(ts: Any, weekdays: tuple[int, ...]) -> bool:
+    """Return True when ``ts`` (in UTC) falls on a blocked entry weekday."""
+    if not weekdays:
+        return False
+    if hasattr(ts, "to_pydatetime"):
+        ts = ts.to_pydatetime()
+    if not isinstance(ts, datetime):
+        ts = datetime.fromisoformat(str(ts).replace("Z", "+00:00"))
+    if ts.tzinfo is not None:
+        ts = ts.astimezone(UTC)
+    return ts.weekday() in weekdays
 
 
 @dataclass(frozen=True, slots=True)
@@ -37,6 +53,7 @@ class EngineSettings:
     max_loss_per_trade: float = 0.0
     min_history: int = 200
     maintenance_margin_rate: float = 0.0
+    no_trade_weekdays: tuple[int, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -56,4 +73,11 @@ class SimpleResult:
     liquidated: bool = False
 
 
-__all__ = ["Contract", "EngineSettings", "PendingOrder", "SimpleResult"]
+__all__ = [
+    "WEEKEND_WEEKDAYS",
+    "Contract",
+    "EngineSettings",
+    "PendingOrder",
+    "SimpleResult",
+    "entry_blocked_by_weekday",
+]

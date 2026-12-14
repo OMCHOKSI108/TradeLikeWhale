@@ -9,8 +9,14 @@ from __future__ import annotations
 
 from typing import Any
 
+from backend.services.advanced_backtest_adapter import (
+    advanced_blocks,
+    advanced_metrics_block,
+    is_advanced_run,
+)
 from backend.services.simple_backtest_artifacts import (
     PROFILES,
+    equity_name,
     load,
     logical_id,
     run_directories,
@@ -31,19 +37,34 @@ def metric_block(metrics: dict[str, Any]) -> dict[str, Any]:
 
 def manifest_for(loaded: dict[str, Any], profile: str) -> dict[str, Any] | None:
     record = loaded["record"]
-    block = loaded["metrics"].get("regimes", {}).get(profile)
-    if not isinstance(block, dict) or not isinstance(block.get("metrics"), dict):
-        return None
-    metrics = block["metrics"]
-    data = record.get("data", {}) if isinstance(record.get("data"), dict) else {}
+    advanced = is_advanced_run(loaded)
+    if advanced:
+        block = advanced_blocks(loaded).get(profile)
+        if not isinstance(block, dict) or not isinstance(block.get("summary"), dict):
+            return None
+        metrics = advanced_metrics_block(block["summary"], block.get("months"))
+        costs = (record.get("costs") or {}).get(profile, {})
+        engine, preset, split = "advanced", "advanced", None
+    else:
+        block = loaded["metrics"].get("regimes", {}).get(profile)
+        if not isinstance(block, dict) or not isinstance(block.get("metrics"), dict):
+            return None
+        metrics = block["metrics"]
+        costs = block.get("costs", {})
+        engine, preset, split = "simple", "simple", block.get("split")
+    data_map = record.get("data_by_regime") if isinstance(record.get("data_by_regime"), dict) else {}
+    data = data_map.get(profile) if isinstance(data_map.get(profile), dict) else record.get("data", {})
+    data = data if isinstance(data, dict) else {}
     run_id = str(record.get("run_id") or loaded["directory"].name.rsplit("_", 1)[-1])
     symbol = str(record.get("symbol") or "")
     timeframe = str(record.get("timeframe") or "")
+    contracts = record.get("contracts") if isinstance(record.get("contracts"), dict) else {}
+    contract = contracts.get(profile) if isinstance(contracts.get(profile), dict) else record.get("contract")
     return {
         "id": logical_id(run_id, profile),
-        "engine": "simple",
+        "engine": engine,
         "strategy": record.get("strategy"),
-        "preset": "simple",
+        "preset": preset,
         "symbol": symbol,
         "timeframe": timeframe,
         "start": data.get("start"),
@@ -52,25 +73,25 @@ def manifest_for(loaded: dict[str, Any], profile: str) -> dict[str, Any] | None:
         "window": {
             "start": data.get("start"),
             "end": data.get("end"),
-            "rows": record.get("rows_used"),
+            "rows": data.get("rows") or record.get("rows_used"),
         },
         "metrics": metric_block(metrics),
-        "costs": block.get("costs", {}),
-        "contract": record.get("contract") or {},
+        "costs": costs,
+        "contract": contract or {},
         "files": {
             "manifest": "manifest.json",
             "metrics": "metrics.json",
-            "trades": trades_name(symbol, timeframe, profile),
-            "equity": f"equity_curve_{profile}.csv",
+            "trades": trades_name(symbol, timeframe, profile, advanced=advanced),
+            "equity": equity_name(loaded, profile),
             "report": "report.md",
-            "pdf": "report.pdf",
+            **({} if advanced else {"pdf": "report.pdf"}),
         },
         "fee_regime": {
             "profile": profile,
-            "key": block.get("key"),
-            "label": block.get("label"),
+            "key": block.get("key") or costs.get("key"),
+            "label": block.get("label") or costs.get("label"),
         },
-        "split": block.get("split"),
+        "split": split,
     }
 
 
@@ -87,8 +108,13 @@ def _matches(
         return False
     if timeframe and manifest.get("timeframe") != timeframe:
         return False
-    if engine and manifest.get("fee_regime", {}).get("profile") != engine.lower():
-        return False
+    if engine:
+        needle = engine.lower()
+        if (
+            manifest.get("fee_regime", {}).get("profile") != needle
+            and str(manifest.get("engine") or "").lower() != needle
+        ):
+            return False
     run_start = str(manifest.get("start") or "")
     run_end = str(manifest.get("end") or "")
     if start and run_end and run_end < start:
@@ -115,7 +141,8 @@ def list_simple_runs(
             continue
         if strategy is not None and loaded["record"].get("strategy") != strategy:
             continue
-        for profile in PROFILES:
+        profiles = list(advanced_blocks(loaded)) if is_advanced_run(loaded) else list(PROFILES)
+        for profile in profiles:
             manifest = manifest_for(loaded, profile)
             if (
                 manifest is not None

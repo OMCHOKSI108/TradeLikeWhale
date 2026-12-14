@@ -22,14 +22,8 @@ import pandas as pd
 from backtester.simple.accounting import liquidation_triggered, snapshot
 from backtester.simple.costs import CostProfile
 from backtester.simple.decision import Decider
-from backtester.simple.fills import mark_price, open_position, volume_for
-from backtester.simple.ledger import (
-    OpenPosition,
-    close_position,
-    completed_days,
-    stamp,
-    usd_factor,
-)
+from backtester.simple.fills import fill_pending_order, mark_price
+from backtester.simple.ledger import OpenPosition, close_position, completed_days, stamp
 from backtester.simple.models import EngineSettings, PendingOrder, SimpleResult
 from backtester.simple.stops import bar_atr, exit_hit, managed_stop
 from backtester.simple.trades import SimpleTrade
@@ -65,42 +59,18 @@ def run_simple(
 
         if pending is not None:
             if position is None:
-                fill = costs.fill_price(pending.side, open_, entering=True)
-                volume = volume_for(
-                    settings,
-                    balance,
-                    pending.sl_distance,
-                    costs,
-                    entry_price=fill,
-                    side=pending.side,
+                position, balance, reason = fill_pending_order(
+                    pending,
+                    ts=row["ts"],
+                    open_=open_,
+                    time=time,
+                    bar=i,
+                    balance=balance,
+                    costs=costs,
+                    settings=settings,
                 )
-                margin = (
-                    volume
-                    * settings.contract.size
-                    * fill
-                    / settings.contract.leverage
-                    * usd_factor(settings.contract, fill)
-                    if volume > 0
-                    else 0.0
-                )
-                if volume <= 0:
-                    _reject(rejections, time, i, pending.side, "volume_below_minimum")
-                elif margin > balance:
-                    _reject(rejections, time, i, pending.side, "insufficient_margin")
-                else:
-                    position = open_position(
-                        side=pending.side,
-                        raw_price=open_,
-                        fill=fill,
-                        volume=volume,
-                        time=time,
-                        bar=i,
-                        sl_distance=pending.sl_distance,
-                        tp_distance=pending.tp_distance,
-                        costs=costs,
-                        settings=settings,
-                    )
-                    balance -= position.entry_commission + position.entry_gst
+                if reason is not None:
+                    _reject(rejections, time, i, pending.side, reason)
             pending = None
 
         if position is not None:

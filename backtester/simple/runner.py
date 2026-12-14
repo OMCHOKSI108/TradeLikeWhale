@@ -23,7 +23,7 @@ from backtester.simple.manifest import (
     pine_source,
 )
 from backtester.simple.metrics import split_summary, summarize
-from backtester.simple.models import Contract, EngineSettings
+from backtester.simple.models import WEEKEND_WEEKDAYS, Contract, EngineSettings
 from backtester.simple.output import canonical_trades_path, write_run_artifacts
 from backtester.simple.report import write_equity
 from backtester.simple.strategies import build_decider
@@ -51,6 +51,7 @@ class RunRequest:
     output: str = "strategies"
     parameters: dict[str, Any] | None = None
     csv: str | None = None
+    weekon: bool = False
 
     def __post_init__(self) -> None:
         if self.initial_balance <= 0:
@@ -80,6 +81,7 @@ def _settings(
     regime: CostProfile,
     risk_percent: float,
     min_history: int,
+    weekon_active: bool = False,
 ) -> EngineSettings:
     return EngineSettings(
         symbol=series.symbol,
@@ -98,6 +100,7 @@ def _settings(
             if request.maintenance_margin_rate is not None
             else contract.maintenance_margin_rate
         ),
+        no_trade_weekdays=WEEKEND_WEEKDAYS if weekon_active else (),
     )
 
 
@@ -107,6 +110,7 @@ def run_simple(request: RunRequest) -> RunOutcome:
         request.strategy, request.symbol, request.parameters, request.timeframe
     )
     decider = build_decider(request.strategy, parameters)
+    weekon_active = bool(request.weekon or parameters.get("weekon", False))
     risk_percent = float(
         request.risk_percent
         if request.risk_percent is not None
@@ -172,6 +176,7 @@ def run_simple(request: RunRequest) -> RunOutcome:
             request.initial_balance,
         ],
         "broker": request.broker,
+        "weekon": weekon_active,
         "leverage": request.leverage,
         "maintenance_margin_rate": request.maintenance_margin_rate,
         "contracts": {name: contract_payload(contract) for name, contract in contracts.items()},
@@ -200,6 +205,7 @@ def run_simple(request: RunRequest) -> RunOutcome:
             profile,
             risk_percent,
             getattr(decider, "min_history", 200),
+            weekon_active,
         )
         result = run_engine(prepared, decider, settings, profile)
         trades_file = f"trades_{stem}_{profile.profile}.csv"

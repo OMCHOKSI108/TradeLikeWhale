@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 from backtester.simple.costs import CostProfile
 from backtester.simple.ledger import OpenPosition, usd_factor
-from backtester.simple.models import EngineSettings
+from backtester.simple.models import EngineSettings, PendingOrder, entry_blocked_by_weekday
 from backtester.simple.stops import initial_levels
 from backtester.sizing import clamp_volume, fixed_volume, risk_volume
 
@@ -120,4 +122,50 @@ def open_position(
     )
 
 
-__all__ = ["mark_price", "open_position", "volume_for"]
+def fill_pending_order(
+    pending: PendingOrder,
+    *,
+    ts: Any,
+    open_: float,
+    time: str,
+    bar: int,
+    balance: float,
+    costs: CostProfile,
+    settings: EngineSettings,
+) -> tuple[OpenPosition | None, float, str | None]:
+    """Attempt to open a queued order at bar open, returning rejection reason if blocked."""
+    if entry_blocked_by_weekday(ts, settings.no_trade_weekdays):
+        return None, balance, "weekend_no_trade"
+    fill = costs.fill_price(pending.side, open_, entering=True)
+    volume = volume_for(
+        settings, balance, pending.sl_distance, costs, entry_price=fill, side=pending.side
+    )
+    margin = (
+        volume
+        * settings.contract.size
+        * fill
+        / settings.contract.leverage
+        * usd_factor(settings.contract, fill)
+        if volume > 0
+        else 0.0
+    )
+    if volume <= 0:
+        return None, balance, "volume_below_minimum"
+    if margin > balance:
+        return None, balance, "insufficient_margin"
+    position = open_position(
+        side=pending.side,
+        raw_price=open_,
+        fill=fill,
+        volume=volume,
+        time=time,
+        bar=bar,
+        sl_distance=pending.sl_distance,
+        tp_distance=pending.tp_distance,
+        costs=costs,
+        settings=settings,
+    )
+    return position, balance - position.entry_commission - position.entry_gst, None
+
+
+__all__ = ["fill_pending_order", "mark_price", "open_position", "volume_for"]

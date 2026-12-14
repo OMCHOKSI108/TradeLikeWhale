@@ -9,7 +9,13 @@ from pathlib import Path
 
 from backend.data_feeds.base import Candle
 from backend.data_feeds.export import write_candles
-from backend.data_feeds.sync import discover_csvs, last_candle_time, sync_all, target_closed_candle
+from backend.data_feeds.sync import (
+    discover_csvs,
+    first_candle_time,
+    last_candle_time,
+    sync_all,
+    target_closed_candle,
+)
 
 
 def _candle(ts: str, price: float = 100.0) -> Candle:
@@ -110,11 +116,64 @@ def test_sync_all_stops_immediately_when_already_at_runtime_closed_candle(tmp_pa
         fetcher=_CountingFetcher(),
         now=datetime(2026, 12, 14, 8, 5, tzinfo=UTC),
         delay=0.0,
+        backfill=False,
         stream=output,
     )
     assert calls == 0
     assert results[0].added == 0
+    assert results[0].backfilled == 0
     assert "up-to-date" in output.getvalue()
+
+
+def test_sync_all_backfills_earlier_candles_and_appends_newer_candles(tmp_path):
+    csv_path = tmp_path / "delta" / "XAUTUSD" / "5min.csv"
+    write_candles(
+        csv_path,
+        [
+            _candle("2026-12-14T07:00:00+00:00", 4000.0),
+            _candle("2026-12-14T07:05:00+00:00", 4001.0),
+        ],
+    )
+    dataset = [
+        _candle("2026-12-10T06:50:00+00:00", 3995.0),  # across >3-day gap to trigger weekend probe
+        _candle("2026-12-14T06:50:00+00:00", 3998.0),
+        _candle("2026-12-14T06:55:00+00:00", 3999.0),
+        _candle("2026-12-14T07:00:00+00:00", 4000.0),  # overlap at start
+        _candle("2026-12-14T07:05:00+00:00", 4001.0),  # overlap at end
+        _candle("2026-12-14T07:10:00+00:00", 4002.0),
+        _candle("2026-12-14T07:15:00+00:00", 4003.0),  # forming at 07:16 -> ignored
+    ]
+
+    class _FakeFetcher:
+        def fetch(
+            self, symbol: str, timeframe: str, start: datetime, end: datetime
+        ) -> list[Candle]:
+            return [c for c in dataset if start <= c.time_utc <= end]
+
+    output = io.StringIO()
+    results = sync_all(
+        "delta",
+        data_dir=tmp_path,
+        fetcher=_FakeFetcher(),
+        now=datetime(2026, 12, 14, 7, 16, tzinfo=UTC),
+        delay=0.0,
+        stream=output,
+    )
+    assert results[0].backfilled == 3
+    assert results[0].added == 1
+    assert first_candle_time(csv_path) == datetime(2026, 12, 10, 6, 50, tzinfo=UTC)
+    assert last_candle_time(csv_path) == datetime(2026, 12, 14, 7, 10, tzinfo=UTC)
+    with csv_path.open() as handle:
+        rows = list(csv.DictReader(handle))
+    assert [row["time_utc"] for row in rows] == [
+        "2026-12-10T06:50:00+00:00",
+        "2026-12-14T06:50:00+00:00",
+        "2026-12-14T06:55:00+00:00",
+        "2026-12-14T07:00:00+00:00",
+        "2026-12-14T07:05:00+00:00",
+        "2026-12-14T07:10:00+00:00",
+    ]
+    assert "backfill +3 older bars" in output.getvalue()
 
 
 def test_data_sync_entrypoints_exist_and_expose_help():

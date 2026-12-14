@@ -3,12 +3,16 @@
 from __future__ import annotations
 
 import csv
-import sys
+import io
+import os
+import shutil
+import tempfile
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from typing import Literal, TextIO
+from typing import Literal
 
 from backend.data_feeds.base import Candle
+from backend.data_feeds.sync_progress import render_backfill_progress, render_progress
 from backend.data_feeds.sync_sources import TIMEFRAME_SECONDS
 
 
@@ -45,6 +49,23 @@ def discover_csvs(
     return sorted(found, key=lambda item: (item[0], item[1], str(item[2])))
 
 
+def _parse_row_timestamp(raw: str) -> datetime:
+    first = raw.split(",", 1)[0].strip()
+    parsed = datetime.fromisoformat(first.replace("Z", "+00:00"))
+    return (parsed if parsed.tzinfo else parsed.replace(tzinfo=UTC)).astimezone(UTC)
+
+
+def first_candle_time(path: Path) -> datetime:
+    """Return the UTC timestamp of the earliest candle row in a CSV."""
+    with path.open("r", encoding="utf-8") as handle:
+        for line in handle:
+            stripped = line.strip()
+            if not stripped or stripped.startswith("time_utc"):
+                continue
+            return _parse_row_timestamp(stripped)
+    raise ValueError(f"No candles found in {path}")
+
+
 def last_candle_time(path: Path) -> datetime:
     with path.open("rb") as handle:
         handle.seek(0, 2)
@@ -57,8 +78,7 @@ def last_candle_time(path: Path) -> datetime:
         first = line.split(",", 1)[0]
         if first == "time_utc":
             continue
-        parsed = datetime.fromisoformat(first.replace("Z", "+00:00"))
-        return (parsed if parsed.tzinfo else parsed.replace(tzinfo=UTC)).astimezone(UTC)
+        return _parse_row_timestamp(line)
     raise ValueError(f"No candles found in {path}")
 
 
@@ -66,6 +86,47 @@ def target_closed_candle(now: datetime, timeframe: str) -> datetime:
     seconds = TIMEFRAME_SECONDS[timeframe]
     epoch = int(now.astimezone(UTC).timestamp())
     return datetime.fromtimestamp((epoch // seconds) * seconds - seconds, UTC)
+
+
+def _candle_row(candle: Candle) -> list[object]:
+    return [
+        candle.time_utc.isoformat(),
+        float(candle.open),
+        float(candle.high),
+        float(candle.low),
+        float(candle.close),
+        float(candle.volume),
+        float(candle.spread),
+    ]
+
+
+def prepend_candles(path: Path, candles: list[Candle], *, before: datetime) -> int:
+    """Atomically prepend unique closed candles strictly earlier than ``before``."""
+    unique = {c.time_utc: c for c in candles if c.time_utc < before}
+    if not unique:
+        return 0
+    ordered = [unique[ts] for ts in sorted(unique)]
+    fd, tmp_name = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.", suffix=".tmp")
+    tmp_path = Path(tmp_name)
+    try:
+        with os.fdopen(fd, "wb") as dst_bin:
+            wrapper = io.TextIOWrapper(dst_bin, encoding="utf-8", newline="")
+            writer = csv.writer(wrapper)
+            writer.writerow(["time_utc", "open", "high", "low", "close", "volume", "spread"])
+            for candle in ordered:
+                writer.writerow(_candle_row(candle))
+            wrapper.flush()
+            wrapper.detach()
+            with path.open("rb") as src_bin:
+                first_line = src_bin.readline()
+                if not first_line.lstrip().startswith(b"time_utc"):
+                    dst_bin.write(first_line)
+                shutil.copyfileobj(src_bin, dst_bin)
+        os.replace(tmp_path, path)
+    except BaseException:
+        tmp_path.unlink(missing_ok=True)
+        raise
+    return len(ordered)
 
 
 def append_candles(path: Path, candles: list[Candle], *, after: datetime, up_to: datetime) -> int:
@@ -83,43 +144,9 @@ def append_candles(path: Path, candles: list[Candle], *, after: datetime, up_to:
         if needs_newline:
             handle.write("\n")
         writer = csv.writer(handle)
-        for c in ordered:
-            writer.writerow(
-                [
-                    c.time_utc.isoformat(),
-                    float(c.open),
-                    float(c.high),
-                    float(c.low),
-                    float(c.close),
-                    float(c.volume),
-                    float(c.spread),
-                ]
-            )
+        for candle in ordered:
+            writer.writerow(_candle_row(candle))
     return len(ordered)
-
-
-def render_progress(
-    label: str,
-    current: datetime,
-    start: datetime,
-    end: datetime,
-    added: int,
-    *,
-    status: str = "",
-    done: bool = False,
-    stream: TextIO | None = None,
-) -> None:
-    out = stream or sys.stdout
-    total = (end - start).total_seconds()
-    ratio = 1.0 if total <= 0 else max(0.0, min(1.0, (current - start).total_seconds() / total))
-    filled = int(round(ratio * 24))
-    bar = "#" * filled + "-" * (24 - filled)
-    note = f" ({status})" if status else ""
-    ending = "\n" if done else "\r"
-    out.write(
-        f"[{bar}] {ratio * 100:5.1f}% {label} +{added} bars -> {current.isoformat()}{note}{ending}"
-    )
-    out.flush()
 
 
 def step_delta(timeframe: str, bars: int) -> timedelta:
@@ -129,7 +156,10 @@ def step_delta(timeframe: str, bars: int) -> timedelta:
 __all__ = [
     "append_candles",
     "discover_csvs",
+    "first_candle_time",
     "last_candle_time",
+    "prepend_candles",
+    "render_backfill_progress",
     "render_progress",
     "step_delta",
     "target_closed_candle",

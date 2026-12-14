@@ -20,15 +20,19 @@ def _mapping(payload: dict) -> dict:
         "sl_atr": payload.get("sl_atr", 1.5),
         "tp_atr": payload.get("tp_atr", 2.0),
     }
+    parameters = dict(payload.get("parameters") or {})
+    initial_balance = payload.get("initial_balance")
+    if initial_balance is None and parameters.get("initial_balance") is not None:
+        initial_balance = float(parameters["initial_balance"])
     return {
         "symbol": payload["symbol"],
         "timeframe": payload["timeframe"],
         "start": payload.get("start"),
         "end": payload.get("end"),
-        "initial_balance": payload.get("initial_balance", 10000.0),
+        "initial_balance": float(initial_balance if initial_balance is not None else 10000.0),
         "leverage": payload.get("leverage"),
         "strategy": payload.get("strategy", "EnsembleBestStrategy"),
-        "parameters": payload.get("parameters", {}),
+        "parameters": parameters,
         "sizing": {
             "mode": payload.get("sizing_mode", "fixed"),
             "lot": payload.get("lot", 0.01),

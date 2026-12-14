@@ -28,18 +28,24 @@ def equity_series(path: Path, initial_balance: float) -> tuple[list[dict[str, An
                 equity = float(row.get("equity") or balance)
             except ValueError:
                 continue
-            peak = max(peak, equity)
-            abs_drawdown = min(abs_drawdown, equity - peak)
-            pct = (equity - peak) / peak * 100.0 if peak else 0.0
+            raw_dd = row.get("drawdown")
+            if raw_dd not in (None, ""):
+                pct = -abs(float(raw_dd)) * 100.0
+                abs_drawdown = min(abs_drawdown, -abs(float(raw_dd)) * initial_balance)
+            else:
+                peak = max(peak, equity)
+                abs_drawdown = min(abs_drawdown, equity - peak)
+                pct = (equity - peak) / peak * 100.0 if peak else 0.0
             pct_drawdown = min(pct_drawdown, pct)
-            rows.append(
-                {
-                    "time": row.get("time"),
-                    "balance": round(balance, 8),
-                    "equity": round(equity, 8),
-                    "drawdown_pct": round(pct, 8),
-                }
-            )
+            point: dict[str, Any] = {
+                "time": row.get("time"),
+                "balance": round(balance, 8),
+                "equity": round(equity, 8),
+                "drawdown_pct": round(pct, 8),
+            }
+            if row.get("month"):
+                point["month"] = row["month"]
+            rows.append(point)
     if len(rows) > EQUITY_POINTS:
         step = len(rows) / (EQUITY_POINTS - 1)
         sampled = [

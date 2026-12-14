@@ -1,6 +1,10 @@
 'use client';
 
 export interface BacktestMetrics {
+  initial_balance?: number;
+  overall_balance?: number;
+  total_deposits?: number;
+  total_withdrawals?: number;
   net_profit: number | null;
   return_pct: number;
   profit_factor: number;
@@ -92,13 +96,18 @@ export interface MonthlyRow {
   month: string;
   start_balance: number | null;
   end_balance: number | null;
-  return_pct: number;
+  return_pct: number | null;
   net_pnl: number;
+  deposit?: number | null;
+  withdrawal?: number | null;
   trades: number;
   wins: number;
   losses: number;
   win_rate: number;
-  profit_factor: number;
+  profit_factor: number | null;
+  costs?: number | null;
+  points?: number | null;
+  rejected_orders?: number | null;
 }
 
 export interface EquityPoint {
@@ -114,9 +123,14 @@ export interface BacktestSummary {
   data_start: string;
   data_end: string;
   rows: number;
+  mode?: string;
   initial_balance: number;
+  monthly_reset_balance?: number | null;
   final_balance: number;
   final_equity: number;
+  overall_balance?: number;
+  total_deposits?: number | null;
+  total_withdrawals?: number | null;
   net_profit: number;
   return_pct: number;
   captured_points?: number | null;

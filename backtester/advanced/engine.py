@@ -13,7 +13,7 @@ from backtester.simple.accounting import equity, liquidation_triggered, snapshot
 from backtester.simple.costs import CostProfile
 from backtester.simple.decision import Decider
 from backtester.simple.ledger import stamp
-from backtester.simple.models import EngineSettings, PendingOrder
+from backtester.simple.models import EngineSettings, PendingOrder, entry_blocked_by_weekday
 from backtester.simple.stops import bar_atr
 from backtester.simple.trades import SimpleTrade
 
@@ -57,16 +57,17 @@ def simulate_month(
         open_, high, low, close = (float(row[key]) for key in ("open", "high", "low", "close"))
         decision = decider.at(prepared, i)
         if pending is not None and position is None:
-            position, balance, was_rejected = fill_pending(
-                pending,
-                open_=open_,
-                time=time,
-                bar=i,
-                balance=balance,
-                costs=costs,
-                settings=settings,
-            )
-            rejected += int(was_rejected)
+            if not entry_blocked_by_weekday(row["ts"], settings.no_trade_weekdays):
+                position, balance, was_rejected = fill_pending(
+                    pending,
+                    open_=open_,
+                    time=time,
+                    bar=i,
+                    balance=balance,
+                    costs=costs,
+                    settings=settings,
+                )
+                rejected += int(was_rejected)
             pending = None
         if position is not None:
             position, balance, mark, number = step_open_position(

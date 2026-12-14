@@ -143,3 +143,61 @@ def test_advanced_cli_accepts_strategy_list_params_and_runs(tmp_path, capsys):
         / "trades"
         / "optimizedusdbest_usdjpy_15min_advanced.csv"
     ).is_file()
+
+
+def test_hyperparameter_initial_balance_resolves_in_simple_and_advanced_cli():
+    from backend.core.strategies.parameters import validate_parameters
+    from backtester.advanced.cli import _resolve_balances, build_parser
+    from backtester.simple.strategy_cli import _resolve_initial_balance
+
+    validate_parameters({"initial_balance": 250.0, "monthly_reset_balance": 100.0})
+    assert _resolve_initial_balance("Luxalgo", "XAUTUSD", "5min", None, {"initial_balance": 250}) == 250.0
+    assert _resolve_initial_balance("Luxalgo", "XAUTUSD", "5min", 500.0, {"initial_balance": 250}) == 500.0
+
+    args = build_parser().parse_args(["--strategy", "Luxalgo", "--symbol", "XAUTUSD"])
+    assert _resolve_balances(args, {"initial_balance": 300}) == (300.0, 300.0)
+    assert _resolve_balances(args, {"initial_balance": 300, "monthly_reset_balance": 150}) == (300.0, 150.0)
+
+
+def test_advanced_runs_expose_monthly_deposits_and_files_in_backtest_api(tmp_path, monkeypatch):
+    from backend.services.simple_backtest_service import (
+        list_simple_runs,
+        simple_detail,
+        simple_run_file,
+    )
+
+    frame = make_frame(n=480, seed=31)
+    frame["ts"] = pd.date_range("2025-01-01", periods=len(frame), freq="4h", tz="UTC")
+    csv_path = tmp_path / "XAUTUSD.csv"
+    _write_csv(csv_path, frame)
+    out_root = tmp_path / "strategies"
+    run_advanced(
+        symbol="XAUTUSD",
+        timeframe="15min",
+        config=AdvancedConfig(
+            strategy="Luxalgo",
+            broker="delta",
+            initial_balance=100.0,
+            monthly_reset_balance=100.0,
+            risk_percent=2.0,
+            max_loss_per_trade=5.0,
+            csv=str(csv_path),
+        ),
+        data_dir=str(tmp_path),
+        output=str(out_root),
+    )
+
+    monkeypatch.setenv("STRATEGIES_DIR", str(out_root))
+    runs = list_simple_runs()
+    assert len(runs) == 1
+    run = runs[0]
+    assert run["engine"] == "advanced"
+    assert run["fee_regime"]["profile"] == "delta"
+    detail = simple_detail(run["id"])
+    assert detail["summary"]["mode"] == "ADVANCED_MONTHLY_RESET"
+    assert detail["summary"]["monthly_reset_balance"] == 100.0
+    assert detail["summary"]["monthly"] and "deposit" in detail["summary"]["monthly"][0]
+    assert detail["equity"] and "drawdown_pct" in detail["equity"][0]
+    assert simple_run_file(run["id"], "trades.csv").name == "trades_XAUTUSD_15min_delta_advanced.csv"
+    assert simple_run_file(run["id"], "equity.csv").name == "monthly_equity.csv"
+

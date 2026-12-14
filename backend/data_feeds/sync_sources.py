@@ -88,7 +88,9 @@ class Mt5GatewayFetcher:
         if not url or not token:
             raise RuntimeError("MT5 sync requires MT5_GATEWAY_URL and MT5_GATEWAY_TOKEN")
         self.url = url
-        self.feed = Mt5DataFeed(GatewayBroker(url, token))
+        broker = GatewayBroker(url, token)
+        broker.client.timeout = httpx.Timeout(25.0, connect=3.0)
+        self.feed = Mt5DataFeed(broker)
 
     def fetch(self, symbol: str, timeframe: str, start: datetime, end: datetime) -> list[Candle]:
         try:

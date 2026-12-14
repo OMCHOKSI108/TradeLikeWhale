@@ -29,6 +29,7 @@ def _extras(
     metrics["long_trades"] = sum(1 for trade in trades if trade.side == "BUY")
     metrics["short_trades"] = sum(1 for trade in trades if trade.side == "SELL")
     metrics["total_costs"] = round(sum(trade.costs for trade in trades), 8)
+    metrics["total_points"] = round(sum(float(trade.points) for trade in trades), 8)
     metrics["liquidated"] = result.liquidated
     metrics["account_status"] = "LIQUIDATED" if result.liquidated else "COMPLETED"
     return metrics

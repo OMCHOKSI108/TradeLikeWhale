@@ -17,7 +17,7 @@ from backtester.simple.costs import CostProfile, regimes
 from backtester.simple.data import Series, load_series
 from backtester.simple.decision import Decider
 from backtester.simple.manifest import contract_payload
-from backtester.simple.models import EngineSettings
+from backtester.simple.models import WEEKEND_WEEKDAYS, EngineSettings
 from backtester.simple.strategies import build_decider
 from backtester.simple.trades import SimpleTrade
 
@@ -93,6 +93,11 @@ def build_settings(
         if isinstance(config, AdvancedConfig) and config.maintenance_margin_rate is not None
         else contract.maintenance_margin_rate
     )
+    weekon = (
+        bool(config.weekon or (config.parameters or {}).get("weekon", False))
+        if isinstance(config, AdvancedConfig)
+        else False
+    )
     return EngineSettings(
         symbol=symbol,
         timeframe=timeframe,
@@ -106,6 +111,7 @@ def build_settings(
         contract=contract,
         min_history=0,
         maintenance_margin_rate=mmr,
+        no_trade_weekdays=WEEKEND_WEEKDAYS if weekon else (),
     )
 
 

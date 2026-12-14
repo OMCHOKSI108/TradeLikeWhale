@@ -131,7 +131,7 @@ Overrides that change the tested rules: `--ema-period`, `--ema-slope-bars`,
 
 ```bash
 python -m pytest -p no:faulthandler \
-  tests/unit/test_pdhl.py tests/unit/test_pdhl_job.py -q
+  backend/tests/unit/test_pdhl.py backend/tests/unit/test_pdhl_job.py -q
 ```
 
 `test_pdhl.py` pins the rules: previous-session levels only (no look-ahead),

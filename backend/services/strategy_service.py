@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Any
 
 from backend.services.simple_backtest_service import list_simple_runs
-from shared.persistence.state import read_state
+from backend.shared.persistence.state import read_state
 from strategies.registry import ROOT, load, names, spec
 
 

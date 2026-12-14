@@ -5,7 +5,7 @@ The initial foundation commits were `bb7849b` and `926c69e`.
 
 ## Implemented changes
 
-- Consolidated the frontend under `apps/frontend`; retired both Streamlit dashboard
+- Consolidated the frontend under `frontend`; retired both Streamlit dashboard
   entry points. Their reusable research engines remain available through research jobs.
 - Replaced `server/` and `trading_backend/` with one public API and separate workers.
 - Removed duplicated core strategy/indicator implementations. Recorded original signal

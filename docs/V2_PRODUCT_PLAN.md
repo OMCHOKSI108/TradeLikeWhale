@@ -51,7 +51,7 @@ tradelikewhale/
 │   ├── parity.py                    # compares Python trades vs MT5 Strategy Tester export
 │   ├── report.py                    # writes timeframe .md files + SUMMARY.md
 │   ├── cli.py                       # `tlw backtest ...`
-│   └── tests/                       # golden-file tests, known-answer tests
+│   └── backend/tests/                       # golden-file tests, known-answer tests
 │
 ├── backend/
 │   ├── api/                         # FastAPI app (thin routes, all under /api)
@@ -116,7 +116,7 @@ tradelikewhale/
 │   ├── compose.yml
 │   ├── compose.dev.yml
 │   └── requirements/
-├── tests/                           # unit/ integration/ live_smoke/ contract fixtures
+├── backend/tests/                           # unit/ integration/ live_smoke/ contract fixtures
 ├── scripts/                         # check_architecture.py, fetch helpers
 ├── docs/
 ├── .env.example
@@ -379,9 +379,9 @@ Testing real orders during development is a good idea, but two practical points 
 
 **MT5 with 0 USD cannot open a position.** The broker rejects any order that needs margin, so you can only test the rejection path. For full MT5 testing (open, modify SL/TP, partial close, close), use an MT5 demo account from the same broker server. Demo accounts use the same order API and trade server rules, so the gateway code is exercised end to end. Keep the 0 USD live account for one final check that login, account identity verification and rejection handling work.
 
-**Delta with about 52 INR** may be enough for the smallest contract on some perpetuals with leverage, but the minimum order size and initial margin per product need to be checked first; `delta/symbols.py` should read them from the products endpoint rather than hard-coding. If the margin is too low the order is rejected, which still validates signing, payload and error handling. If Delta offers a testnet for your account type, point `DELTA_BASE_URL` at it for repeated tests.
+**Delta with about 52 INR** may be enough for the smallest contract on some perpetuals with leverage, but the minimum order size and initial margin per product need to be checked first; `delta/symbols.py` should read them from the products endpoint rather than hard-coding. If the margin is too low the order is rejected, which still validates signing, payload and error handling. If Delta offers a testnet for your account type, point `DELTA_BASE_URL` at it for repeated backend.tests.
 
-The live smoke test suite (`tests/live_smoke/`, never run in CI, only with `--live` and `LIVE_TRADING_ALLOWED=true`) does, per broker: verify account identity, fetch symbol info, place the minimum-size order with SL and TP far from market, confirm it appears in positions, modify SL/TP, close it, and confirm the journal and database agree. It refuses to run if the account balance is above a configured ceiling, so it can never accidentally fire on a funded account.
+The live smoke test suite (`backend/tests/live_smoke/`, never run in CI, only with `--live` and `LIVE_TRADING_ALLOWED=true`) does, per broker: verify account identity, fetch symbol info, place the minimum-size order with SL and TP far from market, confirm it appears in positions, modify SL/TP, close it, and confirm the journal and database agree. It refuses to run if the account balance is above a configured ceiling, so it can never accidentally fire on a funded account.
 
 ## 10. Migration plan from the current repo
 

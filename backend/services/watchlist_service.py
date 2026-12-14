@@ -7,7 +7,7 @@ from collections.abc import Callable
 from datetime import UTC, datetime
 from typing import Any
 
-from shared.persistence.state import read_state, write_state
+from backend.shared.persistence.state import read_state, write_state
 
 DEFAULT_WATCHLIST = ["EURUSD", "GBPUSD", "USDJPY", "BTCUSD#", "ETHUSD#", "GOLD.i#"]
 DEFAULT_DELTA_WATCHLIST = [

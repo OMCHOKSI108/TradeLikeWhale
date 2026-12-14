@@ -166,8 +166,8 @@ database, Redis, and model volumes.
 ```bash
 python3 -m ruff check .
 python3 -m pytest
-python3 scripts/check_architecture.py
-cd apps/frontend
+python3 backend/scripts/check_architecture.py
+cd frontend
 npm ci
 npm run lint -- --max-warnings=0
 npm run typecheck

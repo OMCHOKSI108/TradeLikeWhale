@@ -1,5 +1,5 @@
 # Generated from research/notebooks/export_sources/research__backtesting__ma_atr__backtester__metrics.ipynb
-# Run: python scripts/export_notebooks.py
+# Run: python backend/scripts/export_notebooks.py
 import numpy as np
 import pandas as pd
 from typing import Dict, Any, Tuple, List

@@ -6,7 +6,7 @@ from collections.abc import Mapping
 from typing import Any
 from uuid import uuid4
 
-from shared.persistence.commands import enqueue
+from backend.shared.persistence.commands import enqueue
 
 
 def manual_order_payload(

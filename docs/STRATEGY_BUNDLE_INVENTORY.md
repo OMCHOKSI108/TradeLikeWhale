@@ -17,7 +17,7 @@ These bundles contain the preserved JSON contract and are discoverable through
 - `TrendlineBreakTrendVol`
 
 Their v2 YAML metadata, Python runtime references, and compatibility artifact
-status are validated by `tests/unit/test_strategy_yaml_registry.py`.
+status are validated by `backend/tests/unit/test_strategy_yaml_registry.py`.
 
 Each bundle also exposes a runnable CSV backtest entry at
 `strategies/<Name>/python/backtest.py`. The file fixes the bundle id and

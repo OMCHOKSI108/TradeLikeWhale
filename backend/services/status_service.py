@@ -4,7 +4,7 @@ from collections.abc import Callable
 from datetime import UTC, datetime
 from typing import Any
 
-from shared.persistence.repositories.config import UserConfig
+from backend.shared.persistence.repositories.config import UserConfig
 
 
 class StatusService:

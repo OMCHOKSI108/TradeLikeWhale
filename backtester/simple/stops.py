@@ -1,7 +1,7 @@
 """Stop/target and protective-stop rules for the simple engine.
 
 The breakeven/trailing branch intentionally mirrors
-``apps/worker/trading/manage.py`` so a simulated exit cannot be more generous
+``backend/worker/trading/manage.py`` so a simulated exit cannot be more generous
 than the live stop manager.  Everything is a pure function of its arguments.
 """
 

@@ -18,15 +18,15 @@ dependencies = [
 tlw = "backtester.__main__:main"
 
 [tool.setuptools.packages.find]
-include = ["apps*", "backend*", "backtester*", "research*", "shared*", "strategies*"]
-exclude = ["tests*", "apps.frontend*"]
+include = ["backend*", "backtester*", "research*", "strategies*"]
+exclude = ["tests*"]
 
 [tool.setuptools.package-data]
 backtester = ["*.yaml"]
 strategies = ["*/strategy.yaml"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["backend/tests"]
 pythonpath = ["."]
 addopts = "-ra --strict-markers"
 markers = ["regression: captures behavior before migration"]
@@ -34,7 +34,7 @@ markers = ["regression: captures behavior before migration"]
 [tool.ruff]
 target-version = "py312"
 line-length = 100
-include = ["tests/**/*.py", "shared/**/*.py", "apps/**/*.py", "backend/**/*.py", "backtester/**/*.py", "strategies/registry.py", "strategies/runtime.py", "strategies/_template/**/*.py", "scripts/check_architecture.py", "scripts/export_notebooks.py"]
+include = ["backend/tests/**/*.py", "backend/shared/**/*.py", "backend/**/*.py", "backtester/**/*.py", "strategies/registry.py", "strategies/runtime.py", "strategies/_template/**/*.py", "backend/scripts/check_architecture.py", "backend/scripts/export_notebooks.py"]
 
 extend-exclude = ["backend/brokers/mt5/gateway/diagnostics"]
 
@@ -44,7 +44,7 @@ ignore = ["B008"]
 
 [tool.mypy]
 python_version = "3.12"
-files = ["apps/api", "apps/worker", "backend", "backtester", "shared", "strategies/registry.py", "strategies/runtime.py", "scripts/check_architecture.py", "scripts/export_notebooks.py"]
+files = ["backend/api", "backend/worker", "backend/shared", "backend/brokers", "backend/core", "backend/data_feeds", "backend/services", "backend/scripts", "backtester", "strategies/registry.py", "strategies/runtime.py"]
 exclude = "^backend/brokers/mt5/gateway/diagnostics/"
 check_untyped_defs = true
 ignore_missing_imports = true
@@ -52,7 +52,7 @@ namespace_packages = true
 explicit_package_bases = true
 
 [[tool.mypy.overrides]]
-module = ["backend.core.contracts.*", "backend.core.execution.activation", "backend.core.risk.orders", "shared.config.*", "scripts.check_architecture"]
+module = ["backend.core.contracts.*", "backend.core.execution.activation", "backend.core.risk.orders", "backend.shared.config.*", "backend.scripts.check_architecture"]
 disallow_untyped_defs = true
 disallow_untyped_calls = true
 warn_return_any = true

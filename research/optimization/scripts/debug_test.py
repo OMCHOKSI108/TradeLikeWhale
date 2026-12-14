@@ -11,7 +11,7 @@ src_path = project_root / "src"
 if str(src_path) not in sys.path:
     sys.path.insert(0, str(src_path))
 
-from shared.logging import setup_logging
+from backend.shared.logging import setup_logging
 from backend.data_feeds.files import load_pair_data
 from backend.core.indicators import calculate_rsi, calculate_macd, calculate_bollinger_bands
 

@@ -1,5 +1,5 @@
 # Generated from research/notebooks/export_sources/research__backtesting__ma_atr__config__data_loader.ipynb
-# Run: python scripts/export_notebooks.py
+# Run: python backend/scripts/export_notebooks.py
 import os
 import re
 import pandas as pd

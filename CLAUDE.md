@@ -37,8 +37,8 @@ Trading is disarmed by default; never assume an environment can place real order
 
 Setup:
 ```bash
-python3 -m pip install -r requirements-dev.txt
-cd apps/frontend && npm ci
+python3 -m pip install -r infrastructure/requirements/dev.txt
+cd frontend && npm ci
 cp .env.example .env   # then fill local values; never commit
 ```
 
@@ -48,12 +48,12 @@ python3 -m ruff format --check .
 python3 -m ruff check .
 python3 -m mypy
 python3 -m pytest
-python3 scripts/check_architecture.py
-python3 scripts/export_notebooks.py --check
-cd apps/frontend && npm run lint -- --max-warnings=0 && npm run typecheck && npm run build
+python3 backend/scripts/check_architecture.py
+python3 backend/scripts/export_notebooks.py --check
+cd frontend && npm run lint -- --max-warnings=0 && npm run typecheck && npm run build
 ```
 
-Focused tests: `python3 -m pytest tests/unit/test_backtest_engine.py -q` and
+Focused tests: `python3 -m pytest backend/tests/unit/test_backtest_engine.py -q` and
 `python3 -m pytest -q -k gateway`.
 
 Run the stack:
@@ -65,7 +65,7 @@ docker compose down      # keeps volumes; `down -v` deletes DB/Redis/model data
 ```
 
 Process entry points: `python run.py {api|worker|research|migrate|seed-user}`.
-API is `uvicorn apps.api.main:create_app --factory` on port 8000; dashboard on 3000.
+API is `uvicorn backend.api.main:create_app --factory` on port 8000; dashboard on 3000.
 
 Backtesting and data:
 ```bash
@@ -81,27 +81,27 @@ python3 -m backtester data fetch --source mt5 --symbol XAUUSD --tf 15min --from 
 
 | Path | Responsibility |
 | --- | --- |
-| `apps/api/` | Auth, validation, configuration, command enqueue, read models |
-| `apps/worker/trading/` | Activation, risk, order lifecycle, reconciliation |
-| `apps/worker/research/` | Backtests, optimization, report generation |
-| `apps/frontend/` | Single Next.js dashboard (App Router, `src/`) |
+| `backend/api/` | Auth, validation, configuration, command enqueue, read models |
+| `backend/worker/trading/` | Activation, risk, order lifecycle, reconciliation |
+| `backend/worker/research/` | Backtests, optimization, report generation |
+| `frontend/` | Single Next.js dashboard (App Router, `src/`) |
 | `backend/` | Broker contracts, data feeds, backend services |
 | `backtester/` | Deterministic simulation engine, CLI, reporting |
 | `backend/` | Contracts, risk, market data, broker adapters, and services |
 | `research/` | `optimization/`, `catalog/`, `notebooks/` |
-| `shared/` | Config, logging, clock, messaging, persistence |
+| `backend/shared/` | Config, logging, clock, messaging, persistence |
 | `strategies/` | One folder per strategy bundle |
-| `scripts/` | `check_architecture.py`, `export_notebooks.py`, route ownership |
+| `backend/scripts/` | `check_architecture.py`, `export_notebooks.py`, route ownership |
 | `docs/` | Architecture, quality, migration, MT5, Delta, security |
 
 ## Enforced boundaries
 
-`python3 scripts/check_architecture.py` fails on any of these:
+`python3 backend/scripts/check_architecture.py` fails on any of these:
 
-- `backend/core/` must not import `apps`, `shared.persistence`, `fastapi`,
+- `backend/core/` must not import `apps`, `backend.shared.persistence`, `fastapi`,
   `sqlalchemy`, or `redis`.
-- `apps/api/` must not import `apps.worker`.
-- `apps/worker/research/` must not import `apps.worker.trading`.
+- `backend/api/` must not import `backend.worker`.
+- `backend/worker/research/` must not import `backend.worker.trading`.
 - Native `MetaTrader5` imports outside `backend/brokers/mt5/gateway/` are errors.
 - Retired duplicate runtimes (`server/`, `trading_backend/`, `dashboard.py`, ...)
   must not reappear.
@@ -111,26 +111,26 @@ python3 -m backtester data fetch --source mt5 --symbol XAUUSD --tf 15min --from 
 - Handwritten source prefers **150 lines** and has a **hard limit of 200** for
   `.py`, `.ts`, `.tsx`, `.js`, `.jsx`, `.mjs`, `.css`. Split by responsibility;
   never compress statements or add blanket exemptions to dodge the limit.
-- Ruff covers `tests/`, `shared/`, `apps/`, `backend/`, `backtester/`,
+- Ruff covers `backend/tests/`, `backend/shared/`, `backend/`, `backtester/`,
   `strategies/registry.py`, `strategies/runtime.py`,
   `strategies/_template/`, and the quality scripts. `research/` is not linted.
-- Mypy covers the API, workers, `backend/`, `backtester/`, `shared/`,
+- Mypy covers the API, workers, `backend/`, `backtester/`, `backend/shared/`,
   `backend/brokers/mt5/client`, `backend/brokers/paper`, and the registry/runtime.
 - `backend/brokers/mt5/gateway/diagnostics` is excluded from Ruff and Bandit.
 - Line length is 100; Ruff selects `E4,E7,E9,F,I,UP,B` and ignores `B008`.
 
 ## Testing rules
 
-- Tests live only in `tests/`. Unit tests inject fake brokers/terminals; no test
+- Tests live only in `backend/tests/`. Unit tests inject fake brokers/terminals; no test
   submits a real order, reads a real account, or requires terminal credentials.
 - Tests that need generated history or stored reports must skip on a clean
-  checkout using `tests/artifacts.py` (`skip_without`, `requires_artifacts`).
+  checkout using `backend/tests/artifacts.py` (`skip_without`, `requires_artifacts`).
   Do not make them fail because `data/` or `reports/` is absent.
 - The PostgreSQL integration test skips unless `TEST_POSTGRES_URL` is set; CI
   provides a disposable service.
 - Add tests before changing financial decisions, command processing,
   authentication, configuration precedence, or execution recovery.
-- Regression tests under `tests/regression/` preserve pre-migration behavior.
+- Regression tests under `backend/tests/regression/` preserve pre-migration behavior.
 
 ## Strategy bundle contract
 
@@ -140,7 +140,7 @@ Every bundle under `strategies/<Name>/` needs:
   `version`, a `status` in `draft|backtesting|paper|live|retired`, an
   importable `runtime` (`module:Class`), an `implementation` file, and
   `pinescript`/`mql5` artifact references (or `null`).
-- `CHANGELOG.md`, `backtests/README.md`, `python/` runtime code, and the Pine/MQL5
+- `CHANGELOG.md`, `backend/tests/README.md`, `python/` runtime code, and the Pine/MQL5
   references. Start new work from `strategies/_template/`; never reuse an ID.
 - The same `decide()` logic must serve both backtests and the live worker.
 - Keep parameter schemas and versioned defaults; no hardcoded profit claims.
@@ -166,7 +166,7 @@ Current statuses: `TrendlineBreakTrendVol` (live), `EnsembleBestStrategy`,
 
 - Canonical research exports live in `research/notebooks/export_sources/`; the
   Python files under `research/` are generated compatibility outputs. Edit the
-  notebook, then run `python3 scripts/export_notebooks.py` and commit both.
+  notebook, then run `python3 backend/scripts/export_notebooks.py` and commit both.
 - `research/notebooks/exports.json` must list each exact notebook/export pair.
 - `data/<tf>_time/<SYMBOL>_<tf>.csv` is the history layout; reports are JSON/CSV
   under `reports/`. Both are downloaded/generated, never hand-edited.
@@ -175,7 +175,7 @@ Current statuses: `TrendlineBreakTrendVol` (live), `EnsembleBestStrategy`,
 
 ## Frontend
 
-- Single Next.js app in `apps/frontend`; no second dashboard or runtime.
+- Single Next.js app in `frontend`; no second dashboard or runtime.
 - Server components fetch via `src/lib`; client state lives in `src/store` and
   `src/hooks`. Keep the API contract in `docs/API_ROUTE_OWNERSHIP.md` intact.
 - Run `npm run lint -- --max-warnings=0`, `npm run typecheck`, and

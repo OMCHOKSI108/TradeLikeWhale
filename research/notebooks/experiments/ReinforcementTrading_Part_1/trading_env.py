@@ -1,5 +1,5 @@
 # Generated from research/notebooks/export_sources/research__notebooks__experiments__ReinforcementTrading_Part_1__trading_env.ipynb
-# Run: python scripts/export_notebooks.py
+# Run: python backend/scripts/export_notebooks.py
 # trading_env.py
 
 from __future__ import annotations

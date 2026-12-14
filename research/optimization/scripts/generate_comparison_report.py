@@ -1,5 +1,5 @@
 # Generated from research/notebooks/export_sources/research__optimization__scripts__generate_comparison_report.ipynb
-# Run: python scripts/export_notebooks.py
+# Run: python backend/scripts/export_notebooks.py
 """
 Create individual detailed backtest reports and a comparison analysis
 """

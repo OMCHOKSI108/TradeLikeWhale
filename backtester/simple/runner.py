@@ -41,7 +41,7 @@ class RunRequest:
     max_loss_per_trade: float = 0.0
     broker: str = "both"
     data_dir: str = "data"
-    output: str = "simple_backtests"
+    output: str = "strategies"
     parameters: dict[str, Any] | None = None
     csv: str | None = None
 
@@ -158,7 +158,10 @@ def run_simple(request: RunRequest) -> RunOutcome:
     }
     run_id = make_run_id(fingerprint)
     directory = (
-        Path(request.output) / request.strategy / f"{series.symbol}_{series.timeframe}_{run_id}"
+        Path(request.output)
+        / request.strategy
+        / "trades"
+        / f"{series.symbol}_{series.timeframe}_{run_id}"
     )
     directory.mkdir(parents=True, exist_ok=True)
     outcome = RunOutcome(run_id=run_id, directory=directory, series=series)

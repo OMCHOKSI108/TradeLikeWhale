@@ -16,7 +16,7 @@ Production changes are limited to the completed slices explicitly recorded below
   proves replacement parity.
 - The API only queues commands. Broker mutations remain worker-owned.
 - The MT5 native package is confined to the gateway boundary. No live orders are
-  permitted during renovation work or automated tests.
+  permitted during renovation work or automated backend.tests.
 - Every implementation milestone must follow RED → GREEN → REFACTOR → VERIFY,
   including focused tests, regression tests, architecture checks, and relevant
   frontend or Docker checks.
@@ -37,13 +37,13 @@ risks and conflicts, and establish a reproducible baseline.
   migration phases, definition of done, and decisions requiring confirmation.
 - Repository inventory: 800 tracked files at the baseline commit, with the plan
   itself currently untracked as supplied in the working tree.
-- Runtime code: `apps/api`, `apps/worker`, `core`, `shared`, and `integrations`.
+- Runtime code: `backend/api`, `backend/worker`, `core`, `shared`, and `integrations`.
 - Strategy and research code: seven top-level strategy bundles plus fourteen
   `research/catalog` bundles; `core/strategies`; and 80 tracked files under
   `research/backtesting`.
 - Broker and gateway code: paper, Delta, MT5 HTTP client, MT5 gateway session,
   order path, journal, verification, and diagnostics.
-- Frontend: Next.js app under `apps/frontend`, all dashboard pages, API client,
+- Frontend: Next.js app under `frontend`, all dashboard pages, API client,
   stores, hooks, and route usage.
 - Persistence and infrastructure: SQLAlchemy models/repositories, command queue,
   leases, settings, Docker Compose, production override, Dockerfiles,
@@ -58,9 +58,9 @@ risks and conflicts, and establish a reproducible baseline.
 
 | Current area | Actual responsibility and reusable implementation | v2 target | Assessment |
 | --- | --- | --- | --- |
-| `apps/api` | FastAPI factory, auth, control/config, status, deployment, positions, history, notifications, research, strategies, symbols, watchlist | `backend/api` with thin routes and `/api` namespace | Reusable behavior and contracts; routes currently contain validation, filesystem/report lookup, config mutation, and command wiring that should be extracted gradually. |
-| `apps/worker/trading` | Worker-owned runtime, broker selection, activation gate use, closed-bar evaluation, risk sizing, order submission, position management, command handling, lease | `backend/worker/trading` plus services/core | Strong safety boundary to preserve. Strategy dispatch is still hard-coded through `core.strategies.live.build_strategy`. |
-| `apps/worker/research` | Queue-driven research jobs and report serialization | `backend/worker/research` using dedicated `backtester` | Reusable queue lifecycle, but dispatches to several independent research engines with different assumptions. |
+| `backend/api` | FastAPI factory, auth, control/config, status, deployment, positions, history, notifications, research, strategies, symbols, watchlist | `backend/api` with thin routes and `/api` namespace | Reusable behavior and contracts; routes currently contain validation, filesystem/report lookup, config mutation, and command wiring that should be extracted gradually. |
+| `backend/worker/trading` | Worker-owned runtime, broker selection, activation gate use, closed-bar evaluation, risk sizing, order submission, position management, command handling, lease | `backend/worker/trading` plus services/core | Strong safety boundary to preserve. Strategy dispatch is still hard-coded through `core.strategies.live.build_strategy`. |
+| `backend/worker/research` | Queue-driven research jobs and report serialization | `backend/worker/research` using dedicated `backtester` | Reusable queue lifecycle, but dispatches to several independent research engines with different assumptions. |
 | `core/contracts`, `core/execution`, `core/risk` | Broker-neutral order models, activation, order validation, legacy risk sizing | `backend/core` | Good foundation. `Signal` is still an older BUY/SELL/HOLD contract rather than the plan’s candle-frame `Signal` contract. |
 | `core/market_data` | CSV replay, OHLCV loading, indicators, technical helpers | `backend/core/indicators` plus `backend/data_feeds` and `backtester` | Reusable data validation and indicator code; feed ownership and timeframe naming need consolidation. |
 | `core/strategies` | JSON registry, parameter validation/resolution, live adapters, ensemble/trendline implementations | strategy-local Python implementations plus registry | Main duplication/conflict area. Registry reads `default.json`; live dispatch has a special Trendline branch and ensemble fallback. |
@@ -71,8 +71,8 @@ risks and conflicts, and establish a reproducible baseline.
 | `backend/brokers/delta` | Independent REST/HMAC broker adapter with product lookup, bracket submission, reconciliation, and ambiguity-safe bracket modification | `backend/brokers/delta` | Reusable adapter; stop/target modification resolves exactly one open bracket order by product before editing. |
 | `backend/brokers/mt5/client` | Linux HTTP client to gateway; no native MT5 import | `backend/brokers/mt5/client` | Reusable; keep gateway HTTP boundary. |
 | `backend/brokers/mt5/gateway` | Native terminal session, reads, order conversion, journal, verification, gateway API | separate MT5 gateway service | Correct ownership for production path. Diagnostics under this tree also import native MT5 and remain explicitly non-runtime. |
-| `shared/persistence` | SQLAlchemy engine/models/repositories, command queue, state, leases, migration bootstrap | `backend/platform` and repositories | Reusable persistence behavior; target introduces explicit service/repository separation. |
-| `apps/frontend` | Next.js dashboard: overview, strategies, trades/history, watchlist, research/backtests, risk, config, notifications | target dashboard pages | Broad feature coverage already exists. Preserve compatibility while migrating endpoint namespaces and control semantics. |
+| `backend/shared/persistence` | SQLAlchemy engine/models/repositories, command queue, state, leases, migration bootstrap | `backend/platform` and repositories | Reusable persistence behavior; target introduces explicit service/repository separation. |
+| `frontend` | Next.js dashboard: overview, strategies, trades/history, watchlist, research/backtests, risk, config, notifications | target dashboard pages | Broad feature coverage already exists. Preserve compatibility while migrating endpoint namespaces and control semantics. |
 | `data/` and `reports/` | Tracked historical CSVs and many JSON/CSV/Markdown-era reports, plus ignored large subsets | gitignored source/symbol/timeframe data and strategy-local reproducible Markdown runs | High-risk migration. Preserve files and report numbers first; only untrack after hashes and regeneration fixtures exist. |
 | `docker-compose.yml` and `infrastructure/` | Postgres, Redis, migrate, API, trading worker, research worker, frontend, MT5 gateway, optional MT5 terminal, production proxy | same service boundaries under `infra/` naming | Runtime boundaries are already close. Compose/Dockerfile copy paths are coupled to any package move. |
 
@@ -81,7 +81,7 @@ risks and conflicts, and establish a reproducible baseline.
 | Invariant | Current evidence | Migration requirement |
 | --- | --- | --- |
 | API does not execute broker orders | API routes enqueue commands; architecture regression test checks API imports | Keep route tests and add a service-level assertion before moving code. |
-| Worker owns strategy evaluation/execution | `apps/worker/trading/evaluate.py`, `submit.py`, `commands.py` | Preserve worker ownership while extracting services. |
+| Worker owns strategy evaluation/execution | `backend/worker/trading/evaluate.py`, `submit.py`, `commands.py` | Preserve worker ownership while extracting services. |
 | Native MT5 import is gateway-only | Runtime native access is in `backend/brokers/mt5/gateway`; diagnostics and a research fetch helper also contain native imports | Gateway diagnostics are explicitly scoped under the gateway owner; the research fetch helper remains a separate legacy diagnostic exception. |
 | MT5 and Delta are independent | Separate `GatewayBroker` and `DeltaBroker`; runtime selects one provider | Introduce a common broker protocol without merging adapter code. |
 | Shared live/backtest signal logic | Ensemble live adapter and research workflow share preparation/indicator pieces; Trendline has separate live/research modules | Phase 0 must capture signal hashes and phase 2/3 must prove parity before consolidation. |
@@ -113,7 +113,7 @@ risks and conflicts, and establish a reproducible baseline.
    preservation requirement until hashes, manifests, and regeneration checks exist.
 6. The Delta stop/target modification gap identified during discovery is now
    resolved by the source-scoped bracket lookup/edit path in
-   `backend/brokers/delta/bracket_orders.py`, with ambiguity rejection tests. Any
+   `backend/brokers/delta/bracket_orders.py`, with ambiguity rejection backend.tests. Any
    remaining live behavior still requires an authorized account smoke test.
 7. The current architecture checker already fails on 17 hard file-size/boundary
    findings and reports 48 preferred-size warnings. These must be handled as
@@ -136,15 +136,15 @@ unexecuted command.
 | --- | --- | --- |
 | Test collection | `python3 -m pytest --collect-only -q` | PASS: 452 tests collected. |
 | Full test suite | `python3 -m pytest -q` | PASS: 478 passed, 2 skipped; the ASGI test harness reuses an asyncio runner so Python 3.14/AnyIO worker cleanup is not performed against a closing loop. |
-| Regression suite | `python3 -m pytest tests/regression -q` | PASS: 145 passed in 1.40s. |
-| Unit suite excluding gateway ASGI test | `python3 -m pytest tests/unit -q --ignore=tests/unit/test_gateway_quotes.py` | PASS: 248 passed, 1 skipped in 5.23s; skip is missing MQL5 sources. |
-| Selected integration suite | `pytest -q tests/integration tests/unit/test_gateway_quotes.py` | PASS: 31 passed, 1 skipped; PostgreSQL test requires a dedicated CI service. |
+| Regression suite | `python3 -m pytest backend/tests/regression -q` | PASS: 145 passed in 1.40s. |
+| Unit suite excluding gateway ASGI test | `python3 -m pytest backend/tests/unit -q --ignore=backend/tests/unit/test_gateway_quotes.py` | PASS: 248 passed, 1 skipped in 5.23s; skip is missing MQL5 sources. |
+| Selected integration suite | `pytest -q backend/tests/integration backend/tests/unit/test_gateway_quotes.py` | PASS: 31 passed, 1 skipped; PostgreSQL test requires a dedicated CI service. |
 | PostgreSQL/research integration subset | `test_postgres.py test_research.py test_worker.py` | PASS: 6 passed, 1 skipped in 3.97s; PostgreSQL test skipped because a dedicated PostgreSQL CI service is required. |
 | Ruff | `ruff check .` | PASS: all checks passed. |
 | Mypy | `mypy` | PASS: no issues found in 127 source files. |
-| Architecture checker | `python3 scripts/check_architecture.py` | PASS: 0 errors and 41 preferred-size warnings. |
+| Architecture checker | `python3 backend/scripts/check_architecture.py` | PASS: 0 errors and 41 preferred-size warnings. |
 | Frontend typecheck | `npm run typecheck` | PASS: `tsc --noEmit` exited 0. |
-| Frontend lint | `npm run lint` | FAIL: 1 error and 1 warning; error is `setState` from an effect in `apps/frontend/src/components/ConnectionStatus.tsx`. |
+| Frontend lint | `npm run lint` | FAIL: 1 error and 1 warning; error is `setState` from an effect in `frontend/src/components/ConnectionStatus.tsx`. |
 | Compose syntax | `docker compose config --quiet` | PASS: exited 0. |
 | Docker image build/start | not run | Not required for discovery; Docker daemon/network/build validation remains pending. |
 
@@ -163,10 +163,10 @@ module.
 
 Scope and likely files:
 
-- Add/extend fixtures under `tests/fixtures/` for strategy source hashes,
+- Add/extend fixtures under `backend/tests/fixtures/` for strategy source hashes,
   resolved parameters, route contracts, representative signals, and known report
   metrics.
-- Add a small baseline manifest under `docs/` or `tests/fixtures/` that records
+- Add a small baseline manifest under `docs/` or `backend/tests/fixtures/` that records
   the strategy set, report/data hashes, engine assumptions, and current commit.
 - Add tests only; do not move or delete production code, data, or reports.
 
@@ -186,8 +186,8 @@ Verification: focused fixture tests, regression suite, unit suite, architecture
 checker, ruff, mypy, frontend typecheck/lint, and a clean `git diff` review.
 
 Implementation status: complete for the approved scope. Added
-`scripts/baseline_manifest.py`, `tests/fixtures/v2_baseline_manifest.json`, and
-`tests/unit/test_baseline_manifest.py`. The manifest records the baseline commit,
+`backend/scripts/baseline_manifest.py`, `backend/tests/fixtures/v2_baseline_manifest.json`, and
+`backend/tests/unit/test_baseline_manifest.py`. The manifest records the baseline commit,
 existing route/strategy/signal fixtures, all registry strategy document and
 implementation hashes, and hashes for every tracked `data/` and `reports/` file.
 The generator is deterministic for a fixed checkout and the verifier reports
@@ -207,9 +207,9 @@ Phase 0 acceptance status:
 
 Post-implementation verification:
 
-- `python3 -m pytest tests/unit/test_baseline_manifest.py tests/regression -q`:
+- `python3 -m pytest backend/tests/unit/test_baseline_manifest.py backend/tests/regression -q`:
   146 passed in 2.09s.
-- `python3 -m pytest tests/unit -q --ignore=tests/unit/test_gateway_quotes.py`:
+- `python3 -m pytest backend/tests/unit -q --ignore=backend/tests/unit/test_gateway_quotes.py`:
   157 passed, 1 skipped in 3.81s; the skip is the existing missing-MQL5-sources
   condition.
 - `ruff check .`: passed.
@@ -217,7 +217,7 @@ Post-implementation verification:
 - `npm run typecheck`: passed.
 - `docker compose config --quiet`: passed.
 - `git diff --check`: passed.
-- `python3 scripts/check_architecture.py`: unchanged baseline failure of 17 errors
+- `python3 backend/scripts/check_architecture.py`: unchanged baseline failure of 17 errors
   and 48 preferred-size warnings; no new finding is attributable to Phase 0.
 
 ### Phase 1 — Isolate safe quick wins and compatibility inventory
@@ -238,25 +238,25 @@ Risks: the plan explicitly names retired artifacts that may still be compatibili
 inputs; deletion without import/search evidence is prohibited.
 
 Completed slice: retired the unused root `trade.py` compatibility launcher after
-adding `tests/regression/test_phase1_artifacts.py`. RED failed while the launcher
+adding `backend/tests/regression/test_phase1_artifacts.py`. RED failed while the launcher
 existed; GREEN passed after deletion, and no Python imports or runtime references
 remain. The dual symbols route and retired backtest UI remain pending
-compatibility tests. No scratch/temporary JSON files were found. The legacy
+compatibility backend.tests. No scratch/temporary JSON files were found. The legacy
 `reports/startegy.json` parameter snapshot was handled in the YAML override
 migration milestone below; it is now removed after exact value comparison and
 the baseline manifest explicitly records the retirement.
 
-Completed slice 2: added `scripts/route_ownership.py`,
-`tests/unit/test_route_ownership.py`, and `docs/API_ROUTE_OWNERSHIP.md`. Every
+Completed slice 2: added `backend/scripts/route_ownership.py`,
+`backend/tests/unit/test_route_ownership.py`, and `docs/API_ROUTE_OWNERSHIP.md`. Every
 route in the existing API fixture now has an explicit owner before namespace
 migration. No endpoint was removed or renamed.
 
 Completed slice 3: removed the unreachable frontend Backtest Lab implementation
-(`backtests/_BacktestLab`, `useBacktests.ts`, and unused formatter) while retaining
+(`backtests/_BacktestLab`, `useBackbackend.tests.ts`, and unused formatter) while retaining
 the route redirect and shared backtest summary types. The dashboard now links to
-the existing Strategies page. Added `tests/unit/test_frontend_retired_lab.py`.
+the existing Strategies page. Added `backend/tests/unit/test_frontend_retired_lab.py`.
 Also fixed the pre-existing frontend lint findings in `ConnectionStatus.tsx` and
-`StrategyDetailsPanel.tsx`, with coverage in `tests/unit/test_frontend_quality.py`.
+`StrategyDetailsPanel.tsx`, with coverage in `backend/tests/unit/test_frontend_quality.py`.
 
 Slice 2–3 verification:
 
@@ -289,7 +289,7 @@ Completed slice: added the `backtester/` compatibility boundary with exports for
 configuration, data loading, engine execution, reporting, and CLI. The exports are
 identity-checked against `research.backtesting.workflow`, so this is an ownership
 move in the dependency graph without duplicate signal/fill logic. Added
-`tests/unit/test_backtester_facade.py`.
+`backend/tests/unit/test_backtester_facade.py`.
 
 Verification: facade test passed; Ruff passed for the new package; mypy passed for
 6 backtester files. The legacy research workflow remains intact and is still the
@@ -441,7 +441,7 @@ and added `--cost-profile` to the simulation-only CLI. Existing inline cost
 configuration and defaults remain unchanged; the selected profile is recorded
 in the validated config/report, and profiles do not connect to brokers.
 
-Completed golden-result slice: added `tests/fixtures/v2_golden_results.json` and
+Completed golden-result slice: added `backend/tests/fixtures/v2_golden_results.json` and
 tests covering stored Trendline, PDHL, and portfolio summaries plus deterministic
 generated Ensemble, workflow, and MA/ATR outputs using fixed data windows and
 seeds. The tests execute the generated engines and compare the recorded metrics;
@@ -513,7 +513,7 @@ current data and reports.
 Likely work: feed protocol, UTC conversion/quality checks, canonical timeframe enum,
 `tlw data fetch`, data manifests/hashes, report relocation only after regeneration.
 
-Dependencies: Phase 2 and gateway/Delta boundary tests.
+Dependencies: Phase 2 and gateway/Delta boundary backend.tests.
 Acceptance: fresh data and stored data produce the same fixtures; missing, duplicate,
 non-UTC, invalid-price, and timeframe cases are tested; no historical artifact is
 deleted.
@@ -534,7 +534,7 @@ mypy passed. Existing `data/` files were preserved.
 Completed broker-feed normalization slice: added independent `DeltaDataFeed` and
 `Mt5DataFeed` adapters over a shared payload-normalization helper. Both emit the
 same validated `Candle` contract; the adapters do not import native MT5 or call
-network services in tests. Fake-broker feed tests passed; Ruff and mypy passed.
+network services in backend.tests. Fake-broker feed tests passed; Ruff and mypy passed.
 
 ### Phase 6 — Introduce backend services/repositories and `/api` contract migration
 
@@ -557,14 +557,14 @@ passed.
 
 Completed strategy-service slice: moved linked-source discovery, stored backtest
 metadata lookup, persisted strategy loading, and enrichment from
-`apps/api/routes/strategies.py` into `backend.services.strategy_service`. The route
+`backend/api/routes/strategies.py` into `backend.services.strategy_service`. The route
 still owns HTTP validation, response shaping, and status translation. Strategy
 registry and route regression checks passed; Ruff and mypy passed. Architecture
 findings decreased to 13 errors and 43 preferred-size warnings.
 
 Completed backtest-service slice: moved report listing, dataset discovery, stored
 run listing, safe run-directory resolution, JSON loading, and artifact allowlisting
-from `apps/api/routes/research.py` into `backend.services.backtest_service`. The
+from `backend/api/routes/research.py` into `backend.services.backtest_service`. The
 router still owns request validation, command enqueueing, and HTTP error mapping.
 Backtest service and research integration tests passed (5 tests); Ruff and mypy
 passed. Architecture findings decreased to 12 errors and 43 preferred-size
@@ -666,7 +666,7 @@ and `/api` aliases remain unchanged.
 
 Completed authentication service slice: moved password verification, active-user
 lookup, JWT issuance, and JWT subject validation into
-`backend/services/auth_service.py`. `apps/api/auth.py` retains only FastAPI
+`backend/services/auth_service.py`. `backend/api/auth.py` retains only FastAPI
 dependency/form wiring and HTTP error translation. The 72-byte bcrypt limit,
 required JWT claims, expiry validation, and active-user check are preserved.
 
@@ -749,7 +749,7 @@ available (or an explicit explained WARN for batch runs without an MT5 export).
 Completed live-smoke safety-gate slice: `backend.live_smoke.authorize_live_smoke`
 requires an explicit `--live` equivalent, `LIVE_TRADING_ALLOWED=true`, and a
 finite account balance at or below `LIVE_SMOKE_MAX_BALANCE`. The reserved
-`tests/live_smoke/` suite remains excluded from normal execution for real broker
+`backend/tests/live_smoke/` suite remains excluded from normal execution for real broker
 calls; no order was placed.
 
 Completed live-smoke lifecycle slice: `backend.live_smoke.run_live_smoke`
@@ -776,7 +776,7 @@ strategy/symbol toggles, source-driven watchlists, and report browsing.
 Dependencies: Phase 6 API contracts and Phase 7 adapter metadata.
 Acceptance: frontend lint/typecheck/build pass; manual paper-mode walkthrough covers
 all existing pages; disabled reasons and live ceiling are visible; no live order is
-possible from UI tests.
+possible from UI backend.tests.
 Risk: preserve existing analytics, notification, history, and research features.
 
 ### Phase 9 — Infrastructure alignment
@@ -841,7 +841,7 @@ preserved `TrendlineBreaks_EA.mq5` artifact; no authoritative Python signal
 implementation or complete registry contract was found.
 
 Created `docs/STRATEGY_BUNDLE_INVENTORY.md` and
-`tests/unit/test_strategy_bundle_inventory.py`. Added package-local compatibility
+`backend/tests/unit/test_strategy_bundle_inventory.py`. Added package-local compatibility
 links for the preserved LuxAlgo Pine/MQL5 artifacts, without adding a runtime
 implementation. No production strategy logic, registry, dataset, report, or
 API behavior was moved, deleted, or rewritten. The test makes the
@@ -971,7 +971,7 @@ does not place or modify broker orders.
 Objective: ensure every worker-owned order mutation respects explicit worker
 activation, including manual orders queued by the API.
 
-`apps.worker.trading.commands.dispatch()` now calls
+`backend.worker.trading.commands.dispatch()` now calls
 `ActivationGate.require_active()` before handling `manual-submit`. Disarmed
 commands fail before `broker.submit()`; armed commands retain their existing
 behavior. Tests cover both paths and assert that failure does not mutate the
@@ -1154,7 +1154,7 @@ authorization, account identity, and provider toggles remain unchanged.
 
 Acceptance: complete. Unit and API tests cover paper persistence and unknown-mode
 rejection; frontend lint, typecheck, and build pass. No real broker or order
-path is reachable from the paper-mode tests.
+path is reachable from the paper-mode backend.tests.
 
 ## Completed milestone — command-status service boundary
 
@@ -1163,8 +1163,8 @@ router while preserving the existing `/api/commands/{identifier}` response and
 404 behavior.
 
 `CommandStatusService` now owns the application-level lookup contract,
-`shared.persistence.commands.get_for_user` owns the user-scoped database query,
-and `apps.api.routes.control` only translates the service error into HTTP. The
+`backend.shared.persistence.commands.get_for_user` owns the user-scoped database query,
+and `backend.api.routes.control` only translates the service error into HTTP. The
 service rejects missing and foreign commands identically, so command ownership
 cannot be bypassed by the status endpoint.
 
@@ -1194,7 +1194,7 @@ preserving the existing `{"status": "ready"}` response and database failure
 propagation.
 
 `ReadinessService` now owns the application-level readiness contract and
-`shared.persistence.health.check_database` owns the SQL health probe. The
+`backend.shared.persistence.health.check_database` owns the SQL health probe. The
 status router only delegates to the service; it no longer imports SQLAlchemy or
 opens a database session directly.
 
@@ -1346,8 +1346,8 @@ pass. No live order was placed.
 - Research catalog migration: passed; all 14 compatibility-only bundles are now under `research/catalog`, their notebook/source hashes remain valid, and no active registry name changed.
 - Architecture checker: 0 hard errors and 41 preferred-size warnings; no native-MT5 or API-to-broker boundary violations were reported. The performance-metrics refactor removed the route warning and introduced no new warning.
 - Bundle runtime tests: 20 focused tests passed; YAML implementation loading, compatibility artifact validation, shared ensemble adapter behavior, and Trendline closed-bar runtime dispatch remain covered.
-- Full `pytest -q`: passed with 525 tests and 2 documented skips (dedicated PostgreSQL service and missing MQL5 sources). `tests/asgi_client.py` now reuses an `asyncio.Runner` for the client lifetime, preventing the Python 3.14/AnyIO worker-thread cleanup segmentation fault.
-- Temporary JSON audit: generated `apps/frontend/.next/**/*.json` build manifests and the retired `reports/startegy.json` snapshot were removed; no file matching the repository temporary/scratch JSON patterns or `*.tmp` remains outside dependency directories. Historical reports and datasets remain preserved.
+- Full `pytest -q`: passed with 525 tests and 2 documented skips (dedicated PostgreSQL service and missing MQL5 sources). `backend/tests/asgi_client.py` now reuses an `asyncio.Runner` for the client lifetime, preventing the Python 3.14/AnyIO worker-thread cleanup segmentation fault.
+- Temporary JSON audit: generated `frontend/.next/**/*.json` build manifests and the retired `reports/startegy.json` snapshot were removed; no file matching the repository temporary/scratch JSON patterns or `*.tmp` remains outside dependency directories. Historical reports and datasets remain preserved.
 - Canonical Ensemble override migration: 23 focused tests passed; all 140 legacy parameter values and five timeframes matched YAML exactly before retirement, resolution works without the JSON snapshot, and explicit strategy/database overrides retain precedence.
 - YAML override validation: 13 focused registry/resolution tests passed; invalid timeframe types and parameter relationships fail closed before runtime construction.
 - Bundle changelog contract: 11 focused registry/inventory tests passed; all six active YAML bundles and the new template changelog are present without promoting missing Pine/MQL5 sources.
@@ -1357,7 +1357,7 @@ pass. No live order was placed.
 - Source-aware frontend label verification: 3 focused frontend-quality tests passed; table, summary, loading, empty, and error labels follow the selected source.
 - Broker-toggle/provider verification: focused backend and frontend tests passed; persisted MT5/Delta controls, dashboard provider selection, disabled-provider fail-closed behavior, stop-before-provider-switch, and restart/disarm preservation are covered without broker mutation.
 - Paper-mode configuration verification: service, API, and frontend tests pass; paper mode persists through `/api/config`, unknown modes fail closed, and the dashboard no longer hard-codes live execution.
-- Paper-mode regression verification: the shared integration ASGI fixture was moved to `tests/integration/conftest.py`; configuration API, platform, and worker integration tests pass without duplicate fixture wiring or architecture violations.
+- Paper-mode regression verification: the shared integration ASGI fixture was moved to `backend/tests/integration/conftest.py`; configuration API, platform, and worker integration tests pass without duplicate fixture wiring or architecture violations.
 - Command-status boundary verification: 2 focused unit tests and 4 configuration/API integration tests pass; authenticated users can read only their own command status, with the existing pending response preserved.
 - Stored-report boundary verification: 7 backtest-service tests and 3 research integration tests pass; report traversal, extension, missing-file, and valid-file behavior remain covered.
 - Readiness boundary verification: 2 readiness unit tests and 9 platform integration tests pass; the ready response and database failure propagation remain covered.
@@ -1525,7 +1525,7 @@ test failed against the legacy module ownership; GREEN passed with 526 tests,
 Ruff, Mypy (140 source files), and architecture checks (0 errors, 40 advisory
 warnings). The baseline manifest was updated with the new canonical source
 hashes, and no strategy signal or broker behavior changed according to the
-regression and golden-result tests.
+regression and golden-result backend.tests.
 
 ## Completed milestone — backtester sizing boundary
 
@@ -1693,7 +1693,7 @@ No live order testing is authorized automatically.
 - Repository gates at current head: `pytest -q` = 534 passed, 2 skipped;
   `ruff check .` passed; `ruff format --check .` passed for 291 files; the
   configured `mypy` invocation passed with no issues in 147 source files; and
-  `python3 scripts/check_architecture.py` reported 0 errors and 40 advisory
+  `python3 backend/scripts/check_architecture.py` reported 0 errors and 40 advisory
   size warnings.
 - Frontend gates passed: ESLint, TypeScript no-emit, and `next build`.
 - Docker gates passed for the affected services: trading-worker and
@@ -2540,19 +2540,19 @@ placed and no credentials were added.
 ### TASKS Task 3 — Phase 1 stream primitives — complete
 
 Added `backend/brokers/mt5/gateway/streaming.py` and
-`tests/unit/test_market_data_stream.py`. The pure Python slice validates ticks,
+`backend/tests/unit/test_market_data_stream.py`. The pure Python slice validates ticks,
 keeps an independent latest value per symbol, rejects duplicates and older ticks,
 supports subscription snapshots, and bounds slow-client queues with observable
 coalescing drops. It has no MT5/network/database dependency and is not wired into
 execution. RED was confirmed by the missing-module test failure; GREEN passed with
-4 focused tests. Full verification later passed 574 tests with two documented
+4 focused backend.tests. Full verification later passed 574 tests with two documented
 skips, Ruff, Mypy, architecture checks, frontend gates, and the frontend container
 rebuild. Gateway WebSocket wiring, MT5 capture, and frontend streaming remain
 pending milestones.
 
 ### TASKS Task 4 — broker switch and shared market source — complete for this slice
 
-Added `apps/frontend/src/components/BrokerSwitcher.tsx` to the Overview header.
+Added `frontend/src/components/BrokerSwitcher.tsx` to the Overview header.
 It uses the existing persisted `trading_provider` configuration and displays
 source-aware connection status. `useWatchlist` now derives its source from that
 configuration, and the duplicate Watchlist data-source dropdown was removed.
@@ -2563,7 +2563,7 @@ the close-order 422 investigation) remains a separate pending milestone.
 
 ### TASKS Task 4 — MT5 close-order filling regression — complete
 
-Added a regression test in `tests/unit/test_gateway_journal.py` for symbols whose
+Added a regression test in `backend/tests/unit/test_gateway_journal.py` for symbols whose
 MT5 filling-mode bitmask supports `RETURN` only. The close path in
 `backend/brokers/mt5/gateway/orders.py` now reuses the existing `filling_mode`
 policy instead of assuming IOC/FOK. This preserves the gateway boundary and avoids
@@ -2609,7 +2609,7 @@ BTCUSD volume and both were closed successfully. No real-money order was used.
 The live check found and fixed a candle alias defect: `BTCUSD#` quotes resolved to
 `BTCUSD`, but candles did not. `backend/brokers/mt5/gateway/reads.py` now applies
 the same broker-symbol resolution to candle reads, with regression coverage in
-`tests/unit/test_gateway_candles.py`.
+`backend/tests/unit/test_gateway_candles.py`.
 
 The MT5 bridge still rejects date-range `history_deals_get` calls with `Invalid
 arguments`; position-specific history calls work. This remains an explicit pending
@@ -2629,7 +2629,7 @@ correction.
 The broker switcher is now rendered by `DashboardLayout` in the global dashboard
 header rather than only on Overview, so it is visible on Trade History and every
 other dashboard page. The candle alias regression fix and history timestamp fix have
-focused tests. Delta private authentication remains a separate 401 compatibility
+focused backend.tests. Delta private authentication remains a separate 401 compatibility
 issue; public market-data access is unaffected.
 
 ## TASKS Task 5 — trade provenance and null-safe history display — complete
@@ -2740,7 +2740,7 @@ source of truth.
 - `ruff check .` and `ruff format --check .`: passed after the final formatting
   pass.
 - `mypy`: passed with no issues in 203 source files.
-- `python3 scripts/check_architecture.py`: 0 errors; 62 existing preferred-size
+- `python3 backend/scripts/check_architecture.py`: 0 errors; 62 existing preferred-size
   warnings remain, including files outside this milestone.
 - Frontend lint, typecheck, and production build: passed. Next.js reports only
   its existing middleware-to-proxy deprecation warning.
@@ -2762,3 +2762,48 @@ source of truth.
 - Run Docker rebuild/start verification for the changed worker dependency and
   report artifact path; no live broker orders are authorized or required for this
   backtesting milestone.
+
+## Package ownership migration — backend/frontend split — in progress
+
+The application package layout now reflects runtime ownership without changing
+trading behavior:
+
+- `apps/api` and `apps/worker` are now `backend/api` and `backend/worker`.
+- `apps/frontend` is now the top-level `frontend` application.
+- Python-only `shared` services are now under `backend/shared`.
+- Quality and operational Python scripts are now under `backend/scripts`.
+- The complete Python test suite is now under `backend/tests`; pytest discovers
+  `backend/tests` from `pyproject.toml`.
+- Runtime dependency manifests are owned by infrastructure under
+  `infrastructure/requirements`, including the project base and development
+  manifests formerly kept at repository root.
+
+The Dockerfiles, Compose commands, CI workflow paths, packaging configuration,
+documentation commands, import paths, architecture checks, and test fixtures were
+updated together. Empty legacy package roots were removed from the working tree;
+no production package, strategy, dataset, report, or persistent volume was deleted.
+
+### Verification
+
+- Layout regression tests were written first and observed RED before each move;
+  each passed GREEN after its corresponding move.
+- Full Python suite: **778 passed, 3 skipped**. Skips are the documented
+  PostgreSQL service, missing generated report artifacts, and missing MQL5 source
+  conditions.
+- Ruff check and format check: **PASS** (`405 files already formatted`).
+- Mypy: **PASS**, 216 source files.
+- Notebook export check: **PASS**.
+- Frontend typecheck, lint, and production build: **PASS**. Next.js emitted only
+  its existing middleware-to-proxy deprecation warning.
+- `docker compose config --quiet`: **PASS**.
+- Architecture checker: **6 pre-existing hard file-size errors and 73 advisory
+  warnings**, with no new import-boundary errors. The hard errors are in existing
+  backtester/test files and are intentionally outside this layout-only milestone.
+- `git diff --check`: **PASS**.
+
+### Remaining migration risk
+
+The package move is source-compatible in the test suite, but a Docker image build
+should be run in the deployment environment before merging because this workspace
+does not currently have the project’s full image-build verification recorded for
+this layout slice.

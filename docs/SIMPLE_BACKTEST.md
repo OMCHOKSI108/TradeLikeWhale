@@ -40,7 +40,7 @@ copied into the runner. `--list-params` prints exactly what a run would use, and
 explicitly.
 
 Defaults: risk-percent sizing at the bundle's own `risk_percent`, `$10,000`
-start, output under `simple_backtests/`. Both fee regimes always run; `--split`
+start, output under `strategies/<Strategy>/trades/`. Both fee regimes always run; `--split`
 adds chronological train/test metrics.
 
 Useful flags: `--csv`, `--tf`, `--from/--start`, `--to/--end`,
@@ -65,7 +65,7 @@ python -m strategies.MomentumBreakoutV1.python.backtest \
   --symbol EURUSD --timeframe 15min \
   --from 2022-09-19 --to 2026-12-01 \
   --initial-balance 100 --sizing fixed --lot 0.01 \
-  --output simple_backtests/MIN_QTY_100USD
+  --output strategies/MomentumBreakoutV1/trades/MIN_QTY_100USD
 ```
 
 `0.01` is the smallest size every supported contract accepts (`lot_min`), and
@@ -94,7 +94,7 @@ account but over 30% of a `$100` one.
 5. **Honest exits.** Stops and targets sit at the strategy's own ATR distances.
    They are checked intrabar from the entry bar onwards, with a stop assumed
    first when one bar touches both. Breakeven/trailing mirror
-   `apps/worker/trading/manage.py` and only move in the favourable direction.
+   `backend/worker/trading/manage.py` and only move in the favourable direction.
 6. **No fitting.** No parameter search, no walk-forward optimisation, no
    re-simulation to "fix" a bad year. A split only slices metrics.
 7. **Account currency.** Profit, spread and margin are booked in the contract's
@@ -147,7 +147,7 @@ not a broker quote.
 ## Output
 
 ```
-simple_backtests/<Strategy>/<SYMBOL>_<tf>_<run_id>/
+strategies/<Strategy>/trades/<SYMBOL>_<tf>_<run_id>/
 ├── report.md
 ├── metrics.json
 ├── run_manifest.json
@@ -160,7 +160,8 @@ simple_backtests/<Strategy>/<SYMBOL>_<tf>_<run_id>/
 `run_id` is a hash of the data file, effective parameters, sizing and source
 code — not a timestamp. Re-running the same inputs produces the same directory
 name and byte-identical `report.md`, `metrics.json` and trades CSVs.
-`simple_backtests/` is git-ignored because it is reproducible from a command.
+Generated `trades/` directories are git-ignored because they are reproducible
+from a command, while the strategy source remains in one bundle.
 
 Trades CSV columns: `trade_id, strategy_id, symbol, timeframe, regime, side,
 entry_time, entry_price, entry_fill_price, exit_time, exit_price,
@@ -200,12 +201,12 @@ The API reuses the existing backtest routes:
 | `GET /api/research/backtests/{id}` | summary, trades and a downsampled equity curve |
 | `GET /api/research/backtests/{id}/files/{name}` | `trades.csv`, `equity.csv`, `report.md`, `manifest.json`, `metrics.json` |
 
-`SIMPLE_BACKTEST_DIR` selects the root (default `simple_backtests`). Compose
-mounts it read-only into the API and read-write into the research worker.
-Create the directory once (`mkdir -p simple_backtests`) before the first
-`docker compose up`, otherwise Docker creates a root-owned path. Because the
-directory is git-ignored, the dashboard shows runs generated on this machine,
-not a shared archive.
+`STRATEGIES_DIR` selects the canonical strategy root (default `strategies`).
+Compose mounts it read-only into the API and read-write into the research
+worker. Because generated `trades/` directories are git-ignored, the dashboard
+shows runs generated on this machine, not a shared archive. The old
+`SIMPLE_BACKTEST_DIR` environment variable remains a compatibility override for
+existing test harnesses.
 
 ## Adding a strategy
 

@@ -48,6 +48,6 @@ reports/portfolio_*/portfolio_drawdown.csv
 data/
 reports/
 
-# Simple backtester runs are reproducible from a command; keep them untracked.
-simple_backtests/
-advanced_backtests/
+# Strategy-owned backtest runs are reproducible from a command; keep generated
+# trade artifacts untracked while preserving the strategy source tree.
+strategies/*/trades/

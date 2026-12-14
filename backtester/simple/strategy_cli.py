@@ -55,7 +55,7 @@ def add_common(
     )
     parser.add_argument("--broker", choices=["mt5", "delta", "both"], default="both")
     parser.add_argument("--data-dir", default="data")
-    parser.add_argument("--output", default="simple_backtests")
+    parser.add_argument("--output", default="strategies")
     parser.add_argument(
         "--parameters",
         help="JSON object or path to JSON overrides for the symbol's hyperparameters",

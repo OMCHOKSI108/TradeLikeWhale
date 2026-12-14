@@ -13,7 +13,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--symbol", required=True)
     parser.add_argument("--timeframe", choices=["5min", "15min"], required=True)
     parser.add_argument("--data-dir", default="data")
-    parser.add_argument("--output", default="advanced_backtests")
+    parser.add_argument("--output", default="strategies")
     parser.add_argument("--initial-balance", type=float, default=100.0)
     parser.add_argument("--max-loss-per-trade", type=float, default=5.0)
     parser.add_argument("--risk-percent", type=float, default=5.0)

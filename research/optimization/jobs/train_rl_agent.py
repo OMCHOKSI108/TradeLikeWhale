@@ -14,7 +14,7 @@ src_path = project_root / "src"
 if str(src_path) not in sys.path:
     sys.path.insert(0, str(src_path))
 
-from shared.logging import setup_logging
+from backend.shared.logging import setup_logging
 from backend.data_feeds.files import load_pair_data
 from backend.core.indicators import add_all_indicators
 from research.optimization.rl.env import TradingEnv
@@ -58,7 +58,7 @@ def train_rl_agent(pair="EURUSD", timeframe="15min", total_timesteps=10000):
     logger.info(f"RL Agent saved to {model_path}")
 
 if __name__ == "__main__":
-    # Usage: python scripts/train_rl_agent.py EURUSD 15min
+    # Usage: python backend/scripts/train_rl_agent.py EURUSD 15min
     args = sys.argv[1:]
     pair = args[0] if len(args) > 0 else "EURUSD"
     tf = args[1] if len(args) > 1 else "15min"

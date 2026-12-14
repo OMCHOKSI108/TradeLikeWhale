@@ -16,9 +16,9 @@ MT5 terminal / bridge
   -> gateway reads._quote_item() / reads.quotes()
   -> GET mt5-gateway /v1/quotes
   -> backend.brokers.mt5.client.broker.GatewayBroker.quotes()
-  -> apps.worker.monitoring.watchlist.publish_watchlist()
+  -> backend.worker.monitoring.watchlist.publish_watchlist()
   -> shared state: watchlist_quotes:mt5
-  -> apps.api.routes.watchlist + WatchlistService.response()
+  -> backend.api.routes.watchlist + WatchlistService.response()
   -> GET /api/watchlist?source=mt5
   -> Next.js useWatchlist() and dashboard/watchlist components
 ```
@@ -65,14 +65,14 @@ timestamps to distinguish broker, gateway, persistence, API, and browser delay.
   source; extract normalization carefully rather than duplicating it.
 - `backend/brokers/mt5/client/broker.py`: existing Linux-side gateway client and
   order safety behavior; do not route execution through the stream.
-- `apps/worker/monitoring/watchlist.py`: current watchlist configuration and broker
+- `backend/worker/monitoring/watchlist.py`: current watchlist configuration and broker
   selection; retain as a fallback/health path while streaming is introduced.
-- `backend/services/watchlist_service.py` and `apps/api/routes/watchlist.py`:
+- `backend/services/watchlist_service.py` and `backend/api/routes/watchlist.py`:
   existing symbol/source contracts that the WebSocket snapshot can reuse.
 - `WatchlistSummaryCard`, `WatchlistTable`, `ConnectionStatus`, and `useWatchlist`:
   existing UI consumers and market-closed rendering; adapt their data source without
   changing symbol semantics.
-- Existing `shared.persistence.state` storage: retain for configuration, fallback
+- Existing `backend.shared.persistence.state` storage: retain for configuration, fallback
   snapshots, and health metadata, but not for every incoming tick.
 - Existing Compose service boundaries: MT5 gateway, API, worker, and frontend can
   remain independently managed. No new broker or execution service is required.
@@ -112,7 +112,7 @@ continue to use the existing broker adapters and worker-owned execution path.
 - New gateway market-data modules beside
   `backend/brokers/mt5/gateway/` for the normalized tick, cache, subscriptions,
   and metrics.
-- Unit tests under `tests/unit/` for valid/invalid, duplicate, out-of-order,
+- Unit tests under `backend/tests/unit/` for valid/invalid, duplicate, out-of-order,
   multi-symbol, stale, and bounded-queue behavior.
 - No frontend, worker execution, database schema, or broker order changes.
 
@@ -134,7 +134,7 @@ continue to use the existing broker adapters and worker-owned execution path.
 
 ### Phase 4: Next.js integration
 
-- `apps/frontend/src/hooks/useWatchlist.ts` or a centralized market-data hook/store.
+- `frontend/src/hooks/useWatchlist.ts` or a centralized market-data hook/store.
 - Existing watchlist/dashboard components and `ConnectionStatus`.
 - Frontend tests plus lint, typecheck, and production build.
 - REST polling remains as a controlled fallback until stream health is proven.
@@ -156,7 +156,7 @@ continue to use the existing broker adapters and worker-owned execution path.
 | Slow browser blocks ingestion | Per-client bounded queues and latest-value coalescing; never await a client in the receiver. |
 | Out-of-order or duplicate ticks corrupt prices | Compare broker timestamp plus sequence/source ordering before cache replacement. |
 | Streaming changes execution behavior | Do not feed browser data to strategy execution; worker remains broker/strategy owner. |
-| D1 calculation changes existing change percentages | Preserve the current REST response contract and move derived fields only after parity tests. |
+| D1 calculation changes existing change percentages | Preserve the current REST response contract and move derived fields only after parity backend.tests. |
 | Multiple workers or gateways create conflicting streams | Keep one gateway owner per MT5 terminal and expose explicit health/connection identity. |
 | Native MT5 package leaks across boundaries | Preserve the existing import boundary test and gateway-only ownership. |
 | Credentials or live orders are exposed during testing | Environment-only credentials; demo/read-only integration first; no order calls. |

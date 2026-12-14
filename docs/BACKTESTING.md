@@ -163,12 +163,12 @@ claim that the strategy is profitable.
 
 ```bash
 python -m pytest \
-  tests/unit/test_backtest_data.py \
-  tests/unit/test_backtest_signals.py \
-  tests/unit/test_backtest_execution.py \
-  tests/unit/test_backtest_engine.py \
-  tests/unit/test_backtest_metrics.py \
-  tests/integration/test_research.py -q
+  backend/tests/unit/test_backtest_data.py \
+  backend/tests/unit/test_backtest_signals.py \
+  backend/tests/unit/test_backtest_execution.py \
+  backend/tests/unit/test_backtest_engine.py \
+  backend/tests/unit/test_backtest_metrics.py \
+  backend/tests/integration/test_research.py -q
 ```
 
 Coverage includes symbol/timeframe resolution, empty and partial datasets, UTC

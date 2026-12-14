@@ -61,7 +61,7 @@ def run_advanced(
     timeframe: str,
     config: LuxAlgoAdvancedConfig | None = None,
     data_dir: str = "data",
-    output: str = "advanced_backtests",
+    output: str = "strategies",
 ) -> tuple[Path, dict[str, object]]:
     config = config or LuxAlgoAdvancedConfig()
     if config.broker != "delta":
@@ -125,9 +125,7 @@ def run_advanced(
             "shortfall": "deposit",
         },
     }
-    directory = (
-        Path(output) / "Advanced" / "LUXALGO" / f"{series.symbol}_{series.timeframe}_{run_id}"
-    )
+    directory = Path(output) / "LUXALGO" / "trades" / f"{series.symbol}_{series.timeframe}_{run_id}"
     write_artifacts(
         directory,
         run_id=run_id,

@@ -30,7 +30,7 @@ Python 3.12 and includes PostgreSQL queue-locking checks.
   result on the follow-up CI run. PyJWT and python-multipart were upgraded to the
   fixed versions reported by the initial scans; the backend image now applies OS updates.
 - Responsive browser rendering and Vercel deployment: not yet verified.
-  Configure the Vercel project root as `apps/frontend`.
+  Configure the Vercel project root as `frontend`.
 - Native Windows MT5 connectivity and demo execution: not tested against a terminal.
   Gateway unit tests use a fake terminal. Paper mode remains the default.
 - Optional ML training: not executed. Research training is separate from worker signals.

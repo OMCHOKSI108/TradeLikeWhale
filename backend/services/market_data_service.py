@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import Any
 
-from shared.persistence.state import read_state
+from backend.shared.persistence.state import read_state
 
 DEFAULT_SYMBOLS = ["EURUSD", "GBPUSD", "USDJPY", "BTCUSD#", "ETHUSD#"]
 VALID_SOURCES = ("mt5", "delta")

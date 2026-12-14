@@ -1,5 +1,5 @@
 # Generated from research/notebooks/export_sources/research__optimization__scripts__run_master_backtest.ipynb
-# Run: python scripts/export_notebooks.py
+# Run: python backend/scripts/export_notebooks.py
 """
 Master Backtest Script - Fresh Comprehensive Analysis
 =====================================================
@@ -36,7 +36,7 @@ SRC_PATH = PROJECT_ROOT / "src"
 if str(SRC_PATH) not in sys.path:
     sys.path.insert(0, str(SRC_PATH))
 
-from shared.logging import setup_logging
+from backend.shared.logging import setup_logging
 from backend.data_feeds.files import load_pair_data
 from backend.core.indicators import add_all_indicators
 from strategies.EnsembleBestStrategy.python.optimization import (

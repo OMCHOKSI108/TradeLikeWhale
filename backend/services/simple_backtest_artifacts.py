@@ -1,9 +1,10 @@
-"""Discover simple-backtester run directories without reading trade rows.
+"""Discover strategy-owned backtest artifacts without reading trade rows.
 
-The simple runner writes one directory per run under ``simple_backtests/`` with
-two fee regimes (``mt5`` and ``delta``), a ``run_manifest.json`` and a
-``metrics.json``.  This module finds those directories and the files a run may
-serve; the manifest/detail shaping lives in sibling modules.
+The runner writes one directory per run under
+``strategies/<strategy>/trades/`` with two fee regimes (``mt5`` and ``delta``),
+a ``run_manifest.json`` and a ``metrics.json``. This module finds those
+directories and the files a run may serve; manifest/detail shaping lives in
+sibling modules.
 
 Nothing here invents a number: if a file is missing the run is skipped.
 """
@@ -26,8 +27,14 @@ class SimpleRunNotFound(ValueError):
     """Raised when a simple run or one of its files is not a safe artefact."""
 
 
+def strategy_root() -> Path:
+    """Return the canonical strategy tree, with a legacy test override."""
+    return Path(os.getenv("STRATEGIES_DIR", os.getenv("SIMPLE_BACKTEST_DIR", "strategies")))
+
+
 def simple_root() -> Path:
-    return Path(os.getenv("SIMPLE_BACKTEST_DIR", "simple_backtests"))
+    """Compatibility alias for callers that still use the old function name."""
+    return strategy_root()
 
 
 @lru_cache(maxsize=128)
@@ -43,7 +50,7 @@ def _read_json(path: Path) -> dict[str, Any]:
 
 
 def run_directories() -> list[Path]:
-    root = simple_root()
+    root = strategy_root()
     if not root.is_dir():
         return []
     return sorted(path.parent for path in root.rglob("metrics.json"))
@@ -148,6 +155,7 @@ __all__ = [
     "logical_id",
     "run_directories",
     "simple_root",
+    "strategy_root",
     "simple_run_file",
     "filtered_trades_csv",
     "trades_name",

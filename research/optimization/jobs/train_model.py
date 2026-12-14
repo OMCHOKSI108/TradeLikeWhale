@@ -13,7 +13,7 @@ src_path = project_root / "src"
 if str(src_path) not in sys.path:
     sys.path.insert(0, str(src_path))
 
-from shared.logging import setup_logging
+from backend.shared.logging import setup_logging
 from backend.data_feeds.files import load_pair_data
 from backend.core.indicators import add_all_indicators
 from research.optimization.ml.pipeline import DataPipeline
@@ -91,7 +91,7 @@ def train_predictor(pair="EURUSD", timeframe="15min", epochs=10):
     logger.info(f"Test Accuracy: {accuracy:.4f}")
 
 if __name__ == "__main__":
-    # Example usage: python scripts/train_model.py EURUSD 15min
+    # Example usage: python backend/scripts/train_model.py EURUSD 15min
     args = sys.argv[1:]
     pair = args[0] if len(args) > 0 else "EURUSD"
     tf = args[1] if len(args) > 1 else "15min"

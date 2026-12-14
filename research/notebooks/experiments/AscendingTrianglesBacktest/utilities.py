@@ -1,5 +1,5 @@
 # Generated from research/notebooks/export_sources/research__notebooks__experiments__AscendingTrianglesBacktest__utilities.ipynb
-# Run: python scripts/export_notebooks.py
+# Run: python backend/scripts/export_notebooks.py
 import yfinance as yf
 import pandas as pd
 import numpy as np

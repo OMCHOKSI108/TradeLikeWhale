@@ -223,7 +223,7 @@ Flow:
 
 1. `POST /api/research/jobs` with `kind=trendline`, `symbol`, `timeframe`,
    `preset`, `start`, `end`, `initial_balance` queues a worker command.
-2. `apps/worker/research/jobs.py` dispatches it to
+2. `backend/worker/research/jobs.py` dispatches it to
    `strategies.TrendlineBreakTrendVol.python.job.run_job`, which reads the local CSV and
    writes the folder above.
 3. `GET /api/research/backtests` lists stored manifests (newest first),
@@ -750,13 +750,13 @@ delivers. Anything claiming 75% green months on this sample is overfit.
 
 ```bash
 python -m pytest -p no:faulthandler \
-  tests/unit/test_trendline_signals.py \
-  tests/unit/test_trendline_sim.py \
-  tests/unit/test_trendline_data.py \
-  tests/unit/test_trendline_presets.py \
-  tests/unit/test_trendline_broker.py \
-  tests/unit/test_trendline_job.py \
-  tests/unit/test_architecture.py -q
+  backend/tests/unit/test_trendline_signals.py \
+  backend/tests/unit/test_trendline_sim.py \
+  backend/tests/unit/test_trendline_data.py \
+  backend/tests/unit/test_trendline_presets.py \
+  backend/tests/unit/test_trendline_broker.py \
+  backend/tests/unit/test_trendline_job.py \
+  backend/tests/unit/test_architecture.py -q
 ```
 
 Coverage includes ATR/pivot confirmation, future-bar causality, rolling-replay

@@ -56,4 +56,4 @@ or background services; some can place orders. They are excluded from automated 
 discovery. No terminal or real trade was used to validate this refactor.
 
 Wine-based gateways may be evaluated later behind the same interface. They are not
-part of default Compose startup and have not been certified by these offline tests.
+part of default Compose startup and have not been certified by these offline backend.tests.

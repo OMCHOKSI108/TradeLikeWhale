@@ -22,7 +22,7 @@ the image; pre-existing model volumes may need ownership adjustment by the opera
 
 Create or update one Vercel project:
 
-- Root directory: `apps/frontend`.
+- Root directory: `frontend`.
 - Framework: Next.js; install with `npm ci`, build with `npm run build`.
 - `BACKEND_URL`: the backend HTTPS URL; configure before building.
 - `NEXT_PUBLIC_API_URL`: leave empty so browser calls use the Next.js proxy.

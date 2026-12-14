@@ -18,7 +18,7 @@ Add a **Watchlist** feature to TradeLikeWhale that:
 ### Non-Goals
 - No order placement from the Watchlist (opening new trades remains governed by the existing Trading Worker & ActivationGate).
 - No external third-party market-data APIs; MT5 (or `PaperBroker` in paper mode) is the single source of truth.
-- No direct `apps/api` → `mt5-gateway` HTTP calls, preserving the architecture boundaries enforced by `scripts/check_architecture.py`.
+- No direct `backend/api` → `mt5-gateway` HTTP calls, preserving the architecture boundaries enforced by `backend/scripts/check_architecture.py`.
 
 ---
 
@@ -35,7 +35,7 @@ MT5 Gateway (backend/brokers/mt5/gateway/)
 GatewayBroker / PaperBroker (integrations/)
   │
   ▼
-Trading Worker (apps/worker/monitoring/watchlist.py)
+Trading Worker (backend/worker/monitoring/watchlist.py)
   │  Throttled every ~1.0s; catches errors without halting trading loop
   │  Reads RuntimeState("watchlist") -> fetches quotes -> writes RuntimeState("watchlist_quotes")
   │  Refreshes RuntimeState("symbols") every 30s
@@ -43,21 +43,21 @@ Trading Worker (apps/worker/monitoring/watchlist.py)
 PostgreSQL (runtime_state table)
   │
   ▼
-FastAPI API (apps/api/routes/watchlist.py, apps/api/routes/symbols.py)
+FastAPI API (backend/api/routes/watchlist.py, backend/api/routes/symbols.py)
   │  GET /api/watchlist        (no-store; returns pinned items + live quotes + stale flag)
   │  PUT /api/watchlist        (replaces/reorders pinned symbols, max 30)
   │  POST /api/watchlist/symbols / DELETE /api/watchlist/symbols?symbol=...
   │  GET /api/symbols/search?q=...
   ▼
-Next.js Dashboard (apps/frontend/)
+Next.js Dashboard (frontend/)
   ├── /dashboard/watchlist     (1s polling, search bar, full Watchlist table)
   └── /dashboard               (compact Watchlist summary card linking to /dashboard/watchlist)
 ```
 
 ### Dependency & File-Size Compliance
 - `backend/brokers/mt5/gateway/` remains the only package importing `MetaTrader5`.
-- `apps/api/` reads/writes `shared.persistence` only; never imports `apps.worker` or `integrations`.
-- All new and modified `.py`, `.ts`, and `.tsx` files will stay under the **150-line preferred limit** (hard limit: 200 lines) checked by `scripts/check_architecture.py`.
+- `backend/api/` reads/writes `backend.shared.persistence` only; never imports `backend.worker` or `integrations`.
+- All new and modified `.py`, `.ts`, and `.tsx` files will stay under the **150-line preferred limit** (hard limit: 200 lines) checked by `backend/scripts/check_architecture.py`.
 
 ---
 
@@ -80,16 +80,16 @@ Next.js Dashboard (apps/frontend/)
 - **`GatewayBroker.quotes(symbols: list[str])`:** Calls `self.read("quotes", symbols=",".join(symbols))`.
 - **`PaperBroker.quotes(symbols: list[str])`:** Reads live quotes from `self.state["quotes"]` (or falls back to the tail of `load_candles` if available) and computes deterministic `bid`, `ask`, `price`, `change`, and `change_percent` against the previous daily close/open so Watchlist works in paper mode and tests without MT5.
 
-### 3.3 Trading Worker (`apps/worker/monitoring/`, `apps/worker/trading/runtime.py`)
-- Create `apps/worker/monitoring/watchlist.py` (`publish_watchlist(runtime)`):
+### 3.3 Trading Worker (`backend/worker/monitoring/`, `backend/worker/trading/runtime.py`)
+- Create `backend/worker/monitoring/watchlist.py` (`publish_watchlist(runtime)`):
   - Runs inside `TradingRuntime.tick()` throttled to every `1.0` second (`time.monotonic() - runtime.last_watchlist_sync >= 1.0`).
   - Reads pinned symbols from `RuntimeState("watchlist")` (defaulting to `DEFAULT_WATCHLIST`).
   - Calls `runtime.broker.quotes(symbols)` inside a `try/except Exception` block so a transient gateway/quote failure logs a warning and updates `"error"` in `watchlist_quotes` without stopping `runtime.gate` or interrupting trading.
   - Writes `RuntimeState("watchlist_quotes", {"items": items, "updated_at": utc_iso, "mode": mode, "error": None})`.
-- In `apps/worker/monitoring/snapshot.py` (`synchronize(runtime)`), refresh `write_state("symbols", runtime.broker.symbols())` periodically (every 30s alongside deal sync) so newly enabled broker symbols appear in search without restarting the worker.
+- In `backend/worker/monitoring/snapshot.py` (`synchronize(runtime)`), refresh `write_state("symbols", runtime.broker.symbols())` periodically (every 30s alongside deal sync) so newly enabled broker symbols appear in search without restarting the worker.
 
-### 3.4 API Routes (`apps/api/routes/watchlist.py`, `apps/api/routes/symbols.py`, `apps/api/main.py`)
-- **`apps/api/routes/watchlist.py`:**
+### 3.4 API Routes (`backend/api/routes/watchlist.py`, `backend/api/routes/symbols.py`, `backend/api/main.py`)
+- **`backend/api/routes/watchlist.py`:**
   - `DEFAULT_WATCHLIST = ["EURUSD", "GBPUSD", "USDJPY", "BTCUSD#", "ETHUSD#", "GOLD.i#"]`
   - `GET /api/watchlist` (`Cache-Control: no-store`):
     - Returns `{ "symbols": [...], "items": [...], "stale": bool, "updated_at": str | None, "mode": str | None, "error": str | None }`.
@@ -98,10 +98,10 @@ Next.js Dashboard (apps/frontend/)
   - `PUT /api/watchlist`: Replaces the ordered pinned symbols list (validated: `1..30` unique symbols matching `^[A-Za-z0-9#._+\-\s]{1,64}$`).
   - `POST /api/watchlist/symbols`: Adds a symbol to the pinned Watchlist (idempotent, enforces max 30 symbols).
   - `DELETE /api/watchlist/symbols?symbol=...`: Removes a symbol from the pinned Watchlist (uses query param so symbols with `#` like `BTCUSD#` or `GOLD.i#` work cleanly).
-- **`apps/api/routes/symbols.py`:**
+- **`backend/api/routes/symbols.py`:**
   - Enhance `/symbols` and `/symbols/search` to support `limit` (default `50`, max `200`) and return matched symbols from `RuntimeState("symbols")` (which holds the full MT5 symbol list synced by the worker), prioritizing prefix/exact matches before substring matches so searching 1,400+ MT5 symbols feels instant.
 
-### 3.5 Frontend (`apps/frontend/src/`)
+### 3.5 Frontend (`frontend/src/`)
 - **Navigation (`components/layout/DashboardLayout.tsx`):** Add `Watchlist` (`/dashboard/watchlist`) in the sidebar.
 - **Asset Icons (`components/SymbolIcon.tsx` + `components/symbolIconGlyphs.tsx`):**
   - Resolves any symbol string (handling broker suffixes like `#`, `.i#`, `m`, `.pro`) to a crisp inline SVG icon:
@@ -136,13 +136,13 @@ Next.js Dashboard (apps/frontend/)
 
 ## 5. Testing & Verification Plan
 
-1. **Unit & Integration Tests (`tests/`):**
-   - `tests/unit/test_gateway_quotes.py`: Mock MT5 terminal verifying `_resolve_symbol`, `reads.quotes()` daily change math (`prev_close` vs `day_open`), unavailable symbol handling, and `GET /v1/quotes` auth.
-   - `tests/unit/test_paper_quotes.py`: `PaperBroker.quotes()` behavior.
-   - `tests/integration/test_watchlist_api.py`: `GET /api/watchlist`, `PUT /api/watchlist`, `POST /api/watchlist/symbols`, `DELETE /api/watchlist/symbols/{symbol}`, `GET /api/symbols/search`, validation errors, and `Cache-Control: no-store`.
-   - `tests/integration/test_worker_watchlist.py`: `publish_watchlist` populates `RuntimeState("watchlist_quotes")` and does not stop `ActivationGate` if `broker.quotes` raises.
+1. **Unit & Integration Tests (`backend/tests/`):**
+   - `backend/tests/unit/test_gateway_quotes.py`: Mock MT5 terminal verifying `_resolve_symbol`, `reads.quotes()` daily change math (`prev_close` vs `day_open`), unavailable symbol handling, and `GET /v1/quotes` auth.
+   - `backend/tests/unit/test_paper_quotes.py`: `PaperBroker.quotes()` behavior.
+   - `backend/tests/integration/test_watchlist_api.py`: `GET /api/watchlist`, `PUT /api/watchlist`, `POST /api/watchlist/symbols`, `DELETE /api/watchlist/symbols/{symbol}`, `GET /api/symbols/search`, validation errors, and `Cache-Control: no-store`.
+   - `backend/tests/integration/test_worker_watchlist.py`: `publish_watchlist` populates `RuntimeState("watchlist_quotes")` and does not stop `ActivationGate` if `broker.quotes` raises.
 2. **Checks:**
-   - `python3 scripts/check_architecture.py` (0 errors)
+   - `python3 backend/scripts/check_architecture.py` (0 errors)
    - `python3 -m ruff check .`
    - `python3 -m pytest`
-   - `cd apps/frontend && npm run lint -- --max-warnings=0 && npm run typecheck && npm run build`
+   - `cd frontend && npm run lint -- --max-warnings=0 && npm run typecheck && npm run build`

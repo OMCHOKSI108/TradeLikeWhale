@@ -18,8 +18,8 @@ exports are exempt from source-size and application lint rules; the notebook is 
 source of truth. Edit the notebook and run:
 
 ```bash
-python scripts/export_notebooks.py
-python scripts/export_notebooks.py --check
+python backend/scripts/export_notebooks.py
+python backend/scripts/export_notebooks.py --check
 ```
 
 New generated source or migrations require explicit, reviewed exemptions. No entire
@@ -31,7 +31,7 @@ not ordinary source files. Original experiment notebooks remain research artifac
 - Ruff formats and lints application code, shared modules, tests, and quality scripts.
 - Mypy checks the API, workers, core, shared modules, paper broker, and gateway client.
   Domain contracts and validation modules require typed definitions and calls.
-- Pytest discovers only `tests/`; manual broker diagnostics are never collected.
+- Pytest discovers only `backend/tests/`; manual broker diagnostics are never collected.
 - ESLint, TypeScript, and a production build validate the single frontend.
 - Architecture checks enforce boundaries, a single runtime, sizes, and generated exports.
 - Dependency audits, Bandit, Gitleaks, and Trivy run in GitHub Actions.

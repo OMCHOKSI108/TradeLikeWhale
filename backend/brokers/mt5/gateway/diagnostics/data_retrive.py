@@ -13,7 +13,7 @@ from dotenv import load_dotenv
 from backend.data_feeds.files import save_data
 
 # Import from package
-from shared.logging import setup_logging
+from backend.shared.logging import setup_logging
 
 # Setup logging
 logger = setup_logging("data_retrieve")

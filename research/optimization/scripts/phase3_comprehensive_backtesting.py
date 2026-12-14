@@ -13,7 +13,7 @@ import os
 from dotenv import load_dotenv
 
 # Import from package
-from shared.logging import setup_logging, ProgressLogger
+from backend.shared.logging import setup_logging, ProgressLogger
 from backend.data_feeds.files import load_pair_data
 from backend.core.indicators import add_all_indicators
 

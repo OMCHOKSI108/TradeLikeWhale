@@ -1,6 +1,6 @@
 """Strategy adapters that expose the *real* decision code to the simple engine.
 
-Only the per-bar decisions are shared.  Execution (fills, costs, stops) lives in
+Only the per-bar decisions are backend.shared.  Execution (fills, costs, stops) lives in
 the simple engine so it can be audited without the live worker's broker state.
 
 Every registered bundle is supported:

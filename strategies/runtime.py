@@ -9,7 +9,7 @@ LEGACY_ALIASES = {"Technical_Ensemble": "EnsembleBestStrategy"}
 
 
 class EnsembleLiveStrategy(EnsembleRuntime):
-    """Compatibility name retained for existing worker imports and tests."""
+    """Compatibility name retained for existing worker imports and backend.tests."""
 
 
 def build_strategy(name: str | None, parameters: dict):

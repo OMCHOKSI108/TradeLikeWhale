@@ -8,8 +8,8 @@ from typing import Any
 import bcrypt
 import jwt
 
-from shared.persistence.database import SessionLocal
-from shared.persistence.models import User
+from backend.shared.persistence.database import SessionLocal
+from backend.shared.persistence.models import User
 
 
 class AuthService:

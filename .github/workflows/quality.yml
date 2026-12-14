@@ -31,25 +31,25 @@ jobs:
         with:
           python-version: '3.12'
           cache: pip
-      - run: python -m pip install -r requirements-dev.txt
+      - run: python -m pip install -r infrastructure/requirements/dev.txt
       - run: python -m ruff format --check .
       - run: python -m ruff check .
       - run: python -m mypy
       - run: python -m pytest
-      - run: python scripts/check_architecture.py
-      - run: python scripts/export_notebooks.py --check
+      - run: python backend/scripts/check_architecture.py
+      - run: python backend/scripts/export_notebooks.py --check
   frontend:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: apps/frontend
+        working-directory: frontend
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
           cache: npm
-          cache-dependency-path: apps/frontend/package-lock.json
+          cache-dependency-path: frontend/package-lock.json
       - run: npm ci
       - run: npm run lint -- --max-warnings=0
       - run: npm run typecheck
@@ -66,7 +66,7 @@ jobs:
       - run: python -m pip install pip-audit bandit
       - run: python -m pip_audit -r infrastructure/requirements/research.txt
       - if: ${{ !cancelled() }}
-        run: python -m bandit -r apps backend core shared -x backend/brokers/mt5/gateway/diagnostics -ll
+        run: python -m bandit -r backend core shared -x backend/brokers/mt5/gateway/diagnostics -ll
       - if: ${{ !cancelled() }}
         run: docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:v8.24.3 dir /repo --config /repo/.gitleaks.toml --redact --no-banner
       - uses: actions/setup-node@v4
@@ -74,7 +74,7 @@ jobs:
           node-version: '22'
       - if: ${{ !cancelled() }}
         run: npm audit --audit-level=high
-        working-directory: apps/frontend
+        working-directory: frontend
   docker:
     runs-on: ubuntu-latest
     steps:
@@ -110,6 +110,6 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install pytest -r infrastructure/requirements/gateway.txt
-      - run: python -m pytest tests/unit/test_gateway_journal.py
+      - run: python -m pytest backend/tests/unit/test_gateway_journal.py
         env:
           ALLOW_LIVE_TRADING: 'false'

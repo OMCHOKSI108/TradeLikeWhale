@@ -1,5 +1,5 @@
 # Generated from research/notebooks/export_sources/research__notebooks__experiments__Genetics_Trading_Part_1__trading_system_Load_Infer.ipynb
-# Run: python scripts/export_notebooks.py
+# Run: python backend/scripts/export_notebooks.py
 """
 Complete Trading System for GP FX Strategy
 ==========================================

@@ -13,7 +13,7 @@ RUN pip install --no-cache-dir -r /requirements/api.txt -r /requirements/gateway
 COPY backend/core backend/core
 COPY backend/data_feeds backend/data_feeds
 COPY backend/brokers/mt5/gateway backend/brokers/mt5/gateway
-COPY shared shared
+COPY backend/shared backend/shared
 
 RUN useradd --create-home --uid 1000 gateway \
     && mkdir -p /var/lib/tradelikewhale \

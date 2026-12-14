@@ -1,5 +1,5 @@
 # Generated from research/notebooks/export_sources/research__notebooks__experiments__Genetics_Trading_Part_1__gp_strategy_progress_vectorbt.ipynb
-# Run: python scripts/export_notebooks.py
+# Run: python backend/scripts/export_notebooks.py
 """
 Genetic-Programming FX Strategy — vectorbt edition
 ==================================================

@@ -152,7 +152,7 @@ def render_report(
         "- The maximum-loss setting is a position-sizing ceiling. If the strategy's",
         "  stop risks less, the smaller risk is preserved; a gap can still exceed the",
         "  modeled stop risk because the engine fills a gapped stop at the bar open.",
-        "- Breakeven/trailing stops mirror `apps/worker/trading/manage.py` and only move in",
+        "- Breakeven/trailing stops mirror `backend/worker/trading/manage.py` and only move in",
         "  the favourable direction. No parameters are fitted anywhere in this module.",
         "",
     ]

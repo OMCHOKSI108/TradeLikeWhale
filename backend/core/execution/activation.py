@@ -1,6 +1,6 @@
 """Worker-owned activation state, independent of HTTP processes and broker SDKs."""
 
-from shared.config.settings import Settings
+from backend.shared.config.settings import Settings
 
 
 class ActivationGate:

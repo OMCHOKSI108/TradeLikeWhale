@@ -4,11 +4,11 @@ import subprocess
 import sys
 
 COMMANDS = {
-    "api": ["-m", "uvicorn", "apps.api.main:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000"],
-    "worker": ["-m", "apps.worker.main"],
-    "research": ["-m", "apps.worker.research.main"],
-    "migrate": ["-m", "shared.persistence.migrate"],
-    "seed-user": ["-m", "apps.api.bootstrap"],
+    "api": ["-m", "uvicorn", "backend.api.main:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000"],
+    "worker": ["-m", "backend.worker.main"],
+    "research": ["-m", "backend.worker.research.main"],
+    "migrate": ["-m", "backend.shared.persistence.migrate"],
+    "seed-user": ["-m", "backend.api.bootstrap"],
 }
 
 def main():

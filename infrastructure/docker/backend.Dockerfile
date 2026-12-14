@@ -6,11 +6,11 @@ ARG APP_UID=1000
 ARG APP_GID=1000
 RUN groupadd --gid $APP_GID whale && useradd --uid $APP_UID --gid whale --home /app whale
 COPY infrastructure/requirements /requirements
-COPY apps/api apps/api
-COPY apps/worker apps/worker
+COPY backend/api backend/api
+COPY backend/worker backend/worker
 COPY backend backend
 COPY backtester backtester
-COPY shared shared
+COPY backend/shared backend/shared
 COPY backend/brokers/paper backend/brokers/paper
 COPY backend/brokers/delta backend/brokers/delta
 COPY backend/brokers/mt5 backend/brokers/mt5
@@ -22,15 +22,15 @@ FROM source AS api
 RUN pip install --no-cache-dir -r /requirements/api.txt
 USER whale
 EXPOSE 8000
-CMD ["python", "-m", "uvicorn", "apps.api.main:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["python", "-m", "uvicorn", "backend.api.main:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000"]
 
 FROM source AS worker
 RUN pip install --no-cache-dir -r /requirements/worker.txt
 USER whale
-CMD ["python", "-m", "apps.worker.main"]
+CMD ["python", "-m", "backend.worker.main"]
 
 FROM source AS research
 ARG INCLUDE_ML=false
 RUN if [ "$INCLUDE_ML" = "true" ]; then pip install --no-cache-dir -r /requirements/ml.txt; else pip install --no-cache-dir -r /requirements/research.txt; fi
 USER whale
-CMD ["python", "-m", "apps.worker.research.main"]
+CMD ["python", "-m", "backend.worker.research.main"]

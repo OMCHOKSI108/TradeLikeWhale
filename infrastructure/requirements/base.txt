@@ -1,1 +1,1 @@
--r infrastructure/requirements/api.txt
+-r api.txt
